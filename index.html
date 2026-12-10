@@ -6089,11 +6089,14 @@
             const canopyVertices = [], canopyIndices = [];
             const canopyAcross = 24, canopyAlong = 20;
             function salomaCanopyPoint(angle, z, extra = 0) {
-                const taper = 0.90 + 0.10 * Math.cos((z / 4.9) * Math.PI / 2);
-                const foldedRoof = 2.15 + 0.35 * Math.pow(Math.sin((z + 4.9) * Math.PI * 3 / 9.8), 2);
+                // Broad arches at the entrance taper into a lower, narrower tail.
+                const t = THREE.MathUtils.clamp((z + 4.9) / 9.8, 0, 1);
+                const width = 1.66 - 0.32 * t;
+                const height = 3.05 - 1.15 * t;
+                const lean = 0.22 * (1 - t) * Math.sin(angle);
                 return new THREE.Vector3(
-                    Math.cos(angle) * (1.60 * taper + extra),
-                    0.18 + Math.sin(angle) * (foldedRoof * taper + extra), z
+                    Math.cos(angle) * (width + extra) + lean,
+                    0.18 + Math.sin(angle) * (height + extra), z
                 );
             }
             for (let k = 0; k <= canopyAlong; k++) {
@@ -6125,9 +6128,12 @@
                 salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.025, 5, false), salomaSteel));
             }
             // The taller overlapping arches echo the leaf-shaped folds in Saloma Link.
-            [-4.55, -1.52, 1.52, 4.55].forEach(z => {
+            [-4.3, -1.8, 0.7, 3.2].forEach(z => {
                 const points = [];
-                for (let j = 0; j <= 24; j++) points.push(salomaCanopyPoint(Math.PI * j / 24, z, 0.065));
+                for (let j = 0; j <= 24; j++) {
+                    const angle = Math.PI * j / 24;
+                    points.push(salomaCanopyPoint(angle, z + 0.65 * Math.sin(angle), 0.065));
+                }
                 const rib = new THREE.Mesh(
                     new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, 0.065, 6, false), salomaSteel
                 );
@@ -6136,39 +6142,33 @@
             // Gentle diagonal members follow the surface instead of crossing the opening.
             const weaveMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d9db, metalness: 0.4, roughness: 0.4 });
             for (let direction = -1; direction <= 1; direction += 2) {
-                for (let strand = 0; strand < 4; strand++) {
+                for (let strand = 0; strand < 7; strand++) {
                     const points = [];
                     for (let j = 0; j <= 36; j++) {
                         const t = j / 36;
-                        const angle = Math.PI * (0.12 + strand * 0.19 + (direction > 0 ? t : 1 - t) * 0.24);
+                        const angle = Math.PI * (0.07 + strand * 0.105 + (direction > 0 ? t : 1 - t) * 0.30);
                         points.push(salomaCanopyPoint(angle, -4.8 + 9.6 * t, 0.035));
                     }
                     salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 36, 0.018, 4, false), weaveMaterial));
                 }
             }
-            // LED points form blue and red-white fields across the canopy,
-            // inspired by the illuminated bridge in the reference photograph.
+            // Cool white and blue diamond lights echo the repeating lattice.
             const salomaIllumination = new THREE.Group();
             salomaIllumination.name = 'Saloma night lights';
             const ledPositions = [], ledColors = [];
-            const blueLED = new THREE.Color(0x1867ff);
-            const redLED = new THREE.Color(0xff304e);
-            const whiteLED = new THREE.Color(0xe8f6ff);
-            const goldLED = new THREE.Color(0xffd15c);
+            const softWhiteLED = new THREE.Color(0xe9f5f8);
+            const paleBlueLED = new THREE.Color(0x7cc9eb);
+            const softBlueLED = new THREE.Color(0x4588b3);
             for (let i = 0; i <= 68; i++) {
                 const z = -4.75 + 9.5 * i / 68;
                 for (let j = 2; j <= 30; j++) {
                     const angle = Math.PI * j / 32;
                     const pt = salomaCanopyPoint(angle, z, 0.075);
                     ledPositions.push(pt.x, pt.y, pt.z);
-                    let color;
-                    if (i < 38) {
-                        // A small warm gold detail breaks up the blue field.
-                        const gold = Math.pow((i - 19) / 4.2, 2) + Math.pow((j - 17) / 3.1, 2) < 1;
-                        color = gold ? goldLED : blueLED;
-                    } else {
-                        color = (Math.floor((i - 38 + j * 0.75) / 5) % 2 === 0) ? redLED : whiteLED;
-                    }
+                    const a = Math.floor(i / 6 + j / 4);
+                    const b = Math.floor(i / 6 - j / 4);
+                    const diamond = ((a + b) % 2 + 2) % 2 === 0;
+                    const color = diamond ? paleBlueLED : ((a % 3 + 3) % 3 === 0 ? softBlueLED : softWhiteLED);
                     ledColors.push(color.r, color.g, color.b);
                 }
             }
@@ -6180,10 +6180,10 @@
                 depthWrite: false, sizeAttenuation: true
             });
             salomaIllumination.add(new THREE.Points(ledGeometry, ledMaterial));
-            const blueGlow = new THREE.PointLight(0x2473ff, 1.25, 9, 2);
+            const blueGlow = new THREE.PointLight(0x7bc9ea, 0.85, 9, 2);
             blueGlow.position.set(0, 1.5, -2.1);
             salomaIllumination.add(blueGlow);
-            const warmGlow = new THREE.PointLight(0xff5b72, 0.9, 8, 2);
+            const warmGlow = new THREE.PointLight(0xe6f5ff, 0.7, 8, 2);
             warmGlow.position.set(0, 1.5, 2.8);
             salomaIllumination.add(warmGlow);
             salomaIllumination.visible = false;
