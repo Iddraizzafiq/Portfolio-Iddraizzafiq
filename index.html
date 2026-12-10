@@ -5739,30 +5739,6 @@
             // ======================================================================
             // 0. SIMCITY KUALA LUMPUR GROUND, AVENUES, PARKS & KLANG RIVER
             // ======================================================================
-            function createSimCityGrassTexture() {
-                const c = document.createElement('canvas');
-                c.width = 256;
-                c.height = 256;
-                const ctx = c.getContext('2d');
-
-                ctx.fillStyle = '#5d9c59';
-                ctx.fillRect(0, 0, 256, 256);
-
-                // Subtle SimCity turf tile grid & organic grass variation
-                for (let y = 0; y < 256; y += 32) {
-                    for (let x = 0; x < 256; x += 32) {
-                        const alt = ((x / 32 + y / 32) % 2 === 0);
-                        ctx.fillStyle = alt ? 'rgba(255, 255, 255, 0.045)' : 'rgba(20, 60, 28, 0.055)';
-                        ctx.fillRect(x, y, 32, 32);
-                    }
-                }
-                const tex = new THREE.CanvasTexture(c);
-                tex.wrapS = THREE.RepeatWrapping;
-                tex.wrapT = THREE.RepeatWrapping;
-                tex.repeat.set(28, 28);
-                return tex;
-            }
-
             function createSimCityRoadTexture(isVertical) {
                 const c = document.createElement('canvas');
                 c.width = isVertical ? 128 : 256;
@@ -5805,28 +5781,70 @@
                 return tex;
             }
 
-            const grassTex = createSimCityGrassTexture();
-            const grassMat = new THREE.MeshStandardMaterial({
-                map: grassTex,
-                roughness: 0.9,
-                metalness: 0.02
-            });
-
-            // Broad surrounding Klang Valley landscape plane
-            const valleyGround = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), grassMat);
-            valleyGround.rotation.x = -Math.PI / 2;
-            valleyGround.position.y = -0.02;
+            // Continuous valley terrain replaces the square city slab. The centre is
+            // level beneath the roads; hills rise gradually outside the built-up area.
+            function valleyHeight(x, z) {
+                const edge = Math.max(Math.abs(x), Math.abs(z));
+                const blend = THREE.MathUtils.smoothstep(edge, 43, 85);
+                const waves = 1.8 + 1.7 * Math.sin(x * 0.034 + z * 0.014)
+                    + 1.2 * Math.cos(z * 0.047 - x * 0.012)
+                    + 0.55 * Math.sin(x * 0.083) * Math.cos(z * 0.069);
+                const ridge = 8 * Math.exp(-Math.pow((z + 150) / 55, 2))
+                    + 5 * Math.exp(-Math.pow((x - 160) / 60, 2));
+                return 0.025 + blend * Math.max(0, waves + ridge);
+            }
+            const terrainGeometry = new THREE.PlaneGeometry(500, 500, 128, 128);
+            terrainGeometry.rotateX(-Math.PI / 2);
+            const terrainPositions = terrainGeometry.attributes.position;
+            const terrainColors = [];
+            const lowland = new THREE.Color(0x638f58);
+            const upland = new THREE.Color(0x496b4e);
+            const dryGrass = new THREE.Color(0x82926a);
+            const shade = new THREE.Color();
+            for (let i = 0; i < terrainPositions.count; i++) {
+                const x = terrainPositions.getX(i), z = terrainPositions.getZ(i);
+                const height = valleyHeight(x, z);
+                terrainPositions.setY(i, height);
+                const variation = 0.5 + 0.5 * Math.sin(x * 0.046 + Math.cos(z * 0.023)) * Math.cos(z * 0.039);
+                shade.copy(lowland).lerp(upland, Math.min(0.62, height / 18));
+                shade.lerp(dryGrass, variation * 0.19);
+                terrainColors.push(shade.r, shade.g, shade.b);
+            }
+            terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(terrainColors, 3));
+            terrainGeometry.computeVertexNormals();
+            const valleyGround = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({
+                vertexColors: true, roughness: 0.96, metalness: 0
+            }));
             valleyGround.receiveShadow = true;
             scene.add(valleyGround);
 
-            // Metropolitan SimCity District Base Slab
-            const metroBase = new THREE.Mesh(
-                new THREE.BoxGeometry(96, 0.5, 96),
-                new THREE.MeshStandardMaterial({ color: 0x4b8748, roughness: 0.88 })
+            // A single instanced draw keeps the surrounding trees lightweight.
+            const treeCount = 600;
+            const treeCanopies = new THREE.InstancedMesh(
+                new THREE.IcosahedronGeometry(1, 1),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 }), treeCount
             );
-            metroBase.position.set(0, -0.18, 0);
-            metroBase.receiveShadow = true;
-            cityGroup.add(metroBase);
+            const treeTransform = new THREE.Object3D();
+            const treeColor = new THREE.Color();
+            function terrainRandom(seed) {
+                const v = Math.sin(seed * 127.1 + 43.7) * 43758.5453123;
+                return v - Math.floor(v);
+            }
+            for (let i = 0; i < treeCount; i++) {
+                const angle = terrainRandom(i * 4 + 1) * Math.PI * 2;
+                const radius = 64 + Math.sqrt(terrainRandom(i * 4 + 2)) * 135;
+                const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+                const size = 0.75 + terrainRandom(i * 4 + 3) * 1.45;
+                treeTransform.position.set(x, valleyHeight(x, z) + size * 0.7, z);
+                treeTransform.scale.set(size, size * (1.15 + terrainRandom(i * 4 + 4) * 0.5), size);
+                treeTransform.updateMatrix();
+                treeCanopies.setMatrixAt(i, treeTransform.matrix);
+                treeColor.setHSL(0.27 + terrainRandom(i + 800) * 0.065, 0.25 + terrainRandom(i + 1500) * 0.15, 0.25 + terrainRandom(i + 2200) * 0.13);
+                treeCanopies.setColorAt(i, treeColor);
+            }
+            treeCanopies.instanceMatrix.needsUpdate = true;
+            if (treeCanopies.instanceColor) treeCanopies.instanceColor.needsUpdate = true;
+            scene.add(treeCanopies);
 
             // Raised Concrete City Block Pads (top flush at y = 0.14 so every building sits firmly)
             const sidewalkMat = new THREE.MeshStandardMaterial({
