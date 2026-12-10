@@ -559,12 +559,14 @@
             transform: translateX(2px);
         }
 
-        .cv-slide-control { width:190px; min-height:42px; position:relative; border-radius:12px; background:#13264d; color:#fff; overflow:hidden; box-shadow:0 4px 12px #0f172a24; }
-        .cv-slide-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-left:24px; font-size:11px; font-weight:700; pointer-events:none; }
-        .cv-slide-control input { position:absolute; inset:0; width:100%; height:100%; margin:0; background:transparent; appearance:none; -webkit-appearance:none; cursor:grab; }
-        .cv-slide-control input::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:34px; height:34px; border-radius:9px; background:#fff; border:4px solid #cbd5e1; box-shadow:0 2px 8px #0003; }
-        .cv-slide-control input::-moz-range-thumb { width:26px; height:26px; border-radius:9px; background:#fff; border:4px solid #cbd5e1; }
-        .cv-slide-control input:focus-visible { outline:3px solid #60a5fa; outline-offset:-3px; }
+        .cv-slide-control { width:196px; height:44px; position:relative; border-radius:999px; background:rgba(255,255,255,.92); color:#20335b; border:1px solid #dce5f1; box-shadow:0 3px 12px rgba(29,48,84,.08); overflow:hidden; }
+        .cv-slide-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-left:24px; font-size:11px; letter-spacing:.01em; font-weight:600; pointer-events:none; }
+        .cv-slide-control input { position:absolute; inset:4px; width:calc(100% - 8px); height:34px; margin:0; background:transparent; appearance:none; -webkit-appearance:none; cursor:grab; }
+        .cv-slide-control input::-webkit-slider-runnable-track { background:transparent; height:34px; }
+        .cv-slide-control input::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:34px; height:34px; border:0; border-radius:50%; background:#1c3a69 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 7l5 5-5 5'/%3E%3C/svg%3E") center / 18px no-repeat; box-shadow:0 2px 6px rgba(15,35,65,.18); }
+        .cv-slide-control input::-moz-range-track { background:transparent; height:34px; }
+        .cv-slide-control input::-moz-range-thumb { width:34px; height:34px; border:0; border-radius:50%; background:#1c3a69 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 7l5 5-5 5'/%3E%3C/svg%3E") center / 18px no-repeat; }
+        .cv-slide-control input:focus-visible { outline:2px solid #2563eb; outline-offset:-2px; border-radius:999px; }
         .note-photo-cover { display:block; width:100%; height:44px; overflow:hidden; border-radius:5px; background:#fff; border:1px solid #e7e7ee; }
         .note-photo-cover img { width:100%; height:100%; object-fit:cover; display:block; }
         .note-empty-photo { height:170px; border-radius:12px; background:#fff; border:1px solid #e5e7eb; }
@@ -2506,7 +2508,7 @@
                         <!-- Action Button Row -->
                         <div class="flex flex-wrap items-center gap-2.5 pt-1">
                             <div class="cv-slide-control" aria-label="Slide to download CV">
-                                <label for="meCvSlider" class="cv-slide-label">Slide to download CV →</label>
+                                <label for="meCvSlider" class="cv-slide-label">Slide to download CV</label>
                                 <input id="meCvSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Slide to download CV; use the arrow keys or End key" oninput="updateCvSlide(this)" onchange="finishCvSlide(this)">
                             </div>
 
