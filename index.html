@@ -6088,15 +6088,6 @@
             mPodiumBase.receiveShadow = true;
             merdekaGroup.add(mPodiumBase);
 
-            // Iconic flared triangular glass canopy roof on the front-left plaza (118 Mall entrance)
-            const canopyGeo = new THREE.ConeGeometry(2.35, 1.85, 4);
-            const mGlassCanopy = new THREE.Mesh(canopyGeo, merdekaGlassMat);
-            mGlassCanopy.position.set(-2.35, 1.05, 1.75);
-            mGlassCanopy.rotation.y = Math.PI * 0.22;
-            mGlassCanopy.scale.set(1.25, 0.82, 1.05);
-            mGlassCanopy.castShadow = true;
-            merdekaGroup.add(mGlassCanopy);
-
             // 6 sculptural cross-section rings (each vertex is [x, y, z])
             // Vertex 0 & 1 form the razor-straight vertical spire spine (+X, -Z),
             // while vertices 2..5 alternate gently in/out to form Merdeka 118's signature crystalline folds.
