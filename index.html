@@ -2548,7 +2548,8 @@
             const towerEl = document.getElementById('footerTowerName');
             const districtEl = document.getElementById('footerDistrictName');
             if (idxEl) {
-                idxEl.textContent = `${String(activeChapterIdx + 1).padStart(2, '0')}/${String(CHAPTERS.length).padStart(2, '0')}`;
+                const navChapter = Math.min(activeChapterIdx, CHAPTERS.length - 2);
+                idxEl.textContent = `${String(navChapter + 1).padStart(2, '0')}/${String(CHAPTERS.length - 1).padStart(2, '0')}`;
             }
             if (towerEl) {
                 towerEl.textContent = ch.towerName;
@@ -2570,7 +2571,8 @@
             const nav = document.getElementById('topChapterNav');
             const slider = document.getElementById('topNavSlider');
             if (!nav || !slider) return;
-            const activeBtn = nav.querySelector(`button[data-chapter-idx="${activeChapterIdx}"]`);
+            const navChapter = Math.min(activeChapterIdx, CHAPTERS.length - 2);
+            const activeBtn = nav.querySelector(`button[data-chapter-idx="${navChapter}"]`);
             if (!activeBtn) return;
 
             slider.style.width = `${activeBtn.offsetWidth}px`;
@@ -2593,7 +2595,7 @@
                 if (!nav.dataset.navBuilt) {
                     nav.dataset.navBuilt = '1';
                     nav.innerHTML = `<div id="topNavSlider" aria-hidden="true" style="opacity:0;"></div>` +
-                        CHAPTERS.map((ch, idx) => `
+                        CHAPTERS.slice(0, -1).map((ch, idx) => `
                             <button type="button" data-chapter-idx="${idx}" onclick="scrollToChapter(${idx})"
                                 class="relative z-10 px-2.5 py-1 rounded-lg font-display font-bold text-[11px] whitespace-nowrap transition-colors duration-300 text-slate-600 hover:text-slate-900">
                                 ${escapeHtml(ch.navLabel)}
@@ -2603,7 +2605,7 @@
 
                 nav.querySelectorAll('button[data-chapter-idx]').forEach(btn => {
                     const idx = parseInt(btn.dataset.chapterIdx, 10);
-                    const active = idx === activeChapterIdx;
+                    const active = idx === Math.min(activeChapterIdx, CHAPTERS.length - 2);
                     btn.className = `relative z-10 px-2.5 py-1 rounded-lg font-display font-bold text-[11px] whitespace-nowrap transition-colors duration-300 ${active
                         ? 'text-white'
                         : 'text-slate-600 hover:text-slate-900'}`;
@@ -2616,14 +2618,14 @@
             if (dots) {
                 if (!dots.dataset.dotsBuilt) {
                     dots.dataset.dotsBuilt = '1';
-                    dots.innerHTML = CHAPTERS.map((ch, idx) => `
+                    dots.innerHTML = CHAPTERS.slice(0, -1).map((ch, idx) => `
                         <button type="button" data-dot-idx="${idx}" onclick="scrollToChapter(${idx})" title="${escapeHtml(ch.navLabel)}"
                             class="h-2 w-2 rounded-full transition-all duration-300 ease-out bg-slate-400/70 hover:bg-slate-600">
                         </button>
                     `).join('');
                 }
                 dots.querySelectorAll('button[data-dot-idx]').forEach(btn => {
-                    const active = parseInt(btn.dataset.dotIdx, 10) === activeChapterIdx;
+                    const active = parseInt(btn.dataset.dotIdx, 10) === Math.min(activeChapterIdx, CHAPTERS.length - 2);
                     btn.className = `h-2 rounded-full transition-all duration-300 ease-out ${active ? 'w-6 bg-[#13264d]' : 'w-2 bg-slate-400/70 hover:bg-slate-600'}`;
                 });
             }
@@ -2632,7 +2634,7 @@
             if (rail) {
                 if (!rail.dataset.railBuilt) {
                     rail.dataset.railBuilt = '1';
-                    rail.innerHTML = CHAPTERS.map((ch, idx) => `
+                    rail.innerHTML = CHAPTERS.slice(0, -1).map((ch, idx) => `
                         <button type="button" data-rail-idx="${idx}" onclick="scrollToChapter(${idx})" title="${String(idx + 1).padStart(2, '0')} · ${escapeHtml(ch.navLabel)}"
                             class="group relative flex items-center justify-center w-4 h-4">
                             <span class="block rounded-full transition-all duration-300 ease-out w-1.5 h-1.5 bg-slate-400 group-hover:bg-[#13264d] group-hover:scale-125"></span>
@@ -2640,7 +2642,7 @@
                     `).join('');
                 }
                 rail.querySelectorAll('button[data-rail-idx]').forEach(btn => {
-                    const active = parseInt(btn.dataset.railIdx, 10) === activeChapterIdx;
+                    const active = parseInt(btn.dataset.railIdx, 10) === Math.min(activeChapterIdx, CHAPTERS.length - 2);
                     const dotSpan = btn.firstElementChild;
                     if (dotSpan) {
                         dotSpan.className = `block rounded-full transition-all duration-300 ease-out ${active
@@ -6975,7 +6977,9 @@
                     boundaryDelta = 0;
                 }, 340);
 
-                if (boundaryDelta >= BOUNDARY_THRESHOLD) {
+                // One gentle downward scroll after the Contact content starts the film.
+                const nextThreshold = activeChapterIdx === 9 ? 35 : BOUNDARY_THRESHOLD;
+                if (boundaryDelta >= nextThreshold) {
                     boundaryDelta = 0;
                     if (activeChapterIdx < CHAPTERS.length - 1) {
                         lastTransitionAt = now;
