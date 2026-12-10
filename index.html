@@ -2396,6 +2396,7 @@
         const FINALE_SHOTS = [
             { theta: 0.62, phi: 1.04, radius: 68, target: [0, 14, 0], duration: 11 },
             { theta: -0.32, phi: 1.11, radius: 48, target: [-12, 13, -10], duration: 12 },
+            { theta: -0.55, phi: 1.07, radius: 30, target: [-18, 4, -18], duration: 11 },
             { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
             { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
             { theta: 2.50, phi: 0.90, radius: 78, target: [0, 15, 0], duration: 13 }
@@ -5948,6 +5949,75 @@
                 });
             });
 
+            // Saloma Link-inspired pedestrian bridge crosses the avenue near KLCC.
+            // The arched steel lattice and coloured light ribbons are deliberately
+            // lightweight so they remain practical on mobile devices.
+            const salomaBridge = new THREE.Group();
+            salomaBridge.name = 'Saloma Link';
+            salomaBridge.position.set(-18, 2.45, -18);
+            const salomaSteel = new THREE.MeshStandardMaterial({ color: 0xcbdce6, metalness: 0.65, roughness: 0.35 });
+            const salomaDeckMat = new THREE.MeshStandardMaterial({ color: 0x647e8c, metalness: 0.25, roughness: 0.62 });
+            const salomaDeck = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.24, 10.4), salomaDeckMat);
+            salomaDeck.position.y = -0.14;
+            salomaDeck.castShadow = true;
+            salomaDeck.receiveShadow = true;
+            salomaBridge.add(salomaDeck);
+            const salomaGlass = new THREE.MeshStandardMaterial({ color: 0x94d9ed, transparent: true, opacity: 0.30, roughness: 0.22, metalness: 0.1, depthWrite: false });
+            [-1.57, 1.57].forEach(x => {
+                const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.85, 10.0), salomaGlass);
+                glass.position.set(x, 0.45, 0);
+                salomaBridge.add(glass);
+                const handrail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 10.2), salomaSteel);
+                handrail.position.set(x, 0.90, 0);
+                salomaBridge.add(handrail);
+            });
+            [-4.65, 4.65].forEach(z => {
+                [-1.25, 1.25].forEach(x => {
+                    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.34, 0.32), salomaSteel);
+                    pier.position.set(x, -1.28, z);
+                    salomaBridge.add(pier);
+                });
+            });
+            const salomaColours = [0xff315d, 0xff8069, 0xffdc86, 0xf3f6ff, 0x63cbff, 0x405eff];
+            const lightMaterials = salomaColours.map(color => new THREE.MeshBasicMaterial({ color }));
+            const archCount = 17;
+            for (let i = 0; i < archCount; i++) {
+                const z = -4.75 + i * 9.5 / (archCount - 1);
+                const points = [];
+                for (let j = 0; j <= 24; j++) {
+                    const angle = Math.PI * j / 24;
+                    // A slight twist gives the canopy its woven, leaf-like profile.
+                    points.push(new THREE.Vector3(Math.cos(angle) * 1.62, 0.18 + Math.sin(angle) * 2.65, z + 0.30 * Math.cos(angle)));
+                }
+                const archCurve = new THREE.CatmullRomCurve3(points);
+                const arch = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.035, 5, false), salomaSteel);
+                salomaBridge.add(arch);
+                const light = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.018, 4, false), lightMaterials[Math.floor(i * salomaColours.length / archCount)]);
+                light.scale.set(1.012, 1.012, 1);
+                salomaBridge.add(light);
+            }
+            // Diagonal ribbons create the criss-cross pattern of the lit canopy.
+            for (let side = -1; side <= 1; side += 2) {
+                for (let strand = 0; strand < 6; strand++) {
+                    const points = [];
+                    for (let j = 0; j <= 60; j++) {
+                        const t = j / 60;
+                        const angle = Math.PI * ((t * 1.55 + strand / 6) % 1);
+                        const x = Math.cos(angle) * 1.64;
+                        const y = 0.20 + Math.sin(angle) * 2.68;
+                        points.push(new THREE.Vector3(x, y, side * (t * 9.4 - 4.7)));
+                    }
+                    // Keep separate segments where each strand wraps around the canopy.
+                    const segments = [];
+                    for (let j = 0; j < points.length - 1; j++) {
+                        if (points[j].distanceTo(points[j + 1]) <= 1) segments.push(points[j], points[j + 1]);
+                    }
+                    const geometry = new THREE.BufferGeometry().setFromPoints(segments);
+                    salomaBridge.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: salomaColours[(strand + (side > 0 ? 2 : 0)) % salomaColours.length] })));
+                }
+            }
+            cityGroup.add(salomaBridge);
+
             function registerAviationBeacon(parentObj, x, y, z, phaseOffset) {
                 const bulb = new THREE.Mesh(
                     new THREE.SphereGeometry(0.11, 10, 10),
@@ -6599,7 +6669,7 @@
             }
 
             const treeCoords = [
-                [-15.2, -14.2, 1.05], [-8.8, -14.2, 1.0], [-15.5, -6.2, 1.1], [-8.5, -6.2, 1.05],
+                [-14.8, -12.8, 1.05], [-8.8, -14.2, 1.0], [-15.5, -6.2, 1.1], [-8.5, -6.2, 1.05],
                 [9.5, 2.0, 1.15], [15.8, 2.2, 1.1], [9.6, 9.2, 1.15], [15.8, 9.4, 1.05], [10.8, 7.6, 1.2],
                 [-15.4, 1.2, 1.0], [-8.6, 1.2, 1.0], [-15.4, 9.8, 1.05], [-8.6, 9.8, 1.0],
                 [-43, -28, 1.4], [-45, -10, 1.5], [-43, 8, 1.4], [-44, 26, 1.5],
