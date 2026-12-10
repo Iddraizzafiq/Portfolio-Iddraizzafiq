@@ -2121,7 +2121,8 @@
         }
 
         function getActiveSkyPreset() {
-            if (!isPortalIntroActive && (activeChapterIdx === 3 || activeChapterIdx === 10)) return SKY_PRESETS.GOLDEN;
+            if (!isPortalIntroActive && activeChapterIdx === 10) return SKY_PRESETS.NIGHT;
+            if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
             if (mode === 'AUTO') {
                 const myt = getMalaysiaTimeState();
@@ -5644,6 +5645,10 @@
             threeCtx.windowMaterials.forEach(mat => {
                 mat.emissiveIntensity = sky.emissiveBoost;
             });
+            // The Saloma LEDs switch on at dusk and night, and stay off in daylight.
+            if (threeCtx.salomaIllumination) {
+                threeCtx.salomaIllumination.visible = sky.name === 'NIGHT' || sky.name === 'DUSK';
+            }
 
             const cloudCol = sky.name === 'NIGHT' ? 0x334155 : (sky.name === 'DUSK' || sky.name === 'GOLDEN HOUR' ? 0xfde68a : 0xffffff);
             threeCtx.cloudMaterials.forEach(mat => {
@@ -6084,10 +6089,11 @@
             const canopyVertices = [], canopyIndices = [];
             const canopyAcross = 24, canopyAlong = 20;
             function salomaCanopyPoint(angle, z, extra = 0) {
-                const taper = 0.88 + 0.12 * Math.cos((z / 4.9) * Math.PI / 2);
+                const taper = 0.90 + 0.10 * Math.cos((z / 4.9) * Math.PI / 2);
+                const foldedRoof = 2.15 + 0.35 * Math.pow(Math.sin((z + 4.9) * Math.PI * 3 / 9.8), 2);
                 return new THREE.Vector3(
                     Math.cos(angle) * (1.60 * taper + extra),
-                    0.18 + Math.sin(angle) * (2.35 * taper + extra), z
+                    0.18 + Math.sin(angle) * (foldedRoof * taper + extra), z
                 );
             }
             for (let k = 0; k <= canopyAlong; k++) {
@@ -6118,6 +6124,15 @@
                 const curve = new THREE.CatmullRomCurve3(points);
                 salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.025, 5, false), salomaSteel));
             }
+            // The taller overlapping arches echo the leaf-shaped folds in Saloma Link.
+            [-4.55, -1.52, 1.52, 4.55].forEach(z => {
+                const points = [];
+                for (let j = 0; j <= 24; j++) points.push(salomaCanopyPoint(Math.PI * j / 24, z, 0.065));
+                const rib = new THREE.Mesh(
+                    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, 0.065, 6, false), salomaSteel
+                );
+                salomaBridge.add(rib);
+            });
             // Gentle diagonal members follow the surface instead of crossing the opening.
             const weaveMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d9db, metalness: 0.4, roughness: 0.4 });
             for (let direction = -1; direction <= 1; direction += 2) {
@@ -6131,16 +6146,48 @@
                     salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 36, 0.018, 4, false), weaveMaterial));
                 }
             }
-            const bridgeLightColors = [0xde889c, 0xedd3ac, 0xa7d4e3];
-            bridgeLightColors.forEach((color, i) => {
-                const points = [];
-                const angle = Math.PI * (0.32 + i * 0.18);
-                for (let j = 0; j <= 16; j++) points.push(salomaCanopyPoint(angle, -4.8 + j * 9.6 / 16, 0.05));
-                salomaBridge.add(new THREE.Line(
-                    new THREE.BufferGeometry().setFromPoints(points),
-                    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 })
-                ));
+            // LED points form blue and red-white fields across the canopy,
+            // inspired by the illuminated bridge in the reference photograph.
+            const salomaIllumination = new THREE.Group();
+            salomaIllumination.name = 'Saloma night lights';
+            const ledPositions = [], ledColors = [];
+            const blueLED = new THREE.Color(0x1867ff);
+            const redLED = new THREE.Color(0xff304e);
+            const whiteLED = new THREE.Color(0xe8f6ff);
+            const goldLED = new THREE.Color(0xffd15c);
+            for (let i = 0; i <= 68; i++) {
+                const z = -4.75 + 9.5 * i / 68;
+                for (let j = 2; j <= 30; j++) {
+                    const angle = Math.PI * j / 32;
+                    const pt = salomaCanopyPoint(angle, z, 0.075);
+                    ledPositions.push(pt.x, pt.y, pt.z);
+                    let color;
+                    if (i < 38) {
+                        // A small warm gold detail breaks up the blue field.
+                        const gold = Math.pow((i - 19) / 4.2, 2) + Math.pow((j - 17) / 3.1, 2) < 1;
+                        color = gold ? goldLED : blueLED;
+                    } else {
+                        color = (Math.floor((i - 38 + j * 0.75) / 5) % 2 === 0) ? redLED : whiteLED;
+                    }
+                    ledColors.push(color.r, color.g, color.b);
+                }
+            }
+            const ledGeometry = new THREE.BufferGeometry();
+            ledGeometry.setAttribute('position', new THREE.Float32BufferAttribute(ledPositions, 3));
+            ledGeometry.setAttribute('color', new THREE.Float32BufferAttribute(ledColors, 3));
+            const ledMaterial = new THREE.PointsMaterial({
+                size: 0.13, vertexColors: true, transparent: true, opacity: 0.95,
+                depthWrite: false, sizeAttenuation: true
             });
+            salomaIllumination.add(new THREE.Points(ledGeometry, ledMaterial));
+            const blueGlow = new THREE.PointLight(0x2473ff, 1.25, 9, 2);
+            blueGlow.position.set(0, 1.5, -2.1);
+            salomaIllumination.add(blueGlow);
+            const warmGlow = new THREE.PointLight(0xff5b72, 0.9, 8, 2);
+            warmGlow.position.set(0, 1.5, 2.8);
+            salomaIllumination.add(warmGlow);
+            salomaIllumination.visible = false;
+            salomaBridge.add(salomaIllumination);
             cityGroup.add(salomaBridge);
 
             function registerAviationBeacon(parentObj, x, y, z, phaseOffset) {
@@ -6969,7 +7016,8 @@
                 sunLight,
                 hemiLight,
                 windowMaterials,
-                cloudMaterials
+                cloudMaterials,
+                salomaIllumination
             };
 
             applyCurrentSky(false);
