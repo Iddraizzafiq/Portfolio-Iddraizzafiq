@@ -122,6 +122,23 @@
             transform: translateY(14px) !important;
         }
 
+
+        /* An unobstructed final view with a soft, film-like grade. */
+        body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector,
+        body.finale-view .landmark-pin { opacity: 0 !important; pointer-events: none !important; }
+        #cityFinaleStage { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; color: white; }
+        body.finale-view #cityFinaleStage { display: block; }
+        #cityFinaleStage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,18,35,.32), transparent 30%, transparent 52%, rgba(16,19,35,.66)), radial-gradient(ellipse at center, transparent 40%, rgba(22,18,32,.22)); }
+        .finale-copy { position: absolute; left: clamp(24px, 6vw, 90px); bottom: clamp(100px, 15vh, 150px); max-width: 440px; text-shadow: 0 2px 24px rgba(0,0,0,.38); }
+        .finale-eyebrow { font: 700 10px/1.5 monospace; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+        .finale-title { font-family: Georgia, serif; font-size: clamp(38px, 6vw, 72px); line-height: 1.04; letter-spacing: -.04em; margin: 12px 0; }
+        .finale-caption { font-size: 14px; line-height: 1.6; opacity: .9; }
+        .finale-actions { display: flex; gap: 10px; margin-top: 20px; pointer-events: auto; flex-wrap: wrap; }
+        .finale-actions button { color: white; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; padding: 10px 16px; background: rgba(19,24,43,.38); font-size: 12px; font-weight: 700; backdrop-filter: blur(12px); cursor: pointer; }
+        .finale-actions button:hover, .finale-actions button:focus-visible { background: rgba(255,255,255,.22); outline: 2px solid white; outline-offset: 2px; }
+        .finale-unavailable { display: none; } body.no-3d .finale-unavailable { display: block; }
+        @media (max-width: 640px) { .finale-copy { bottom: 100px; right: 24px; } .finale-title { font-size: 40px; } }
+
         /* 0: "Me" Editorial Hero + Floating Portfolio ID Card */
         body.me-showcase-view #zoneLeftDossier,
         body.me-showcase-view #zoneRightInspector {
@@ -1173,6 +1190,19 @@
         </div>
     </section>
 
+    <section id="cityFinaleStage" aria-label="Cinematic city flyover" aria-hidden="true">
+        <div class="finale-copy">
+            <div class="finale-eyebrow">Kuala Lumpur · A final look</div>
+            <h2 class="finale-title">Until next time.</h2>
+            <p class="finale-caption">A quiet flight over the city. Thanks for being here.</p>
+            <p class="finale-caption finale-unavailable">The 3D city is unavailable in this browser.</p>
+            <div class="finale-actions">
+                <button type="button" onclick="restartCityFinale()">Replay flyover</button>
+                <button type="button" onclick="scrollToChapter(9)">Back to contact</button>
+            </div>
+        </div>
+    </section>
+
     <!-- ========================================================================
          DEFAULT CHAPTER HUD: LEFT PORTFOLIO DOSSIER & RIGHT KL RADAR TELEMETRY
          (Used by Credentials, Activity, Notes & Contact chapters)
@@ -2091,7 +2121,7 @@
         }
 
         function getActiveSkyPreset() {
-            if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
+            if (!isPortalIntroActive && (activeChapterIdx === 3 || activeChapterIdx === 10)) return SKY_PRESETS.GOLDEN;
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
             if (mode === 'AUTO') {
                 const myt = getMalaysiaTimeState();
@@ -2209,6 +2239,12 @@
                 mapXY: [130, 66],
                 isCityView: false,
                 cam: { theta: 0.62, phi: 1.12, radius: 56, target: [0.5, 14.0, 2.0] }
+            },
+            {
+                navLabel: "City film", towerName: "KUALA LUMPUR FROM ABOVE",
+                district: "A FINAL LOOK", landmarkId: "merdeka", color: "#a86555",
+                mapXY: [130, 66], isCityView: false,
+                cam: { theta: 0.62, phi: 1.04, radius: 68, target: [0, 14, 0] }
             }
         ];
 
@@ -2223,7 +2259,8 @@
             'educationShowcaseStage',
             'activityShowcaseStage',
             'notesShowcaseStage',
-            'contactShowcaseStage'
+            'contactShowcaseStage',
+            'cityFinaleStage'
         ];
         let selectedWorkFilter = 'all';
         let selectedExpCategory = 'ALL';
@@ -2355,11 +2392,42 @@
         }
 
         let cityTransitionTimer = null;
+        let finaleStartedAt = 0;
+        const FINALE_SHOTS = [
+            { theta: 0.62, phi: 1.04, radius: 68, target: [0, 14, 0], duration: 11 },
+            { theta: -0.32, phi: 1.11, radius: 48, target: [-12, 13, -10], duration: 12 },
+            { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
+            { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
+            { theta: 2.50, phi: 0.90, radius: 78, target: [0, 15, 0], duration: 13 }
+        ];
+        function restartCityFinale() {
+            finaleStartedAt = performance.now();
+        }
+        function updateCityFinale(now) {
+            if (activeChapterIdx !== 10 || isPortalIntroActive || cameraState.userInteracting ||
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const elapsed = (now - finaleStartedAt) / 1000;
+            const total = FINALE_SHOTS.reduce((sum, shot) => sum + shot.duration, 0);
+            let t = elapsed % total;
+            let i = 0;
+            while (t >= FINALE_SHOTS[i].duration) t -= FINALE_SHOTS[i++].duration;
+            const a = FINALE_SHOTS[i], b = FINALE_SHOTS[(i + 1) % FINALE_SHOTS.length];
+            const x = t / a.duration;
+            const eased = x * x * (3 - 2 * x);
+            let angle = b.theta - a.theta;
+            while (angle > Math.PI) angle -= Math.PI * 2;
+            while (angle < -Math.PI) angle += Math.PI * 2;
+            cameraState.goalTheta = a.theta + angle * eased;
+            cameraState.goalPhi = a.phi + (b.phi - a.phi) * eased;
+            cameraState.goalRadius = a.radius + (b.radius - a.radius) * eased;
+            cameraState.goalTarget.set(...a.target.map((v, n) => v + (b.target[n] - v) * eased));
+        }
 
         function scrollToChapter(idx) {
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
             const changed = clamped !== activeChapterIdx;
             activeChapterIdx = clamped;
+            if (changed && clamped === 10) restartCityFinale();
             const ch = CHAPTERS[clamped];
             cameraState.goalTheta = ch.cam.theta;
             cameraState.goalPhi = ch.cam.phi;
@@ -2437,6 +2505,7 @@
             document.body.classList.toggle('activity-showcase-view', activeChapterIdx === 7);
             document.body.classList.toggle('notes-showcase-view', activeChapterIdx === 8);
             document.body.classList.toggle('contact-showcase-view', activeChapterIdx === 9);
+            document.body.classList.toggle('finale-view', activeChapterIdx === 10);
             applyCurrentSky(false);
 
             // Render active chapter content before activating its smooth entrance transition
@@ -6705,6 +6774,8 @@
                 const dt = Math.min(clock.getDelta(), 0.05);
                 const elapsed = clock.elapsedTime;
 
+                // Fly between landmark viewpoints only while the finale is visible.
+                updateCityFinale(performance.now());
                 // Smooth frame-rate-independent exponential camera damping (with gentle drift while portal is open)
                 if (isPortalIntroActive && !portalEntering && !cameraState.userInteracting) {
                     cameraState.goalTheta += dt * 0.12;
