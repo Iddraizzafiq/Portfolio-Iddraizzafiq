@@ -2220,6 +2220,7 @@
         }
 
         function replayKlPortal() {
+            clearSectionJourney();
             closeNoteFolderModal();
             closeCvReaderModal();
             closeEditorModal();
@@ -2227,6 +2228,7 @@
         }
 
         function scrollToChapter(idx) {
+            clearSectionJourney();
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
             const changed = clamped !== activeChapterIdx;
             activeChapterIdx = clamped;
@@ -2284,6 +2286,13 @@
          * Synchronizes the active chapter's stage visibility classes, footer HUD,
          * navigation controls, and dedicated editorial renderers.
          */
+        function renderChapterContent(idx) {
+            const renders = [renderMeShowcase, renderGlanceShowcase, renderWorkShowcase,
+                renderExperienceShowcase, renderSkillsShowcase, renderCredentialsShowcase,
+                renderEducationShowcase, renderActivityShowcase, renderNotesShowcase, renderContactShowcase];
+            if (renders[idx]) renders[idx]();
+        }
+
         function syncActiveChapterUI() {
             const ch = CHAPTERS[activeChapterIdx] || CHAPTERS[0];
 
@@ -2301,32 +2310,11 @@
             document.body.classList.toggle('contact-showcase-view', activeChapterIdx === 9);
             applyCurrentSky(false);
 
-            // Render active chapter content before activating its smooth entrance transition
-            if (activeChapterIdx === 0) {
-                renderMeShowcase();
-            } else if (activeChapterIdx === 1) {
-                renderGlanceShowcase();
-            } else if (activeChapterIdx === 2) {
-                renderWorkShowcase();
-            } else if (activeChapterIdx === 3) {
-                renderExperienceShowcase();
-            } else if (activeChapterIdx === 4) {
-                renderSkillsShowcase();
-            } else if (activeChapterIdx === 5) {
-                renderCredentialsShowcase();
-            } else if (activeChapterIdx === 6) {
-                renderEducationShowcase();
-            } else if (activeChapterIdx === 7) {
-                renderActivityShowcase();
-            } else if (activeChapterIdx === 8) {
-                renderNotesShowcase();
-            } else if (activeChapterIdx === 9) {
-                renderContactShowcase();
-            }
+            renderChapterContent(activeChapterIdx);
 
-            // Apply directional crossfade classes to all 10 stages (leaving outgoing DOM intact while fading)
+            // Apply directional visibility classes to each section.
             STAGE_IDS.forEach((stageId, idx) => {
-                const el = document.getElementById(stageId);
+                    const el = document.getElementById(stageId);
                 if (!el) return;
                 const isActive = idx === activeChapterIdx;
                 el.classList.toggle('stage-active', isActive);
@@ -6664,147 +6652,156 @@
         /* ==========================================================================
            9. CONTINUOUS WHEEL / TOUCH CHAPTER SCROLLING & KEYBOARD SHORTCUTS
            ========================================================================== */
+        // The visible section and its neighbour move together in response to the gesture.
+        let sectionJourney = null;
+        const SECTION_SCROLL_DISTANCE = 480;
+        function clearSectionJourney() {
+            if (!sectionJourney) return;
+            clearTimeout(sectionJourney.timer);
+            if (sectionJourney.frame) cancelAnimationFrame(sectionJourney.frame);
+            [sectionJourney.from, sectionJourney.to].forEach(idx => {
+                const el = document.getElementById(STAGE_IDS[idx]);
+                if (!el) return;
+                ['transform', 'opacity', 'visibility', 'filter', 'z-index'].forEach(prop => el.style.removeProperty(prop));
+            });
+            sectionJourney = null;
+        }
+        function drawSectionJourney() {
+            if (!sectionJourney) return;
+            const j = sectionJourney;
+            const from = document.getElementById(STAGE_IDS[j.from]);
+            const to = document.getElementById(STAGE_IDS[j.to]);
+            if (!from || !to) return;
+            const set = (el, y, z) => {
+                el.style.setProperty('visibility', 'visible', 'important');
+                el.style.setProperty('opacity', '1', 'important');
+                el.style.setProperty('filter', 'none', 'important');
+                el.style.setProperty('transform', `translate3d(0, ${y}%, 0)`, 'important');
+                el.style.setProperty('z-index', z, 'important');
+            };
+            set(from, -j.dir * j.progress * 100, '20');
+            set(to, j.dir * (1 - j.progress) * 100, '21');
+            const a = CHAPTERS[j.from].cam, b = CHAPTERS[j.to].cam;
+            let angle = b.theta - a.theta;
+            while (angle > Math.PI) angle -= Math.PI * 2;
+            while (angle < -Math.PI) angle += Math.PI * 2;
+            cameraState.goalTheta = a.theta + angle * j.progress;
+            cameraState.goalPhi = a.phi + (b.phi - a.phi) * j.progress;
+            cameraState.goalRadius = a.radius + (b.radius - a.radius) * j.progress;
+            cameraState.goalTarget.set(...a.target.map((value, i) => value + (b.target[i] - value) * j.progress));
+        }
+        function settleSectionJourney() {
+            if (!sectionJourney) return;
+            const j = sectionJourney;
+            clearTimeout(j.timer);
+            if (j.frame) cancelAnimationFrame(j.frame);
+            const finish = j.progress >= 0.22;
+            const start = j.progress, target = finish ? 1 : 0;
+            const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
+            let started = null;
+            const tick = time => {
+                if (sectionJourney !== j) return;
+                if (started === null) started = time;
+                const t = duration ? Math.min(1, (time - started) / duration) : 1;
+                const eased = 1 - Math.pow(1 - t, 3);
+                j.progress = start + (target - start) * eased;
+                drawSectionJourney();
+                if (t < 1) { j.frame = requestAnimationFrame(tick); return; }
+                const destination = finish ? j.to : j.from;
+                const backwards = finish && j.dir < 0;
+                clearSectionJourney();
+                if (finish) {
+                    scrollToChapter(destination);
+                    if (backwards) requestAnimationFrame(() => {
+                        const scroller = getActiveScrollContainer();
+                        if (scroller) scroller.scrollTop = scroller.scrollHeight;
+                    });
+                } else {
+                    const cam = CHAPTERS[destination].cam;
+                    cameraState.goalTheta = cam.theta; cameraState.goalPhi = cam.phi;
+                    cameraState.goalRadius = cam.radius; cameraState.goalTarget.set(...cam.target);
+                }
+            };
+            j.frame = requestAnimationFrame(tick);
+        }
+        function advanceSectionJourney(delta, scheduleSettle = true) {
+            if (!delta) return;
+            if (!sectionJourney) {
+                const dir = delta > 0 ? 1 : -1;
+                const next = activeChapterIdx + dir;
+                if (next < 0 || next >= CHAPTERS.length) return;
+                renderChapterContent(next);
+                const target = document.getElementById(STAGE_IDS[next]);
+                const targetScroller = target && target.querySelector('.daylight-scroll');
+                if (targetScroller) targetScroller.scrollTop = dir < 0 ? targetScroller.scrollHeight : 0;
+                sectionJourney = { from: activeChapterIdx, to: next, dir, progress: 0, timer: null, frame: null };
+            }
+            const j = sectionJourney;
+            clearTimeout(j.timer);
+            if (j.frame) { cancelAnimationFrame(j.frame); j.frame = null; }
+            j.progress = Math.max(0, Math.min(1, j.progress + delta * j.dir / SECTION_SCROLL_DISTANCE));
+            drawSectionJourney();
+            if (scheduleSettle) j.timer = setTimeout(settleSectionJourney, 160);
+        }
         function setupChapterScrollNavigation() {
-            let boundaryDelta = 0;
-            let boundaryResetTimer = null;
-            let lastTransitionAt = 0;
-            const TRANSITION_COOLDOWN_MS = 600;
-            const BOUNDARY_THRESHOLD = 45;
-
-            window.addEventListener('wheel', (e) => {
+            const modalOpen = () => ['editorModal', 'cvReaderModal', 'noteFolderModal'].some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            const hasRoom = (scroller, dy) => {
+                if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 4) return false;
+                return dy > 0 ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2 : scroller.scrollTop > 2;
+            };
+            window.addEventListener('wheel', e => {
                 if (isPortalIntroActive) {
                     e.preventDefault();
-                    if (e.deltaY > 14) {
-                        enterKlPortal();
-                    }
+                    if (e.deltaY > 14) enterKlPortal();
                     return;
                 }
-                const editorModal = document.getElementById('editorModal');
-                if (editorModal && !editorModal.classList.contains('hidden')) return;
-                const cvModal = document.getElementById('cvReaderModal');
-                if (cvModal && !cvModal.classList.contains('hidden')) return;
-                const noteModal = document.getElementById('noteFolderModal');
-                if (noteModal && !noteModal.classList.contains('hidden')) return;
-
-                // Keep Education 3D coverflow deck wheel spinning when hovering directly over the cards
-                if (activeChapterIdx === 6 && e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) {
-                    return;
-                }
-
-                // Zoom the 3D city when in Scenic CITY view or holding Ctrl/Cmd
+                if (modalOpen()) return;
+                if (activeChapterIdx === 6 && e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) return;
                 if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
                     cameraState.goalRadius = Math.max(24, Math.min(82, cameraState.goalRadius + e.deltaY * 0.018));
                     return;
                 }
-
                 const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
                 if (Math.abs(dy) < 1) return;
-
-                // If scrolling inside a tall chapter card that still has room to scroll, let it scroll naturally first
-                const scroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
-                if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) {
-                    const atTop = scroller.scrollTop <= 2;
-                    const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-                    if ((dy > 0 && !atBottom) || (dy < 0 && !atTop)) {
-                        boundaryDelta = 0;
-                        return;
-                    }
-                }
-
+                const scroller = e.target && e.target.closest ? e.target.closest('.daylight-scroll') : null;
+                if (!sectionJourney && hasRoom(scroller, dy)) return;
                 e.preventDefault();
-                const now = Date.now();
-                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) {
-                    boundaryDelta = 0;
-                    return;
-                }
-
-                // Reset accumulator if scroll direction reverses
-                if ((dy > 0 && boundaryDelta < 0) || (dy < 0 && boundaryDelta > 0)) {
-                    boundaryDelta = 0;
-                }
-                boundaryDelta += dy;
-
-                clearTimeout(boundaryResetTimer);
-                boundaryResetTimer = setTimeout(() => {
-                    boundaryDelta = 0;
-                }, 340);
-
-                if (boundaryDelta >= BOUNDARY_THRESHOLD) {
-                    boundaryDelta = 0;
-                    if (activeChapterIdx < CHAPTERS.length - 1) {
-                        lastTransitionAt = now;
-                        scrollToChapter(activeChapterIdx + 1);
-                    }
-                } else if (boundaryDelta <= -BOUNDARY_THRESHOLD) {
-                    boundaryDelta = 0;
-                    if (activeChapterIdx > 0) {
-                        lastTransitionAt = now;
-                        scrollToChapter(activeChapterIdx - 1);
-                    }
-                }
+                advanceSectionJourney(dy);
             }, { passive: false });
 
-            // Mobile & Tablet Vertical Swipe-to-Scroll between Chapters
-            let touchStartY = null;
-            let touchStartX = null;
-            let touchStartScroller = null;
-            let touchStartedAtTop = true;
-            let touchStartedAtBottom = true;
-
-            window.addEventListener('touchstart', (e) => {
-                if (!e.touches || e.touches.length !== 1) return;
-                if (isPortalIntroActive) {
-                    touchStartY = e.touches[0].clientY;
-                    touchStartX = e.touches[0].clientX;
-                    return;
-                }
-                const editorModal = document.getElementById('editorModal');
-                if (editorModal && !editorModal.classList.contains('hidden')) return;
-                const cvModal = document.getElementById('cvReaderModal');
-                if (cvModal && !cvModal.classList.contains('hidden')) return;
-                const noteModal = document.getElementById('noteFolderModal');
-                if (noteModal && !noteModal.classList.contains('hidden')) return;
-                if (e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) return;
-                if (document.body.classList.contains('clean-view')) return;
-
-                touchStartY = e.touches[0].clientY;
-                touchStartX = e.touches[0].clientX;
-                touchStartScroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
-                if (touchStartScroller && touchStartScroller.scrollHeight > touchStartScroller.clientHeight + 4) {
-                    touchStartedAtTop = touchStartScroller.scrollTop <= 4;
-                    touchStartedAtBottom = touchStartScroller.scrollTop + touchStartScroller.clientHeight >= touchStartScroller.scrollHeight - 4;
-                } else {
-                    touchStartedAtTop = true;
-                    touchStartedAtBottom = true;
-                }
+            let touchY = null, touchX = null, lastY = null, touchScroller = null, draggingSection = false;
+            window.addEventListener('touchstart', e => {
+                if (!e.touches || e.touches.length !== 1 || modalOpen()) return;
+                if (e.target && e.target.closest && e.target.closest('input, textarea, select, #eduCoverflowViewport')) return;
+                if (!isPortalIntroActive && document.body.classList.contains('clean-view')) return;
+                touchY = lastY = e.touches[0].clientY;
+                touchX = e.touches[0].clientX;
+                touchScroller = e.target && e.target.closest ? e.target.closest('.daylight-scroll') : null;
+                draggingSection = false;
             }, { passive: true });
-
-            window.addEventListener('touchend', (e) => {
-                if (touchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
-                const dy = touchStartY - e.changedTouches[0].clientY;
-                const dx = touchStartX - e.changedTouches[0].clientX;
-                touchStartY = null;
-                touchStartX = null;
-
-                if (isPortalIntroActive) {
-                    if (dy > 30) {
-                        enterKlPortal();
-                    }
-                    return;
-                }
-
-                if (Math.abs(dy) < 45 || Math.abs(dy) < Math.abs(dx) * 1.35) return;
-                const now = Date.now();
-                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) return;
-
-                if (dy > 0 && touchStartedAtBottom && activeChapterIdx < CHAPTERS.length - 1) {
-                    lastTransitionAt = now;
-                    scrollToChapter(activeChapterIdx + 1);
-                } else if (dy < 0 && touchStartedAtTop && activeChapterIdx > 0) {
-                    lastTransitionAt = now;
-                    scrollToChapter(activeChapterIdx - 1);
-                }
+            window.addEventListener('touchmove', e => {
+                if (touchY === null || !e.touches || !e.touches.length || isPortalIntroActive) return;
+                const y = e.touches[0].clientY, dy = lastY - y;
+                const totalY = touchY - y, totalX = touchX - e.touches[0].clientX;
+                lastY = y;
+                if (!draggingSection && Math.abs(totalY) < Math.abs(totalX) * 1.35) return;
+                if (!sectionJourney && hasRoom(touchScroller, dy)) return;
+                if (Math.abs(totalY) < 8) return;
+                e.preventDefault();
+                draggingSection = true;
+                advanceSectionJourney(dy, false);
+            }, { passive: false });
+            window.addEventListener('touchend', e => {
+                if (touchY === null || !e.changedTouches || !e.changedTouches.length) return;
+                const dy = touchY - e.changedTouches[0].clientY;
+                touchY = touchX = lastY = null;
+                if (isPortalIntroActive) { if (dy > 30) enterKlPortal(); return; }
+                if (draggingSection) settleSectionJourney();
+                draggingSection = false;
             }, { passive: true });
         }
 
