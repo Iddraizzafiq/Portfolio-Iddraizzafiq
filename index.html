@@ -2394,8 +2394,8 @@
         let cityTransitionTimer = null;
         let finaleStartedAt = 0;
         const FINALE_SHOTS = [
-            { theta: -0.40, phi: 0.91, radius: 24, target: [-18, 3.6, -18], duration: 8 },
-            { theta: -0.04, phi: 0.98, radius: 25, target: [-18, 3.6, -18], duration: 9 },
+            { theta: -0.40, phi: 0.91, radius: 24, target: [-35.5, 4.1, -18], duration: 8 },
+            { theta: -0.04, phi: 0.98, radius: 25, target: [-35.5, 4.1, -18], duration: 9 },
             { theta: -0.32, phi: 1.11, radius: 48, target: [-12, 13, -10], duration: 12 },
             { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
             { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
@@ -5836,7 +5836,12 @@
             for (let i = 0; i < treeCount; i++) {
                 const angle = terrainRandom(i * 4 + 1) * Math.PI * 2;
                 const radius = 64 + Math.sqrt(terrainRandom(i * 4 + 2)) * 135;
-                const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+                const x = Math.cos(angle) * radius;
+                let z = Math.sin(angle) * radius;
+                // Leave a clear corridor for the highway through the valley.
+                const highwayBend = Math.max(0, Math.abs(x) - 45);
+                const corridorZ = -18 + highwayBend * highwayBend * 0.0035;
+                if (Math.abs(x) > 45 && Math.abs(z - corridorZ) < 9) z += z < corridorZ ? -9 : 9;
                 const size = 0.75 + terrainRandom(i * 4 + 3) * 1.45;
                 treeTransform.position.set(x, valleyHeight(x, z) + size * 0.7, z);
                 treeTransform.scale.set(size, size * (1.15 + terrainRandom(i * 4 + 4) * 0.5), size);
@@ -5909,41 +5914,58 @@
                 cityGroup.add(road);
             });
 
-            // Divided highway beneath the Saloma-inspired bridge. Its shoulders
-            // finish inside the bridge piers, leaving the lanes unobstructed.
+            // A continuous divided highway follows the valley beyond the city.
             const salomaHighway = new THREE.Group();
             salomaHighway.name = 'Saloma highway';
-            const highwayAsphalt = new THREE.MeshStandardMaterial({ color: 0x303b47, roughness: 0.92 });
-            const highwayConcrete = new THREE.MeshStandardMaterial({ color: 0x9aa9ad, roughness: 0.8 });
-            const highwayWhite = new THREE.MeshBasicMaterial({ color: 0xe8edf0 });
-            const highwayYellow = new THREE.MeshBasicMaterial({ color: 0xf1c85c });
-            const highwaySurface = new THREE.Mesh(new THREE.BoxGeometry(78, 0.06, 7.2), highwayAsphalt);
-            highwaySurface.position.set(0, 0.18, -18);
+            const highwayAsphalt = new THREE.MeshStandardMaterial({ color: 0x4b535b, roughness: 0.93, side: THREE.DoubleSide });
+            const highwayWhite = new THREE.MeshBasicMaterial({ color: 0xd8dee1 });
+            const highwayYellow = new THREE.MeshBasicMaterial({ color: 0xd8bc77 });
+            const highwayHalfLength = 128, highwayStep = 2;
+            function highwayCenter(x) {
+                const bend = Math.max(0, Math.abs(x) - 45);
+                return -18 + bend * bend * 0.0035;
+            }
+            function highwayHeight(x) {
+                const center = highwayCenter(x);
+                return Math.max(valleyHeight(x, center - 3.6), valleyHeight(x, center + 3.6)) + 0.875;
+            }
+            const highwayVertices = [], highwayIndices = [];
+            for (let x = -highwayHalfLength, i = 0; x <= highwayHalfLength; x += highwayStep, i++) {
+                const y = highwayHeight(x);
+                const center = highwayCenter(x);
+                highwayVertices.push(x, y, center - 3.6, x, y, center + 3.6);
+                if (x < highwayHalfLength) {
+                    const a = i * 2;
+                    highwayIndices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+                }
+            }
+            const highwayGeometry = new THREE.BufferGeometry();
+            highwayGeometry.setAttribute('position', new THREE.Float32BufferAttribute(highwayVertices, 3));
+            highwayGeometry.setIndex(highwayIndices);
+            highwayGeometry.computeVertexNormals();
+            const highwaySurface = new THREE.Mesh(highwayGeometry, highwayAsphalt);
             highwaySurface.receiveShadow = true;
             salomaHighway.add(highwaySurface);
-            [-21.55, -14.45].forEach(z => {
-                const edge = new THREE.Mesh(new THREE.BoxGeometry(78, 0.12, 0.17), highwayConcrete);
-                edge.position.set(0, 0.22, z);
-                salomaHighway.add(edge);
-                const stripe = new THREE.Mesh(new THREE.BoxGeometry(78, 0.015, 0.07), highwayWhite);
-                stripe.position.set(0, 0.218, z < -18 ? z + 0.25 : z - 0.25);
-                salomaHighway.add(stripe);
-            });
-            const median = new THREE.Mesh(new THREE.BoxGeometry(78, 0.10, 0.16), highwayConcrete);
-            median.position.set(0, 0.24, -18);
-            salomaHighway.add(median);
-            [-18.18, -17.82].forEach(z => {
-                const medianLine = new THREE.Mesh(new THREE.BoxGeometry(78, 0.015, 0.055), highwayYellow);
-                medianLine.position.set(0, 0.218, z);
-                salomaHighway.add(medianLine);
-            });
-            const dashGeometry = new THREE.BoxGeometry(1.45, 0.015, 0.065);
-            const laneDashes = new THREE.InstancedMesh(dashGeometry, highwayWhite, 40);
+            function addHighwayLine(z, material) {
+                const points = [];
+                for (let x = -highwayHalfLength; x <= highwayHalfLength; x += highwayStep) {
+                    points.push(new THREE.Vector3(x, highwayHeight(x) + 0.018, highwayCenter(x) + z));
+                }
+                salomaHighway.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material));
+            }
+            [-3.25, 3.25].forEach(z => addHighwayLine(z, highwayWhite));
+            [-0.10, 0.10].forEach(z => addHighwayLine(z, highwayYellow));
+            const dashGeometry = new THREE.BoxGeometry(1.7, 0.012, 0.07);
+            const dashCount = 4 * Math.floor((highwayHalfLength * 2) / 4);
+            const laneDashes = new THREE.InstancedMesh(dashGeometry, highwayWhite, dashCount);
             const dashTransform = new THREE.Object3D();
             let dashIndex = 0;
-            [-19.7, -16.3].forEach(z => {
-                for (let x = -37; x <= 39; x += 4) {
-                    dashTransform.position.set(x, 0.219, z);
+            [-2.2, -1.1, 1.1, 2.2].forEach(z => {
+                for (let x = -highwayHalfLength + 2; x < highwayHalfLength; x += 4) {
+                    const slope = Math.atan2(highwayHeight(x + 1) - highwayHeight(x - 1), 2);
+                    const bendAngle = Math.atan2(highwayCenter(x + 1) - highwayCenter(x - 1), 2);
+                    dashTransform.position.set(x, highwayHeight(x) + 0.02, highwayCenter(x) + z);
+                    dashTransform.rotation.set(0, -bendAngle, slope);
                     dashTransform.updateMatrix();
                     laneDashes.setMatrixAt(dashIndex++, dashTransform.matrix);
                 }
@@ -5951,6 +5973,22 @@
             laneDashes.count = dashIndex;
             laneDashes.instanceMatrix.needsUpdate = true;
             salomaHighway.add(laneDashes);
+            // Concrete edges and piers make the highway read as an elevated viaduct.
+            const highwayConcrete = new THREE.MeshStandardMaterial({ color: 0x9ca8a9, roughness: 0.9 });
+            [-3.58, 3.58].forEach(offset => {
+                const points = [];
+                for (let x = -highwayHalfLength; x <= highwayHalfLength; x += 4) {
+                    points.push(new THREE.Vector3(x, highwayHeight(x) - 0.09, highwayCenter(x) + offset));
+                }
+                salomaHighway.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 128, 0.12, 4, false), highwayConcrete));
+            });
+            for (let x = -112; x <= 112; x += 16) {
+                const z = highwayCenter(x), groundY = valleyHeight(x, z);
+                const height = Math.max(0.3, highwayHeight(x) - groundY - 0.15);
+                const pier = new THREE.Mesh(new THREE.BoxGeometry(0.65, height, 0.7), highwayConcrete);
+                pier.position.set(x, groundY + height / 2, z);
+                salomaHighway.add(pier);
+            }
             cityGroup.add(salomaHighway);
 
             // Bounded Klang River Channel (z = 19.5) with Embankments & Two Road Bridges
@@ -5993,14 +6031,14 @@
                 });
             });
 
-            // Saloma Link-inspired pedestrian bridge crosses the avenue near KLCC.
+            // Saloma Link-inspired pedestrian bridge crosses the western highway.
             // The arched steel lattice and coloured light ribbons are deliberately
             // lightweight so they remain practical on mobile devices.
             const salomaBridge = new THREE.Group();
             salomaBridge.name = 'Saloma Link';
-            salomaBridge.position.set(-18, 2.45, -18);
+            salomaBridge.position.set(-35.5, 3.15, -18);
             const salomaSteel = new THREE.MeshStandardMaterial({ color: 0xcbdce6, metalness: 0.65, roughness: 0.35 });
-            const salomaDeckMat = new THREE.MeshStandardMaterial({ color: 0x647e8c, metalness: 0.25, roughness: 0.62 });
+            const salomaDeckMat = new THREE.MeshStandardMaterial({ color: 0xaebdc4, metalness: 0.12, roughness: 0.78 });
             const salomaDeck = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.24, 10.4), salomaDeckMat);
             salomaDeck.position.y = -0.14;
             salomaDeck.castShadow = true;
@@ -6017,68 +6055,92 @@
             });
             [-4.65, 4.65].forEach(z => {
                 [-1.25, 1.25].forEach(x => {
-                    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.34, 0.32), salomaSteel);
-                    pier.position.set(x, -1.28, z);
+                    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.04, 0.32), salomaSteel);
+                    pier.position.set(x, -1.63, z);
                     salomaBridge.add(pier);
                 });
             });
             // Ramps join the elevated deck to the pavement at each end.
-            const rampRise = 2.30, rampRun = 4.8;
+            const rampRise = 3.00, rampRun = 4.8;
             const rampLength = Math.hypot(rampRise, rampRun);
             [-1, 1].forEach(side => {
                 const ramp = new THREE.Group();
                 ramp.position.set(0, -rampRise / 2, side * (5.2 + rampRun / 2));
                 ramp.rotation.x = side * Math.atan2(rampRise, rampRun);
-                const floor = new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.20, rampLength), salomaDeckMat);
+                const floor = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.12, rampLength), salomaDeckMat);
                 ramp.add(floor);
-                [-1.57, 1.57].forEach(x => {
-                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, rampLength), salomaSteel);
+                [-1.22, 1.22].forEach(x => {
+                    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, rampLength), salomaSteel);
                     rail.position.set(x, 0.82, 0);
                     ramp.add(rail);
-                    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, rampLength), salomaGlass);
+                    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.55, rampLength), salomaGlass);
                     panel.position.set(x, 0.42, 0);
                     ramp.add(panel);
                 });
                 salomaBridge.add(ramp);
             });
-            const salomaColours = [0xff315d, 0xff8069, 0xffdc86, 0xf3f6ff, 0x63cbff, 0x405eff];
-            const lightMaterials = salomaColours.map(color => new THREE.MeshBasicMaterial({ color }));
-            const archCount = 17;
-            for (let i = 0; i < archCount; i++) {
-                const z = -4.75 + i * 9.5 / (archCount - 1);
+            // A softly tinted canopy and evenly spaced ribs give the bridge a
+            // coherent silhouette, with a restrained hint of coloured light.
+            const canopyVertices = [], canopyIndices = [];
+            const canopyAcross = 24, canopyAlong = 20;
+            function salomaCanopyPoint(angle, z, extra = 0) {
+                const taper = 0.88 + 0.12 * Math.cos((z / 4.9) * Math.PI / 2);
+                return new THREE.Vector3(
+                    Math.cos(angle) * (1.60 * taper + extra),
+                    0.18 + Math.sin(angle) * (2.35 * taper + extra), z
+                );
+            }
+            for (let k = 0; k <= canopyAlong; k++) {
+                const z = -4.9 + k * 9.8 / canopyAlong;
+                for (let j = 0; j <= canopyAcross; j++) {
+                    const pt = salomaCanopyPoint(Math.PI * j / canopyAcross, z);
+                    canopyVertices.push(pt.x, pt.y, pt.z);
+                    if (k < canopyAlong && j < canopyAcross) {
+                        const a = k * (canopyAcross + 1) + j;
+                        const b = a + canopyAcross + 1;
+                        canopyIndices.push(a, b, a + 1, b, b + 1, a + 1);
+                    }
+                }
+            }
+            const canopyGeometry = new THREE.BufferGeometry();
+            canopyGeometry.setAttribute('position', new THREE.Float32BufferAttribute(canopyVertices, 3));
+            canopyGeometry.setIndex(canopyIndices);
+            canopyGeometry.computeVertexNormals();
+            const canopyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x91b5c0, metalness: 0.18, roughness: 0.42,
+                transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+            });
+            salomaBridge.add(new THREE.Mesh(canopyGeometry, canopyMaterial));
+            for (let i = 0; i <= 12; i++) {
+                const z = -4.8 + i * 9.6 / 12;
                 const points = [];
-                for (let j = 0; j <= 24; j++) {
-                    const angle = Math.PI * j / 24;
-                    // A slight twist gives the canopy its woven, leaf-like profile.
-                    points.push(new THREE.Vector3(Math.cos(angle) * 1.62, 0.18 + Math.sin(angle) * 2.65, z + 0.30 * Math.cos(angle)));
-                }
-                const archCurve = new THREE.CatmullRomCurve3(points);
-                const arch = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.035, 5, false), salomaSteel);
-                salomaBridge.add(arch);
-                const light = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 24, 0.018, 4, false), lightMaterials[Math.floor(i * salomaColours.length / archCount)]);
-                light.scale.set(1.012, 1.012, 1);
-                salomaBridge.add(light);
+                for (let j = 0; j <= 20; j++) points.push(salomaCanopyPoint(Math.PI * j / 20, z, 0.025));
+                const curve = new THREE.CatmullRomCurve3(points);
+                salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.025, 5, false), salomaSteel));
             }
-            // Diagonal ribbons create the criss-cross pattern of the lit canopy.
-            for (let side = -1; side <= 1; side += 2) {
-                for (let strand = 0; strand < 6; strand++) {
+            // Gentle diagonal members follow the surface instead of crossing the opening.
+            const weaveMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d9db, metalness: 0.4, roughness: 0.4 });
+            for (let direction = -1; direction <= 1; direction += 2) {
+                for (let strand = 0; strand < 4; strand++) {
                     const points = [];
-                    for (let j = 0; j <= 60; j++) {
-                        const t = j / 60;
-                        const angle = Math.PI * ((t * 1.55 + strand / 6) % 1);
-                        const x = Math.cos(angle) * 1.64;
-                        const y = 0.20 + Math.sin(angle) * 2.68;
-                        points.push(new THREE.Vector3(x, y, side * (t * 9.4 - 4.7)));
+                    for (let j = 0; j <= 36; j++) {
+                        const t = j / 36;
+                        const angle = Math.PI * (0.12 + strand * 0.19 + (direction > 0 ? t : 1 - t) * 0.24);
+                        points.push(salomaCanopyPoint(angle, -4.8 + 9.6 * t, 0.035));
                     }
-                    // Keep separate segments where each strand wraps around the canopy.
-                    const segments = [];
-                    for (let j = 0; j < points.length - 1; j++) {
-                        if (points[j].distanceTo(points[j + 1]) <= 1) segments.push(points[j], points[j + 1]);
-                    }
-                    const geometry = new THREE.BufferGeometry().setFromPoints(segments);
-                    salomaBridge.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: salomaColours[(strand + (side > 0 ? 2 : 0)) % salomaColours.length] })));
+                    salomaBridge.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 36, 0.018, 4, false), weaveMaterial));
                 }
             }
+            const bridgeLightColors = [0xde889c, 0xedd3ac, 0xa7d4e3];
+            bridgeLightColors.forEach((color, i) => {
+                const points = [];
+                const angle = Math.PI * (0.32 + i * 0.18);
+                for (let j = 0; j <= 16; j++) points.push(salomaCanopyPoint(angle, -4.8 + j * 9.6 / 16, 0.05));
+                salomaBridge.add(new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(points),
+                    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 })
+                ));
+            });
             cityGroup.add(salomaBridge);
 
             function registerAviationBeacon(parentObj, x, y, z, phaseOffset) {
@@ -6763,10 +6825,10 @@
             // SimCity Vehicles on Avenues
             const vehicles = [];
             const vehicleSpecs = [
-                { axis: 'x', lane: -20.5, dir: 1,  speed: 6.2, color: 0xfacc15, pos: -24 },
-                { axis: 'x', lane: -15.5, dir: -1, speed: 5.4, color: 0xffffff, pos: 18 },
-                { axis: 'x', lane: -18.8, dir: 1,  speed: 5.7, color: 0xd7e5ee, pos: 8 },
-                { axis: 'x', lane: -17.2, dir: -1, speed: 6.0, color: 0xef4444, pos: -12 },
+                { axis: 'x', lane: -20.75, dir: 1,  speed: 6.2, color: 0xfacc15, pos: -24 },
+                { axis: 'x', lane: -15.25, dir: -1, speed: 5.4, color: 0xffffff, pos: 18 },
+                { axis: 'x', lane: -19.65, dir: 1,  speed: 5.7, color: 0xd7e5ee, pos: 8 },
+                { axis: 'x', lane: -16.35, dir: -1, speed: 6.0, color: 0xef4444, pos: -12 },
                 { axis: 'x', lane: -2.8,  dir: 1,  speed: 6.8, color: 0x0ea5e9, pos: -10 },
                 { axis: 'x', lane: -2.2,  dir: -1, speed: 5.9, color: 0xef4444, pos: 26 },
                 { axis: 'z', lane: -5.5,  dir: 1,  speed: 5.6, color: 0xfacc15, pos: -20 },
@@ -6779,7 +6841,7 @@
                 );
                 vMesh.position.set(
                     vs.axis === 'x' ? vs.pos : vs.lane,
-                    0.28,
+                    vs.axis === 'x' && vs.lane < -14 ? 1.125 : 0.38,
                     vs.axis === 'x' ? vs.lane : vs.pos
                 );
                 cityGroup.add(vMesh);
@@ -6974,8 +7036,16 @@
                     const s = v.spec;
                     if (s.axis === 'x') {
                         v.mesh.position.x += dt * s.speed * s.dir;
-                        if (v.mesh.position.x > 35) v.mesh.position.x = -35;
-                        if (v.mesh.position.x < -35) v.mesh.position.x = 35;
+                        const onHighway = s.lane < -14;
+                        const limit = onHighway ? 100 : 35;
+                        if (v.mesh.position.x > limit) v.mesh.position.x = -limit;
+                        if (v.mesh.position.x < -limit) v.mesh.position.x = limit;
+                        if (onHighway) {
+                            const x = v.mesh.position.x;
+                            v.mesh.position.z = highwayCenter(x) + s.lane + 18;
+                            v.mesh.position.y = highwayHeight(x) + 0.225;
+                            v.mesh.rotation.y = -Math.atan2(highwayCenter(x + 1) - highwayCenter(x - 1), 2);
+                        }
                     } else {
                         v.mesh.position.z += dt * s.speed * s.dir;
                         if (v.mesh.position.z > 32) v.mesh.position.z = -32;
