@@ -676,9 +676,6 @@
                 visibility 0s linear 0s;
         }
 
-        /* Switch the content immediately while the 3D camera keeps moving smoothly. */
-        body [id$="ShowcaseStage"] { transition: none !important; }
-
         /* Let the skyline breathe briefly between sections. */
         body.city-transition .stage-active {
             opacity: 0 !important;
@@ -1348,7 +1345,7 @@
                     categories: ["all", "live", "malaysia"],
                     tagline: "Interactive SimCity-inspired 3D Kuala Lumpur skyline synced to real-time Malaysia Time (MYT) with 10 scroll-driven portfolio chapters.",
                     outcomes: [
-                        "Custom procedural 3D Merdeka 118, KLCC, TRX 106, Menara KL & UiTM Raub",
+                        "Custom 3D Merdeka 118, KLCC, TRX 106, Menara KL and a conceptual learning pavilion",
                         "Real-time Asia/Kuala_Lumpur lighting cycle across Dawn, Day, Golden Hour & Night",
                         "Zero-dependency single-file architecture with live JSON editor & HTML export"
                     ],
@@ -1619,7 +1616,7 @@
                             date: "DEC 2026",
                             title: "Building this Kuala Lumpur 3D portfolio",
                             summary: "Combining a procedural Three.js SimCity skyline with 10 scroll-driven editorial chapters.",
-                            body: "Static PDF resumes rarely capture how an engineer thinks about systems, interaction, and craft. This portfolio places Merdeka 118, the Petronas Twin Towers, Exchange 106, Menara KL, and UiTM Kampus Raub inside a single self-contained HTML file synced to real-time Malaysia Time."
+                            body: "Static PDF resumes rarely capture how an engineer thinks about systems, interaction, and craft. This portfolio brings together a Kuala Lumpur skyline and a conceptual learning pavilion, with a sky synced to Malaysia Time."
                         },
                         {
                             type: "3D Graphics",
@@ -2045,9 +2042,9 @@
             },
             {
                 navLabel: "Education",
-                towerName: "UiTM CAWANGAN PAHANG · KAMPUS RAUB",
-                district: "FACULTY OF COMPUTER & MATH SCIENCES",
-                landmarkId: "uitm",
+                towerName: "LEARNING PAVILION · CONCEPT",
+                district: "EDUCATION & LEARNING",
+                landmarkId: "education",
                 color: "#c2410c",
                 mapXY: [94, 72],
                 isCityView: false,
@@ -2220,15 +2217,17 @@
         }
 
         function replayKlPortal() {
-            clearSectionJourney();
+            clearTimeout(cityTransitionTimer);
+            document.body.classList.remove('city-transition');
             closeNoteFolderModal();
             closeCvReaderModal();
             closeEditorModal();
             initPortalIntro();
         }
 
+        let cityTransitionTimer = null;
+
         function scrollToChapter(idx) {
-            clearSectionJourney();
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
             const changed = clamped !== activeChapterIdx;
             activeChapterIdx = clamped;
@@ -2237,7 +2236,15 @@
             cameraState.goalPhi = ch.cam.phi;
             cameraState.goalRadius = ch.cam.radius;
             cameraState.goalTarget.set(...ch.cam.target);
+            if (changed) {
+                clearTimeout(cityTransitionTimer);
+                document.body.classList.add('city-transition');
+            }
             syncActiveChapterUI();
+            if (changed) {
+                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                cityTransitionTimer = setTimeout(() => document.body.classList.remove('city-transition'), reduceMotion ? 0 : 1050);
+            }
 
             // Reset the newly opened chapter's inner scroll container to the top smoothly
             if (changed) {
@@ -2286,13 +2293,6 @@
          * Synchronizes the active chapter's stage visibility classes, footer HUD,
          * navigation controls, and dedicated editorial renderers.
          */
-        function renderChapterContent(idx) {
-            const renders = [renderMeShowcase, renderGlanceShowcase, renderWorkShowcase,
-                renderExperienceShowcase, renderSkillsShowcase, renderCredentialsShowcase,
-                renderEducationShowcase, renderActivityShowcase, renderNotesShowcase, renderContactShowcase];
-            if (renders[idx]) renders[idx]();
-        }
-
         function syncActiveChapterUI() {
             const ch = CHAPTERS[activeChapterIdx] || CHAPTERS[0];
 
@@ -2310,11 +2310,32 @@
             document.body.classList.toggle('contact-showcase-view', activeChapterIdx === 9);
             applyCurrentSky(false);
 
-            renderChapterContent(activeChapterIdx);
+            // Render active chapter content before activating its smooth entrance transition
+            if (activeChapterIdx === 0) {
+                renderMeShowcase();
+            } else if (activeChapterIdx === 1) {
+                renderGlanceShowcase();
+            } else if (activeChapterIdx === 2) {
+                renderWorkShowcase();
+            } else if (activeChapterIdx === 3) {
+                renderExperienceShowcase();
+            } else if (activeChapterIdx === 4) {
+                renderSkillsShowcase();
+            } else if (activeChapterIdx === 5) {
+                renderCredentialsShowcase();
+            } else if (activeChapterIdx === 6) {
+                renderEducationShowcase();
+            } else if (activeChapterIdx === 7) {
+                renderActivityShowcase();
+            } else if (activeChapterIdx === 8) {
+                renderNotesShowcase();
+            } else if (activeChapterIdx === 9) {
+                renderContactShowcase();
+            }
 
-            // Apply directional visibility classes to each section.
+            // Apply directional crossfade classes to all 10 stages (leaving outgoing DOM intact while fading)
             STAGE_IDS.forEach((stageId, idx) => {
-                    const el = document.getElementById(stageId);
+                const el = document.getElementById(stageId);
                 if (!el) return;
                 const isActive = idx === activeChapterIdx;
                 el.classList.toggle('stage-active', isActive);
@@ -2466,7 +2487,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#2563eb]"></span>
                             <span class="font-code text-[10px] sm:text-[11px] font-bold tracking-[0.14em] text-slate-600 uppercase">
-                                UiTM KAMPUS RAUB · KUALA LUMPUR
+                                UiTM KAMPUS RAUB · PAHANG
                             </span>
                         </div>
 
@@ -4602,7 +4623,7 @@
                 { id: 'klcc', label: 'KLCC', x: 76, y: 44 },
                 { id: 'trx', label: 'TRX', x: 184, y: 46 },
                 { id: 'merdeka', label: '118', x: 130, y: 76 },
-                { id: 'uitm', label: 'UiTM', x: 74, y: 84 },
+                { id: 'education', label: 'LEARN', x: 74, y: 84 },
                 { id: 'menara', label: 'MKL', x: 184, y: 84 }
             ];
 
@@ -5619,7 +5640,7 @@
             const cityPads = [
                 [0, -26.5,  76, 14.2],  // Northern skyline block
                 [0, -10.25, 76, 12.7],  // Mid-north KLCC / TRX block
-                [0,  7.3,   76, 16.8],  // Central Merdeka 118 / Menara KL / UiTM block
+                [0,  7.3,   76, 16.8],  // Central Merdeka 118 / Menara KL / learning pavilion block
                 [0,  28.2,  76, 12.0]   // South of Klang River block
             ];
             cityPads.forEach(([px, pz, pw, pd]) => {
@@ -5629,7 +5650,7 @@
                 cityGroup.add(pad);
             });
 
-            // Lush Green Park Lawns under KLCC Park, Bukit Nanas Reserve & UiTM Raub Campus
+            // Lush Green Park Lawns under KLCC Park, Bukit Nanas Reserve & learning pavilion
             const parkZones = [
                 [-12.0, -10.5, 11.4, 10.6],
                 [12.8,   5.5,  10.2, 10.2],
@@ -6119,47 +6140,59 @@
             cityGroup.add(menaraGroup);
 
             // ======================================================================
-            // 5. LANDMARK: UiTM CAWANGAN PAHANG · KAMPUS RAUB
+            // 5. CONCEPTUAL LEARNING PAVILION (NOT A REAL CAMPUS)
+            // A quiet modern library-inspired building representing the education chapter.
+            // The real UiTM Raub campus remains described as being in Pahang.
             // ======================================================================
-            const academyGroup = new THREE.Group();
-            academyGroup.position.set(-11.5, 0.14, 5.0);
-
-            const campusWallTex = createSimCityFacadeTexture('#f8fafc', '#94a3b8', '#38bdf8', '#fde68a', 71);
-            campusWallTex.repeat.set(1.5, 1);
-            const campusWallMat = new THREE.MeshStandardMaterial({ map: campusWallTex, roughness: 0.48, metalness: 0.12 });
-            const terracottaRoofMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.65 });
-
-            const mainHall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.2, 2.4), campusWallMat);
-            mainHall.position.set(0, 1.6, -1.8);
-            mainHall.castShadow = true;
-            mainHall.receiveShadow = true;
-            academyGroup.add(mainHall);
-
-            const mainRoof = new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.35, 2.7), terracottaRoofMat);
-            mainRoof.position.set(0, 3.35, -1.8);
-            academyGroup.add(mainRoof);
-
-            [-2.4, 2.4].forEach(wx => {
-                const wing = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.6, 3.8), campusWallMat);
-                wing.position.set(wx, 1.3, 0.9);
-                wing.castShadow = true;
-                academyGroup.add(wing);
-
-                const wRoof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 4.0), terracottaRoofMat);
-                wRoof.position.set(wx, 2.72, 0.9);
-                academyGroup.add(wRoof);
+            const learningPavilion = new THREE.Group();
+            learningPavilion.position.set(-11.5, 0.14, 5.0);
+            const pavilionStone = new THREE.MeshStandardMaterial({ color: 0xe9e4dc, roughness: 0.72 });
+            const pavilionWhite = new THREE.MeshStandardMaterial({ color: 0xfaf8f2, roughness: 0.62 });
+            const pavilionFrame = new THREE.MeshStandardMaterial({ color: 0x273b4e, metalness: 0.35, roughness: 0.4 });
+            const pavilionGlass = new THREE.MeshStandardMaterial({ color: 0x83b9ca, metalness: 0.26, roughness: 0.2, transparent: true, opacity: 0.82 });
+            const pavilionGold = new THREE.MeshStandardMaterial({ color: 0xc5a76d, metalness: 0.45, roughness: 0.4 });
+            const pavilionWood = new THREE.MeshStandardMaterial({ color: 0x99704e, roughness: 0.8 });
+            const pavilionBox = (w, h, d, x, y, z, material) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+                mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
+                learningPavilion.add(mesh); return mesh;
+            };
+            // A stepped base and warm stone walls frame the transparent reading room.
+            pavilionBox(8.8, 0.24, 6.6, 0, 0.12, 0, pavilionStone);
+            pavilionBox(7.9, 0.18, 5.9, 0, 0.33, -0.1, pavilionWhite);
+            pavilionBox(7.0, 3.3, 0.35, 0, 2.0, -2.4, pavilionStone);
+            pavilionBox(0.35, 3.3, 4.6, -3.3, 2.0, 0, pavilionStone);
+            pavilionBox(0.35, 3.3, 4.6, 3.3, 2.0, 0, pavilionStone);
+            pavilionBox(6.35, 2.65, 0.1, 0, 1.8, 2.22, pavilionGlass);
+            pavilionBox(0.1, 2.65, 4.2, -3.1, 1.8, 0, pavilionGlass);
+            pavilionBox(0.1, 2.65, 4.2, 3.1, 1.8, 0, pavilionGlass);
+            [-3, -2, -1, 0, 1, 2, 3].forEach(x => pavilionBox(0.10, 2.85, 0.16, x, 1.84, 2.3, pavilionFrame));
+            pavilionBox(6.5, 0.10, 0.15, 0, 3.18, 2.3, pavilionFrame);
+            pavilionBox(6.5, 0.10, 0.15, 0, 0.48, 2.3, pavilionFrame);
+            pavilionBox(7.8, 0.35, 5.6, 0, 3.8, -0.05, pavilionWhite);
+            pavilionBox(8.0, 0.12, 5.8, 0, 3.63, -0.05, pavilionGold);
+            pavilionBox(6.9, 0.20, 0.65, 0, 4.08, 1.8, pavilionStone);
+            // Shelves and books can be seen through the glazing.
+            [-2.1, 0, 2.1].forEach(x => {
+                pavilionBox(1.2, 1.55, 0.35, x, 1.2, -1.85, pavilionWood);
+                for (let row = 0; row < 2; row++) for (let book = 0; book < 5; book++) {
+                    const colors = [0x835b51, 0x456375, 0xc5a56f, 0x728777, 0x87718a];
+                    const bookMat = new THREE.MeshStandardMaterial({ color: colors[book], roughness: 0.8 });
+                    pavilionBox(0.13, 0.52, 0.28, x - 0.42 + book * 0.2, 0.90 + row * 0.63, -1.61, bookMat);
+                }
             });
-
-            const clockTower = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 1.3), campusWallMat);
-            clockTower.position.set(0, 4.5, -1.8);
-            clockTower.castShadow = true;
-            academyGroup.add(clockTower);
-
-            const cupola = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.5, 4), terracottaRoofMat);
-            cupola.rotation.y = Math.PI / 4;
-            cupola.position.set(0, 6.35, -1.8);
-            academyGroup.add(cupola);
-            cityGroup.add(academyGroup);
+            pavilionBox(1.75, 0.12, 0.9, 0, 1.05, 0.6, pavilionWood);
+            [-0.7, 0.7].forEach(x => pavilionBox(0.09, 0.6, 0.09, x, 0.7, 0.6, pavilionFrame));
+            const pavilionSignCanvas = document.createElement('canvas');
+            pavilionSignCanvas.width = 512; pavilionSignCanvas.height = 96;
+            const pavilionSignCtx = pavilionSignCanvas.getContext('2d');
+            pavilionSignCtx.fillStyle = '#e9e4dc'; pavilionSignCtx.fillRect(0, 0, 512, 96);
+            pavilionSignCtx.fillStyle = '#23364b'; pavilionSignCtx.font = 'bold 32px sans-serif';
+            pavilionSignCtx.textAlign = 'center'; pavilionSignCtx.textBaseline = 'middle';
+            pavilionSignCtx.fillText('LEARNING PAVILION', 256, 48);
+            const pavilionSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pavilionSignCanvas) }));
+            pavilionSign.position.set(0, 4.08, 2.14); learningPavilion.add(pavilionSign);
+            cityGroup.add(learningPavilion);
 
             // ======================================================================
             // 6. SIMCITY RCI HIGH-RISES WITH LOBBIES, PILASTERS, HELIPADS & BEACONS
@@ -6470,7 +6503,7 @@
                 { id: 'klcc',    label: 'PETRONAS TWIN TOWERS', pos: new THREE.Vector3(-12.0, 26.8, -10.5) },
                 { id: 'trx',     label: 'TRX 106 · EXCHANGE', pos: new THREE.Vector3(12.8, 24.0, -10.2) },
                 { id: 'menara',  label: 'MENARA KL · 421M', pos: new THREE.Vector3(12.8, 23.8, 5.5) },
-                { id: 'uitm',    label: 'UiTM KAMPUS RAUB', pos: new THREE.Vector3(-11.5, 9.2, 5.0) }
+                { id: 'education', label: 'LEARNING PAVILION · CONCEPT', pos: new THREE.Vector3(-11.5, 8.6, 5.0) }
             ];
 
             if (pinsLayer) {
@@ -6652,156 +6685,147 @@
         /* ==========================================================================
            9. CONTINUOUS WHEEL / TOUCH CHAPTER SCROLLING & KEYBOARD SHORTCUTS
            ========================================================================== */
-        // The visible section and its neighbour move together in response to the gesture.
-        let sectionJourney = null;
-        const SECTION_SCROLL_DISTANCE = 480;
-        function clearSectionJourney() {
-            if (!sectionJourney) return;
-            clearTimeout(sectionJourney.timer);
-            if (sectionJourney.frame) cancelAnimationFrame(sectionJourney.frame);
-            [sectionJourney.from, sectionJourney.to].forEach(idx => {
-                const el = document.getElementById(STAGE_IDS[idx]);
-                if (!el) return;
-                ['transform', 'opacity', 'visibility', 'filter', 'z-index'].forEach(prop => el.style.removeProperty(prop));
-            });
-            sectionJourney = null;
-        }
-        function drawSectionJourney() {
-            if (!sectionJourney) return;
-            const j = sectionJourney;
-            const from = document.getElementById(STAGE_IDS[j.from]);
-            const to = document.getElementById(STAGE_IDS[j.to]);
-            if (!from || !to) return;
-            const set = (el, y, z) => {
-                el.style.setProperty('visibility', 'visible', 'important');
-                el.style.setProperty('opacity', '1', 'important');
-                el.style.setProperty('filter', 'none', 'important');
-                el.style.setProperty('transform', `translate3d(0, ${y}%, 0)`, 'important');
-                el.style.setProperty('z-index', z, 'important');
-            };
-            set(from, -j.dir * j.progress * 100, '20');
-            set(to, j.dir * (1 - j.progress) * 100, '21');
-            const a = CHAPTERS[j.from].cam, b = CHAPTERS[j.to].cam;
-            let angle = b.theta - a.theta;
-            while (angle > Math.PI) angle -= Math.PI * 2;
-            while (angle < -Math.PI) angle += Math.PI * 2;
-            cameraState.goalTheta = a.theta + angle * j.progress;
-            cameraState.goalPhi = a.phi + (b.phi - a.phi) * j.progress;
-            cameraState.goalRadius = a.radius + (b.radius - a.radius) * j.progress;
-            cameraState.goalTarget.set(...a.target.map((value, i) => value + (b.target[i] - value) * j.progress));
-        }
-        function settleSectionJourney() {
-            if (!sectionJourney) return;
-            const j = sectionJourney;
-            clearTimeout(j.timer);
-            if (j.frame) cancelAnimationFrame(j.frame);
-            const finish = j.progress >= 0.22;
-            const start = j.progress, target = finish ? 1 : 0;
-            const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260;
-            let started = null;
-            const tick = time => {
-                if (sectionJourney !== j) return;
-                if (started === null) started = time;
-                const t = duration ? Math.min(1, (time - started) / duration) : 1;
-                const eased = 1 - Math.pow(1 - t, 3);
-                j.progress = start + (target - start) * eased;
-                drawSectionJourney();
-                if (t < 1) { j.frame = requestAnimationFrame(tick); return; }
-                const destination = finish ? j.to : j.from;
-                const backwards = finish && j.dir < 0;
-                clearSectionJourney();
-                if (finish) {
-                    scrollToChapter(destination);
-                    if (backwards) requestAnimationFrame(() => {
-                        const scroller = getActiveScrollContainer();
-                        if (scroller) scroller.scrollTop = scroller.scrollHeight;
-                    });
-                } else {
-                    const cam = CHAPTERS[destination].cam;
-                    cameraState.goalTheta = cam.theta; cameraState.goalPhi = cam.phi;
-                    cameraState.goalRadius = cam.radius; cameraState.goalTarget.set(...cam.target);
-                }
-            };
-            j.frame = requestAnimationFrame(tick);
-        }
-        function advanceSectionJourney(delta, scheduleSettle = true) {
-            if (!delta) return;
-            if (!sectionJourney) {
-                const dir = delta > 0 ? 1 : -1;
-                const next = activeChapterIdx + dir;
-                if (next < 0 || next >= CHAPTERS.length) return;
-                renderChapterContent(next);
-                const target = document.getElementById(STAGE_IDS[next]);
-                const targetScroller = target && target.querySelector('.daylight-scroll');
-                if (targetScroller) targetScroller.scrollTop = dir < 0 ? targetScroller.scrollHeight : 0;
-                sectionJourney = { from: activeChapterIdx, to: next, dir, progress: 0, timer: null, frame: null };
-            }
-            const j = sectionJourney;
-            clearTimeout(j.timer);
-            if (j.frame) { cancelAnimationFrame(j.frame); j.frame = null; }
-            j.progress = Math.max(0, Math.min(1, j.progress + delta * j.dir / SECTION_SCROLL_DISTANCE));
-            drawSectionJourney();
-            if (scheduleSettle) j.timer = setTimeout(settleSectionJourney, 160);
-        }
         function setupChapterScrollNavigation() {
-            const modalOpen = () => ['editorModal', 'cvReaderModal', 'noteFolderModal'].some(id => {
-                const el = document.getElementById(id);
-                return el && !el.classList.contains('hidden');
-            });
-            const hasRoom = (scroller, dy) => {
-                if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 4) return false;
-                return dy > 0 ? scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 2 : scroller.scrollTop > 2;
-            };
-            window.addEventListener('wheel', e => {
+            let boundaryDelta = 0;
+            let boundaryResetTimer = null;
+            let lastTransitionAt = 0;
+            const TRANSITION_COOLDOWN_MS = 1750;
+            const BOUNDARY_THRESHOLD = 190;
+
+            window.addEventListener('wheel', (e) => {
                 if (isPortalIntroActive) {
                     e.preventDefault();
-                    if (e.deltaY > 14) enterKlPortal();
+                    if (e.deltaY > 14) {
+                        enterKlPortal();
+                    }
                     return;
                 }
-                if (modalOpen()) return;
-                if (activeChapterIdx === 6 && e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) return;
+                const editorModal = document.getElementById('editorModal');
+                if (editorModal && !editorModal.classList.contains('hidden')) return;
+                const cvModal = document.getElementById('cvReaderModal');
+                if (cvModal && !cvModal.classList.contains('hidden')) return;
+                const noteModal = document.getElementById('noteFolderModal');
+                if (noteModal && !noteModal.classList.contains('hidden')) return;
+
+                // Keep Education 3D coverflow deck wheel spinning when hovering directly over the cards
+                if (activeChapterIdx === 6 && e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) {
+                    return;
+                }
+
+                // Zoom the 3D city when in Scenic CITY view or holding Ctrl/Cmd
                 if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
                     cameraState.goalRadius = Math.max(24, Math.min(82, cameraState.goalRadius + e.deltaY * 0.018));
                     return;
                 }
-                const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
-                if (Math.abs(dy) < 1) return;
-                const scroller = e.target && e.target.closest ? e.target.closest('.daylight-scroll') : null;
-                if (!sectionJourney && hasRoom(scroller, dy)) return;
+
+                const dy = e.deltaY;
+                if (Math.abs(dy) < 2) return;
+
+                // If scrolling inside a tall chapter card that still has room to scroll, let it scroll naturally first
+                const scroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
+                if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) {
+                    const atTop = scroller.scrollTop <= 2;
+                    const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+                    if ((dy > 0 && !atBottom) || (dy < 0 && !atTop)) {
+                        boundaryDelta = 0;
+                        return;
+                    }
+                }
+
                 e.preventDefault();
-                advanceSectionJourney(dy);
+                const now = Date.now();
+                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) {
+                    boundaryDelta = 0;
+                    return;
+                }
+
+                // Reset accumulator if scroll direction reverses
+                if ((dy > 0 && boundaryDelta < 0) || (dy < 0 && boundaryDelta > 0)) {
+                    boundaryDelta = 0;
+                }
+                boundaryDelta += dy;
+
+                clearTimeout(boundaryResetTimer);
+                boundaryResetTimer = setTimeout(() => {
+                    boundaryDelta = 0;
+                }, 340);
+
+                if (boundaryDelta >= BOUNDARY_THRESHOLD) {
+                    boundaryDelta = 0;
+                    if (activeChapterIdx < CHAPTERS.length - 1) {
+                        lastTransitionAt = now;
+                        scrollToChapter(activeChapterIdx + 1);
+                    }
+                } else if (boundaryDelta <= -BOUNDARY_THRESHOLD) {
+                    boundaryDelta = 0;
+                    if (activeChapterIdx > 0) {
+                        lastTransitionAt = now;
+                        scrollToChapter(activeChapterIdx - 1);
+                    }
+                }
             }, { passive: false });
 
-            let touchY = null, touchX = null, lastY = null, touchScroller = null, draggingSection = false;
-            window.addEventListener('touchstart', e => {
-                if (!e.touches || e.touches.length !== 1 || modalOpen()) return;
-                if (e.target && e.target.closest && e.target.closest('input, textarea, select, #eduCoverflowViewport')) return;
-                if (!isPortalIntroActive && document.body.classList.contains('clean-view')) return;
-                touchY = lastY = e.touches[0].clientY;
-                touchX = e.touches[0].clientX;
-                touchScroller = e.target && e.target.closest ? e.target.closest('.daylight-scroll') : null;
-                draggingSection = false;
+            // Mobile & Tablet Vertical Swipe-to-Scroll between Chapters
+            let touchStartY = null;
+            let touchStartX = null;
+            let touchStartScroller = null;
+            let touchStartedAtTop = true;
+            let touchStartedAtBottom = true;
+
+            window.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                if (isPortalIntroActive) {
+                    touchStartY = e.touches[0].clientY;
+                    touchStartX = e.touches[0].clientX;
+                    return;
+                }
+                const editorModal = document.getElementById('editorModal');
+                if (editorModal && !editorModal.classList.contains('hidden')) return;
+                const cvModal = document.getElementById('cvReaderModal');
+                if (cvModal && !cvModal.classList.contains('hidden')) return;
+                const noteModal = document.getElementById('noteFolderModal');
+                if (noteModal && !noteModal.classList.contains('hidden')) return;
+                if (e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) return;
+                if (document.body.classList.contains('clean-view')) return;
+
+                touchStartY = e.touches[0].clientY;
+                touchStartX = e.touches[0].clientX;
+                touchStartScroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
+                if (touchStartScroller && touchStartScroller.scrollHeight > touchStartScroller.clientHeight + 4) {
+                    touchStartedAtTop = touchStartScroller.scrollTop <= 4;
+                    touchStartedAtBottom = touchStartScroller.scrollTop + touchStartScroller.clientHeight >= touchStartScroller.scrollHeight - 4;
+                } else {
+                    touchStartedAtTop = true;
+                    touchStartedAtBottom = true;
+                }
             }, { passive: true });
-            window.addEventListener('touchmove', e => {
-                if (touchY === null || !e.touches || !e.touches.length || isPortalIntroActive) return;
-                const y = e.touches[0].clientY, dy = lastY - y;
-                const totalY = touchY - y, totalX = touchX - e.touches[0].clientX;
-                lastY = y;
-                if (!draggingSection && Math.abs(totalY) < Math.abs(totalX) * 1.35) return;
-                if (!sectionJourney && hasRoom(touchScroller, dy)) return;
-                if (Math.abs(totalY) < 8) return;
-                e.preventDefault();
-                draggingSection = true;
-                advanceSectionJourney(dy, false);
-            }, { passive: false });
-            window.addEventListener('touchend', e => {
-                if (touchY === null || !e.changedTouches || !e.changedTouches.length) return;
-                const dy = touchY - e.changedTouches[0].clientY;
-                touchY = touchX = lastY = null;
-                if (isPortalIntroActive) { if (dy > 30) enterKlPortal(); return; }
-                if (draggingSection) settleSectionJourney();
-                draggingSection = false;
+
+            window.addEventListener('touchend', (e) => {
+                if (touchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
+                const dy = touchStartY - e.changedTouches[0].clientY;
+                const dx = touchStartX - e.changedTouches[0].clientX;
+                touchStartY = null;
+                touchStartX = null;
+
+                if (isPortalIntroActive) {
+                    if (dy > 30) {
+                        enterKlPortal();
+                    }
+                    return;
+                }
+
+                if (Math.abs(dy) < 75 || Math.abs(dy) < Math.abs(dx) * 1.35) return;
+                const now = Date.now();
+                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) return;
+
+                if (dy > 0 && touchStartedAtBottom && activeChapterIdx < CHAPTERS.length - 1) {
+                    lastTransitionAt = now;
+                    scrollToChapter(activeChapterIdx + 1);
+                } else if (dy < 0 && touchStartedAtTop && activeChapterIdx > 0) {
+                    lastTransitionAt = now;
+                    scrollToChapter(activeChapterIdx - 1);
+                }
             }, { passive: true });
         }
 
