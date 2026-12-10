@@ -69,6 +69,10 @@
             cursor: grabbing;
         }
 
+        body.no-3d #cityCanvas {
+            background: linear-gradient(160deg, #a4b7d0, #d6d1e2 55%, #f1d5bf);
+        }
+
         /* Custom Thin Scrollbars for Editorial Cards */
         .daylight-scroll {
             user-select: text;
@@ -7068,7 +7072,13 @@
 
         window.onload = function () {
             try {
-                initThreeKLSimCity();
+                try {
+                    initThreeKLSimCity();
+                } catch (error) {
+                    // Keep the portfolio usable if this browser cannot create a WebGL context.
+                    console.warn('3D city unavailable:', error);
+                    document.body.classList.add('no-3d');
+                }
                 setupChapterScrollNavigation();
                 syncActiveChapterUI();
                 initPortalIntro();
