@@ -2202,7 +2202,7 @@
             },
             {
                 navLabel: "Education",
-                towerName: "LEARNING PAVILION · CONCEPT",
+                towerName: "UiTM RAUB",
                 district: "EDUCATION & LEARNING",
                 landmarkId: "education",
                 color: "#c2410c",
@@ -2394,9 +2394,9 @@
         let cityTransitionTimer = null;
         let finaleStartedAt = 0;
         const FINALE_SHOTS = [
-            { theta: 0.62, phi: 1.04, radius: 68, target: [0, 14, 0], duration: 11 },
+            { theta: -0.40, phi: 0.91, radius: 24, target: [-18, 3.6, -18], duration: 8 },
+            { theta: -0.04, phi: 0.98, radius: 25, target: [-18, 3.6, -18], duration: 9 },
             { theta: -0.32, phi: 1.11, radius: 48, target: [-12, 13, -10], duration: 12 },
-            { theta: -0.55, phi: 1.07, radius: 30, target: [-18, 4, -18], duration: 11 },
             { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
             { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
             { theta: 2.50, phi: 0.90, radius: 78, target: [0, 15, 0], duration: 13 }
@@ -6481,7 +6481,7 @@
             pavilionSignCtx.fillStyle = '#e9e4dc'; pavilionSignCtx.fillRect(0, 0, 512, 96);
             pavilionSignCtx.fillStyle = '#23364b'; pavilionSignCtx.font = 'bold 32px sans-serif';
             pavilionSignCtx.textAlign = 'center'; pavilionSignCtx.textBaseline = 'middle';
-            pavilionSignCtx.fillText('LEARNING PAVILION', 256, 48);
+            pavilionSignCtx.fillText('UiTM RAUB', 256, 48);
             const pavilionSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pavilionSignCanvas) }));
             pavilionSign.position.set(0, 4.08, 2.14); learningPavilion.add(pavilionSign);
             cityGroup.add(learningPavilion);
@@ -6795,7 +6795,7 @@
                 { id: 'klcc',    label: 'PETRONAS TWIN TOWERS', pos: new THREE.Vector3(-12.0, 26.8, -10.5) },
                 { id: 'trx',     label: 'TRX 106 · EXCHANGE', pos: new THREE.Vector3(12.8, 24.0, -10.2) },
                 { id: 'menara',  label: 'MENARA KL · 421M', pos: new THREE.Vector3(12.8, 23.8, 5.5) },
-                { id: 'education', label: 'LEARNING PAVILION · CONCEPT', pos: new THREE.Vector3(-11.5, 8.6, 5.0) }
+                { id: 'education', label: 'UiTM RAUB', pos: new THREE.Vector3(-11.5, 8.6, 5.0) }
             ];
 
             if (pinsLayer) {
