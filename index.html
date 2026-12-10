@@ -559,6 +559,16 @@
             transform: translateX(2px);
         }
 
+        .cv-slide-control { width:190px; min-height:42px; position:relative; border-radius:12px; background:#13264d; color:#fff; overflow:hidden; box-shadow:0 4px 12px #0f172a24; }
+        .cv-slide-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding-left:24px; font-size:11px; font-weight:700; pointer-events:none; }
+        .cv-slide-control input { position:absolute; inset:0; width:100%; height:100%; margin:0; background:transparent; appearance:none; -webkit-appearance:none; cursor:grab; }
+        .cv-slide-control input::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:34px; height:34px; border-radius:9px; background:#fff; border:4px solid #cbd5e1; box-shadow:0 2px 8px #0003; }
+        .cv-slide-control input::-moz-range-thumb { width:26px; height:26px; border-radius:9px; background:#fff; border:4px solid #cbd5e1; }
+        .cv-slide-control input:focus-visible { outline:3px solid #60a5fa; outline-offset:-3px; }
+        .note-photo-cover { display:block; width:100%; height:44px; overflow:hidden; border-radius:5px; background:#fff; border:1px solid #e7e7ee; }
+        .note-photo-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+        .note-empty-photo { height:170px; border-radius:12px; background:#fff; border:1px solid #e5e7eb; }
+
         .journey-stack { position:absolute; inset: 4px 9px 60px; z-index: 6; pointer-events:none; }
         .journey-card { position:absolute; top:calc(5px + var(--i) * 24px); left:calc(3% + var(--i) * 5%); width:82%; height:92px; padding:10px 12px; text-align:left; border:1px solid #eee; border-radius:13px; background:#fff; box-shadow:0 7px 20px #1e164034; opacity:0; visibility:hidden; transform:translateY(35px) rotate(calc((var(--i) - 1.5) * 2deg)); transition:opacity .35s,transform .45s,visibility .35s; pointer-events:none; }
         .glass-folder-wrap.is-open .journey-card { opacity:1; visibility:visible; transform:translateY(0) rotate(calc((var(--i) - 1.5) * 2deg)); pointer-events:auto; }
@@ -1760,6 +1770,15 @@
             </div>`;
         }
 
+        function updateCvSlide(input) {
+            input.setAttribute('aria-valuetext', Number(input.value) >= 98 ? 'Release to download CV' : `${input.value}%`);
+        }
+        function finishCvSlide(input) {
+            if (Number(input.value) >= 98) downloadCV();
+            input.value = '0';
+            input.setAttribute('aria-valuetext', 'Slide to download CV');
+        }
+
         function downloadCV() {
             const d = portfolioData;
             const cvHtml = `<!DOCTYPE html>
@@ -1940,6 +1959,7 @@
         }
 
         function getActiveSkyPreset() {
+            if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
             if (mode === 'AUTO') {
                 const myt = getMalaysiaTimeState();
@@ -1990,13 +2010,13 @@
             },
             {
                 navLabel: "Experience",
-                towerName: "MERDEKA 118 & TRX SKYLINE",
+                towerName: "THE EXCHANGE 106 · TRX",
                 district: "CAREER & STUDY JOURNEY",
-                landmarkId: "merdeka",
+                landmarkId: "trx",
                 color: "#b45309",
                 mapXY: [152, 56],
                 isCityView: false,
-                cam: { theta: 0.56, phi: 1.15, radius: 54, target: [7.8, 16.5, 1.5] }
+                cam: { theta: 0.62, phi: 1.20, radius: 45, target: [12.8, 17.5, -10.2] }
             },
             {
                 navLabel: "Skills",
@@ -2286,6 +2306,7 @@
             document.body.classList.toggle('activity-showcase-view', activeChapterIdx === 7);
             document.body.classList.toggle('notes-showcase-view', activeChapterIdx === 8);
             document.body.classList.toggle('contact-showcase-view', activeChapterIdx === 9);
+            applyCurrentSky(false);
 
             // Render active chapter content before activating its smooth entrance transition
             if (activeChapterIdx === 0) {
@@ -2484,11 +2505,10 @@
 
                         <!-- Action Button Row -->
                         <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                            <button onclick="downloadCV()"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#13264d] hover:bg-[#1d4ed8] text-white font-display font-bold text-xs shadow-md transition-colors">
-                                <span>Download CV</span>
-                                <span class="px-1.5 py-0.5 rounded bg-white/15 font-code text-[10px]">↗</span>
-                            </button>
+                            <div class="cv-slide-control" aria-label="Slide to download CV">
+                                <label for="meCvSlider" class="cv-slide-label">Slide to download CV →</label>
+                                <input id="meCvSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Slide to download CV; use the arrow keys or End key" oninput="updateCvSlide(this)" onchange="finishCvSlide(this)">
+                            </div>
 
                             <button onclick="copyToClipboard('${escapeHtml(d.socials.email)}', 'EMAIL COPIED')"
                                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/95 text-slate-800 font-display font-bold text-xs shadow-xs transition-colors">
@@ -3868,6 +3888,11 @@
             modal.classList.remove('flex');
         }
 
+        function notePhotoCover(note) {
+            const photo = Array.isArray(note && note.photos) ? note.photos.find(p => p && /^data:image\/(jpeg|png|webp);base64,/i.test(p.src || '')) : null;
+            return `<span class="note-photo-cover">${photo ? `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption || note.title || 'Journey photo')}">` : ''}</span>`;
+        }
+
         function renderNoteFolderModalContent() {
             const folders = portfolioData.noteFolders || INITIAL_PORTFOLIO_DATA.noteFolders;
             const folder = folders[activeNoteFolderIdx] || folders[0];
@@ -3910,6 +3935,7 @@
                                     class="w-full text-left p-3.5 rounded-xl border transition-all ${isSel
                                         ? 'bg-[#1e1640] text-white border-[#1e1640] shadow-md'
                                         : 'bg-white hover:bg-slate-50 text-[#1e1640] border-slate-200'}">
+                                    <div class="mb-2">${notePhotoCover(it)}</div>
                                     <div class="flex items-center justify-between gap-2 font-code text-[9.5px] font-bold ${isSel ? 'text-amber-200' : 'text-slate-500'}">
                                         <span>${escapeHtml(it.type || 'Note')}</span>
                                         <span>${escapeHtml(it.date || '')}</span>
@@ -3947,7 +3973,7 @@
                                         </figure>
                                     `).join('')}
                                 </div>
-                            ` : ''}
+                            ` : '<div class="note-empty-photo" aria-label="No photo added"></div>'}
                         ` : ''}
                     </article>
                 </div>
@@ -4064,7 +4090,7 @@
                                         <div class="journey-stack" aria-label="Notes in ${escapeHtml(folder.title)}">
                                             ${(folder.items || []).slice(0, 4).map((item, i) => `<button type="button" class="journey-card" style="--i:${i};z-index:${i + 1}" onclick="openJourneyNote(event,${fIdx},${i})" aria-label="Open ${escapeHtml(item.title)}">
                                                 <span class="flex items-center justify-between gap-2"><strong class="truncate text-[11px] text-[#1e1640]">${escapeHtml(item.title)}</strong><span class="text-[9px] text-slate-400">${escapeHtml(item.type || 'Note')}</span></span>
-                                                <span class="block w-2/3 h-1.5 bg-teal-200 rounded mt-3"></span><span class="block w-4/5 h-1 bg-slate-200 rounded mt-2"></span>
+                                                <span class="block mt-2">${notePhotoCover(item)}</span>
                                             </button>`).join('')}
                                         </div>
                                         <!-- Frosted Glass Front Pocket -->
