@@ -15,6 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
     <style>
         :root {
@@ -1218,21 +1219,22 @@
         </div>
     </footer>
 
-    <!-- ========================================================================
-         LIVE PORTFOLIO EDITOR MODAL
-         ======================================================================== -->
-    <!-- Populated dynamically by switchEditorTab() -->
-            </div>
-
-            <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-                <button onclick="resetPortfolioData()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-rose-700 font-code text-[11px] font-bold">
-                    Reset Defaults
-                </button>
-                <div class="flex items-center gap-2">
-                    <button onclick="closeEditorModal()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-code text-[11px] font-bold">Cancel</button>
-                    <button onclick="applyEditorChanges()" class="px-4 py-1.5 rounded-lg bg-[#13264d] hover:bg-[#1d4ed8] text-white font-code text-[11px] font-bold">Save &amp; Update</button>
-                </div>
-            </div>
+    <div id="ownerLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label="Owner sign in">
+        <form onsubmit="event.preventDefault(); signInNotesOwner()" class="w-full max-w-sm rounded-2xl bg-white p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between"><h2 class="text-lg font-bold text-slate-900">Owner sign in</h2><button type="button" onclick="closeOwnerLogin()" aria-label="Close">✕</button></div>
+            <p class="text-xs text-slate-600">Sign in to edit your portfolio notes.</p>
+            <label class="block text-xs font-semibold text-slate-600">Email<input id="ownerEmail" type="email" required autocomplete="username" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+            <label class="block text-xs font-semibold text-slate-600">Password<input id="ownerPassword" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+            <p id="ownerLoginError" class="text-xs text-rose-700" role="alert"></p>
+            <button type="submit" id="ownerLoginSubmit" class="w-full rounded-lg bg-slate-900 py-2.5 text-sm font-bold text-white">Sign in</button>
+        </form>
+    </div>
+    <div id="editorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Edit notes">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 border-b flex justify-between items-center"><h2 class="font-bold text-slate-900">Edit your notes</h2><button onclick="closeEditorModal()" aria-label="Close">✕</button></div>
+            <div id="editorModalBody" class="p-5 overflow-y-auto daylight-scroll space-y-3 text-xs text-slate-700 flex-1"></div>
+            <div class="px-5 py-3 border-t bg-slate-50 flex justify-between gap-2"><button type="button" onclick="signOutNotesOwner()" class="text-xs underline">Sign out</button>
+                <div class="flex gap-2"><button type="button" onclick="closeEditorModal()" class="px-3 py-2 text-xs">Cancel</button><button id="saveOnlineNotesButton" type="button" onclick="applyEditorChanges()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Save for everyone</button></div></div>
         </div>
     </div>
 
@@ -1284,6 +1286,7 @@
            ========================================================================== */
         const STORAGE_KEY = 'iddra_kl_personal_portfolio_2026_v3';
         const IS_PUBLIC_VIEW = true;
+        const NOTES_CONFIG = { url: 'https://knrsmdebsqupqlwxkksq.supabase.co', publishableKey: 'sb_publishable_M6tKvEA8biivQ4vispdjTQ_1GMO42f1', ownerId: 'f5e20b44-7a0b-4cfe-ac0d-ab61047f474c' };
         const FIXED_PROFILE_PHOTO = 'data:image/webp;base64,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';
         const SafeStorage = {
             get(key) {
@@ -4008,8 +4011,16 @@
             modal.classList.remove('flex');
         }
 
+        function isPortfolioNoteImage(src) {
+            if (typeof src !== 'string') return false;
+            if (/^data:image\/(jpeg|png|webp);base64,/i.test(src)) return true;
+            try {
+                const base = new URL(NOTES_CONFIG.url), u = new URL(src);
+                return u.protocol === 'https:' && u.origin === base.origin && u.pathname.startsWith('/storage/v1/object/public/portfolio-photos/');
+            } catch (_) { return false; }
+        }
         function notePhotoCover(note) {
-            const photo = Array.isArray(note && note.photos) ? note.photos.find(p => p && /^data:image\/(jpeg|png|webp);base64,/i.test(p.src || '')) : null;
+            const photo = Array.isArray(note && note.photos) ? note.photos.find(p => p && isPortfolioNoteImage(p.src)) : null;
             return `<span class="note-photo-cover">${photo ? `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption || note.title || 'Journey photo')}">` : ''}</span>`;
         }
 
@@ -4086,7 +4097,7 @@
                             </div>
                             ${Array.isArray(activeItem.photos) && activeItem.photos.length ? `
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3" aria-label="Journey photos">
-                                    ${activeItem.photos.filter(photo => photo && /^data:image\/(jpeg|png|webp);base64,/i.test(photo.src || '')).map(photo => `
+                                    ${activeItem.photos.filter(photo => photo && isPortfolioNoteImage(photo.src)).map(photo => `
                                         <figure class="rounded-xl overflow-hidden bg-slate-50 border border-slate-200">
                                             <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption || activeItem.title || 'Journey photo')}" loading="lazy" class="w-full h-48 object-cover">
                                             ${photo.caption ? `<figcaption class="px-3 py-2 text-xs text-slate-600">${escapeHtml(photo.caption)}</figcaption>` : ''}
@@ -4174,6 +4185,7 @@
                         <p class="text-xs sm:text-[14px] leading-relaxed text-[#5a5273] max-w-[520px] mx-auto pt-1">
                             Tap a folder to see its notes, then select a card to read the story and see photos.
                         </p>
+                        <button type="button" onclick="openNotesAccess()" class="mt-3 px-4 py-2 rounded-full border border-slate-300 bg-white/80 text-xs font-semibold text-slate-700 hover:bg-white">Owner: edit notes</button>
                     </div>
 
                     <!-- 3 Interactive Frosted-Glass Pinned Folders -->
@@ -4801,7 +4813,7 @@
         /* ==========================================================================
            6. LIVE PORTFOLIO EDITOR MODAL & STANDALONE HTML EXPORT
            ========================================================================== */
-        let activeEditorTab = 'profile';
+        let activeEditorTab = 'notes';
         let notesDraft = null;
         let pendingJourneyPhotos = 0;
 
@@ -4880,7 +4892,7 @@
             const input = (label, value, handler, multiline = false) => `<label class="block space-y-1"><span class="font-semibold text-slate-600">${label}</span>${multiline
                 ? `<textarea rows="3" oninput="${handler}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">${escapeHtml(value || '')}</textarea>`
                 : `<input type="text" value="${escapeHtml(value || '')}" oninput="${handler}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">`}</label>`;
-            body.innerHTML = `<p class="text-slate-600">Edit your folders and notes below, then choose <strong>Save &amp; Update</strong>. Choose <strong>Save viewer copy</strong> to download the version to share.</p>
+            body.innerHTML = `<p class="text-slate-600">Edit your notes and photos, then choose <strong>Save for everyone</strong>.</p>
                 <h4 class="font-bold text-sm text-slate-800 mt-4">My mission</h4>
                 ${notesDraft.pillars.map((p, i) => `<div class="p-3 rounded-lg border space-y-2">
                     ${input('Title', p.title, `updateNotesDraft('pillar',${i},0,'title',this.value)`)}
@@ -4923,13 +4935,13 @@
         }
 
         function openEditorModal() {
-            if (IS_PUBLIC_VIEW) return;
+            if (!notesOwnerSession || !notesReady) { openNotesAccess(); return; }
             notesDraft = { folders: JSON.parse(JSON.stringify(portfolioData.noteFolders)), pillars: JSON.parse(JSON.stringify(portfolioData.missionPillars)) };
             const modal = document.getElementById('editorModal');
             if (!modal) return;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            switchEditorTab(activeEditorTab || 'profile');
+            switchEditorTab('notes');
         }
 
         function closeEditorModal() {
@@ -5032,42 +5044,41 @@
             }
         }
 
-        function applyEditorChanges() {
+        async function applyEditorChanges() {
             if (pendingJourneyPhotos) { showToast('PLEASE WAIT FOR PHOTOS TO FINISH'); return; }
+            if (!notesOwnerSession || !notesClient || !notesReady) { showToast('SIGN IN TO SAVE'); return; }
+            const btn = document.getElementById('saveOnlineNotesButton');
+            if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
             try {
-                if (activeEditorTab === 'profile') {
-                    portfolioData.displayName = (document.getElementById('edDisplayName') || {}).value || portfolioData.displayName;
-                    portfolioData.handle = (document.getElementById('edHandle') || {}).value || portfolioData.handle;
-                    portfolioData.role = (document.getElementById('edRole') || {}).value || portfolioData.role;
-                    portfolioData.cgpa = (document.getElementById('edCgpa') || {}).value || portfolioData.cgpa;
-                    portfolioData.availability = (document.getElementById('edAvailability') || {}).value || portfolioData.availability;
-                    portfolioData.bio = (document.getElementById('edBio') || {}).value || portfolioData.bio;
-                    portfolioData.socials.email = (document.getElementById('edEmail') || {}).value || portfolioData.socials.email;
-                    portfolioData.socials.linkedin = (document.getElementById('edLinkedin') || {}).value || portfolioData.socials.linkedin;
-                    portfolioData.socials.github = (document.getElementById('edGithub') || {}).value || portfolioData.socials.github;
-                    portfolioData.socials.credly = (document.getElementById('edCredly') || {}).value || portfolioData.socials.credly;
-                } else if (activeEditorTab === 'notes') {
-                    portfolioData.noteFolders = JSON.parse(JSON.stringify(notesDraft.folders));
-                    portfolioData.missionPillars = JSON.parse(JSON.stringify(notesDraft.pillars));
-                } else {
-                    const rawJson = (document.getElementById('edJsonPayload') || {}).value;
-                    const parsed = JSON.parse(rawJson);
-                    if (activeEditorTab === 'work') portfolioData.projects = parsed;
-                    else if (activeEditorTab === 'experience') portfolioData.journeyTimeline = parsed;
-                    else if (activeEditorTab === 'skills') portfolioData.skillCategories = parsed;
-                    else if (activeEditorTab === 'education') portfolioData.educationShowcase = parsed;
+                const fresh = await notesClient.from('portfolio_notes').select('revision').eq('id', 'main').maybeSingle();
+                if (fresh.error) throw fresh.error;
+                const currentRevision = fresh.data ? fresh.data.revision : null;
+                if (currentRevision !== notesRevision) throw new Error('These notes changed in another session. Reopen the editor to load the latest version.');
+                const draft = JSON.parse(JSON.stringify({ folders: notesDraft.folders, pillars: notesDraft.pillars }));
+                for (const folder of draft.folders) for (const item of (folder.items || [])) for (const photo of (item.photos || [])) {
+                    if (!/^data:image\/(jpeg|png|webp);base64,/i.test(photo.src || '')) continue;
+                    const blob = await (await fetch(photo.src)).blob();
+                    const random = crypto.randomUUID();
+                    const path = `${notesOwnerSession.user.id}/${random}.jpg`;
+                    const upload = await notesClient.storage.from('portfolio-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+                    if (upload.error) throw upload.error;
+                    photo.src = notesClient.storage.from('portfolio-photos').getPublicUrl(path).data.publicUrl;
                 }
-
-                if (!savePortfolioData()) {
-                    showToast('COULD NOT SAVE — TRY FEWER OR SMALLER PHOTOS');
-                    return;
-                }
+                let result;
+                if (notesRevision === null) result = await notesClient.from('portfolio_notes').insert({ id: 'main', content: draft }).select('revision').single();
+                else result = await notesClient.from('portfolio_notes').update({ content: draft }).eq('id', 'main').eq('revision', notesRevision).select('revision').maybeSingle();
+                if (result.error) throw result.error;
+                if (!result.data) throw new Error('These notes changed in another session. Reopen the editor to load the latest version.');
+                notesRevision = result.data.revision;
+                portfolioData.noteFolders = draft.folders;
+                portfolioData.missionPillars = draft.pillars;
                 closeEditorModal();
                 syncActiveChapterUI();
-                showToast('PORTFOLIO UPDATED');
-            } catch (err) {
-                showToast('INVALID JSON FORMAT — PLEASE CHECK SYNTAX');
-            }
+                showToast('NOTES SAVED FOR EVERYONE');
+            } catch (error) {
+                const message = error && error.message ? error.message : 'Could not save. Please try again.';
+                alert(message);
+            } finally { if (btn) { btn.disabled = false; btn.textContent = 'Save for everyone'; } }
         }
 
         function resetPortfolioData() {
@@ -6818,6 +6829,8 @@
                     }
                     return;
                 }
+                const loginModal = document.getElementById('ownerLoginModal');
+                if (loginModal && !loginModal.classList.contains('hidden')) return;
                 const editorModal = document.getElementById('editorModal');
                 if (editorModal && !editorModal.classList.contains('hidden')) return;
                 const cvModal = document.getElementById('cvReaderModal');
@@ -6898,6 +6911,8 @@
                     touchStartX = e.touches[0].clientX;
                     return;
                 }
+                const loginModal = document.getElementById('ownerLoginModal');
+                if (loginModal && !loginModal.classList.contains('hidden')) return;
                 const editorModal = document.getElementById('editorModal');
                 if (editorModal && !editorModal.classList.contains('hidden')) return;
                 const cvModal = document.getElementById('cvReaderModal');
@@ -6957,6 +6972,7 @@
                 return;
             }
             if (e.key === 'Escape') {
+                closeOwnerLogin();
                 closeNoteFolderModal();
                 closeCvReaderModal();
                 closeEditorModal();
@@ -6983,12 +6999,80 @@
             }
         });
 
+        let notesClient = null, notesOwnerSession = null, notesRevision = null, notesReady = false;
+        async function loadOnlineNotes() {
+            if (!notesClient) return false;
+            try {
+                const response = await notesClient.from('portfolio_notes').select('content,revision').eq('id', 'main').maybeSingle();
+                if (response.error) throw response.error;
+                if (response.data) {
+                    const data = response.data.content;
+                    if (!data || !Array.isArray(data.folders) || !Array.isArray(data.pillars)) throw new Error('Invalid saved notes');
+                    portfolioData.noteFolders = data.folders;
+                    portfolioData.missionPillars = data.pillars;
+                    notesRevision = response.data.revision;
+                } else notesRevision = null;
+                notesReady = true;
+                if (activeChapterIdx === 8 && !(document.getElementById('editorModal') && !document.getElementById('editorModal').classList.contains('hidden'))) renderNotesShowcase();
+                return true;
+            } catch (error) { notesReady = false; return false; }
+        }
+        async function startNotesBackend() {
+            if (!NOTES_CONFIG.url || !NOTES_CONFIG.publishableKey || !NOTES_CONFIG.ownerId || !window.supabase) return;
+            notesClient = window.supabase.createClient(NOTES_CONFIG.url, NOTES_CONFIG.publishableKey);
+            const session = await notesClient.auth.getSession();
+            notesOwnerSession = session.data && session.data.session && session.data.session.user.id === NOTES_CONFIG.ownerId ? session.data.session : null;
+            await loadOnlineNotes();
+            window.addEventListener('focus', () => {
+                const editing = document.getElementById('editorModal');
+                if (!editing || editing.classList.contains('hidden')) loadOnlineNotes();
+            });
+        }
+        function closeOwnerLogin() {
+            const modal = document.getElementById('ownerLoginModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+            document.getElementById('ownerPassword').value = '';
+        }
+        async function openNotesAccess() {
+            if (!notesClient) { alert('The online notes service is not connected yet.'); return; }
+            if (!(await loadOnlineNotes())) { alert('Unable to load notes. Check your connection and try again.'); return; }
+            if (notesOwnerSession) { openEditorModal(); return; }
+            const modal = document.getElementById('ownerLoginModal');
+            document.getElementById('ownerLoginError').textContent = '';
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            document.getElementById('ownerEmail').focus();
+        }
+        async function signInNotesOwner() {
+            const errorEl = document.getElementById('ownerLoginError');
+            const btn = document.getElementById('ownerLoginSubmit');
+            btn.disabled = true; errorEl.textContent = '';
+            try {
+                const email = document.getElementById('ownerEmail').value.trim();
+                const password = document.getElementById('ownerPassword').value;
+                const result = await notesClient.auth.signInWithPassword({ email, password });
+                document.getElementById('ownerPassword').value = '';
+                if (result.error) throw result.error;
+                if (!result.data.session || result.data.session.user.id !== NOTES_CONFIG.ownerId) {
+                    await notesClient.auth.signOut(); throw new Error('This account cannot edit the portfolio.');
+                }
+                notesOwnerSession = result.data.session;
+                if (!(await loadOnlineNotes())) throw new Error('Unable to load the latest notes. Try again.');
+                closeOwnerLogin(); openEditorModal();
+            } catch (error) { errorEl.textContent = error.message || 'Unable to sign in.'; }
+            finally { btn.disabled = false; }
+        }
+        async function signOutNotesOwner() {
+            if (notesClient) await notesClient.auth.signOut();
+            notesOwnerSession = null; closeEditorModal(); showToast('SIGNED OUT');
+        }
+
         window.onload = function () {
             try {
                 initThreeKLSimCity();
                 setupChapterScrollNavigation();
                 syncActiveChapterUI();
                 initPortalIntro();
+                startNotesBackend();
 
                 // Sync live Malaysia Time sky & clock every 30 seconds
                 setInterval(() => {
