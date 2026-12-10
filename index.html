@@ -676,6 +676,9 @@
                 visibility 0s linear 0s;
         }
 
+        /* Switch the content immediately while the 3D camera keeps moving smoothly. */
+        body [id$="ShowcaseStage"] { transition: none !important; }
+
         /* Let the skyline breathe briefly between sections. */
         body.city-transition .stage-active {
             opacity: 0 !important;
@@ -2217,15 +2220,11 @@
         }
 
         function replayKlPortal() {
-            clearTimeout(cityTransitionTimer);
-            document.body.classList.remove('city-transition');
             closeNoteFolderModal();
             closeCvReaderModal();
             closeEditorModal();
             initPortalIntro();
         }
-
-        let cityTransitionTimer = null;
 
         function scrollToChapter(idx) {
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
@@ -2236,15 +2235,7 @@
             cameraState.goalPhi = ch.cam.phi;
             cameraState.goalRadius = ch.cam.radius;
             cameraState.goalTarget.set(...ch.cam.target);
-            if (changed) {
-                clearTimeout(cityTransitionTimer);
-                document.body.classList.add('city-transition');
-            }
             syncActiveChapterUI();
-            if (changed) {
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                cityTransitionTimer = setTimeout(() => document.body.classList.remove('city-transition'), reduceMotion ? 0 : 1050);
-            }
 
             // Reset the newly opened chapter's inner scroll container to the top smoothly
             if (changed) {
@@ -6677,8 +6668,8 @@
             let boundaryDelta = 0;
             let boundaryResetTimer = null;
             let lastTransitionAt = 0;
-            const TRANSITION_COOLDOWN_MS = 1750;
-            const BOUNDARY_THRESHOLD = 190;
+            const TRANSITION_COOLDOWN_MS = 600;
+            const BOUNDARY_THRESHOLD = 45;
 
             window.addEventListener('wheel', (e) => {
                 if (isPortalIntroActive) {
@@ -6707,8 +6698,8 @@
                     return;
                 }
 
-                const dy = e.deltaY;
-                if (Math.abs(dy) < 2) return;
+                const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+                if (Math.abs(dy) < 1) return;
 
                 // If scrolling inside a tall chapter card that still has room to scroll, let it scroll naturally first
                 const scroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
@@ -6803,7 +6794,7 @@
                     return;
                 }
 
-                if (Math.abs(dy) < 75 || Math.abs(dy) < Math.abs(dx) * 1.35) return;
+                if (Math.abs(dy) < 45 || Math.abs(dy) < Math.abs(dx) * 1.35) return;
                 const now = Date.now();
                 if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) return;
 
