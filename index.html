@@ -388,6 +388,10 @@
             will-change: transform, opacity;
         }
 
+        .education-detail-card { background:rgba(255,255,255,.96); border:1px solid rgba(226,226,232,.95); border-radius:22px; box-shadow:0 18px 40px -16px rgba(15,23,42,.24); }
+        .education-subject-pill { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid #e0dfe5; border-radius:13px; background:#f2f1f4; color:#292743; font-size:11px; font-weight:600; }
+        .education-subject-dot { width:9px; height:9px; border-radius:3px; flex:none; }
+
         /* 7: "Activity" Centered Status Report, Project Board & Commit Map Stage */
         body.activity-showcase-view #zoneLeftDossier,
         body.activity-showcase-view #zoneRightInspector {
@@ -2100,8 +2104,7 @@
         let expStoryExpanded = false;
         let activeWorkPreviewTabs = {};
         let expandedWorkStories = {};
-        let activeEduCardIdx = 2;
-        let showEduDetailDrawer = false;
+        let activeEduCardIdx = 4;
         let selectedNoteIdx = 0;
         let isPortalIntroActive = true;
         let portalEntering = false;
@@ -3370,13 +3373,8 @@
 
         function selectEduDeckCard(idx) {
             const decks = (portfolioData.educationShowcase && portfolioData.educationShowcase.decks) || INITIAL_PORTFOLIO_DATA.educationShowcase.decks;
-            const clamped = ((idx % decks.length) + decks.length) % decks.length;
-            if (activeEduCardIdx === clamped) {
-                showEduDetailDrawer = !showEduDetailDrawer;
-            } else {
-                activeEduCardIdx = clamped;
-                showEduDetailDrawer = true;
-            }
+            if (!decks.length) return;
+            activeEduCardIdx = ((idx % decks.length) + decks.length) % decks.length;
             renderEducationShowcase();
         }
 
@@ -3423,10 +3421,12 @@
             if (!mount) return;
 
             const edu = portfolioData.educationShowcase || INITIAL_PORTFOLIO_DATA.educationShowcase;
-            const decks = edu.decks || INITIAL_PORTFOLIO_DATA.educationShowcase.decks;
+            const decks = Array.isArray(edu.decks) && edu.decks.length ? edu.decks : INITIAL_PORTFOLIO_DATA.educationShowcase.decks;
+            activeEduCardIdx = Math.min(activeEduCardIdx, decks.length - 1);
+            const previousScroll = mount.scrollTop;
             const myt = getMalaysiaTimeState();
             const sky = getActiveSkyPreset();
-            const focusedDeck = decks[activeEduCardIdx] || decks[2];
+            const focusedDeck = decks[activeEduCardIdx] || decks[0];
 
             mount.innerHTML = `
                 <!-- Top Editorial Header Card -->
@@ -3493,34 +3493,33 @@
                 <!-- Deck Controls & Active Subject Strip -->
                 <div class="flex flex-col items-center gap-2.5 mt-1">
                     <div class="flex items-center gap-2">
-                        <button onclick="stepEduDeck(-1)" class="edu-time-pill px-3 py-1 font-code text-xs font-bold">‹</button>
+                        <button onclick="stepEduDeck(-1)" aria-label="Previous education topic" class="edu-time-pill px-3 py-1 font-code text-xs font-bold">‹</button>
                         ${decks.map((_, i) => `
-                            <button onclick="selectEduDeckCard(${i})"
+                            <button onclick="selectEduDeckCard(${i})" aria-label="Show ${escapeHtml(decks[i].title)}" aria-current="${i === activeEduCardIdx ? 'true' : 'false'}"
                                 class="h-2 rounded-full transition-all ${i === activeEduCardIdx ? 'w-6 bg-[#1e1b38]' : 'w-2 bg-white/80 border border-[#1e1b38]/40'}">
                             </button>
                         `).join('')}
-                        <button onclick="stepEduDeck(1)" class="edu-time-pill px-3 py-1 font-code text-xs font-bold">›</button>
+                        <button onclick="stepEduDeck(1)" aria-label="Next education topic" class="edu-time-pill px-3 py-1 font-code text-xs font-bold">›</button>
                     </div>
 
-                    ${showEduDetailDrawer ? `
-                        <div class="edu-banner-card w-full max-w-[740px] p-4 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="font-code text-[10px] font-bold text-[#c2410c] uppercase">${escapeHtml(focusedDeck.tag)} · COURSEWORK</span>
-                                <button onclick="showEduDetailDrawer = false; renderEducationShowcase();" class="font-code text-[10px] font-bold text-slate-500 hover:text-slate-900">CLOSE ✕</button>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${(focusedDeck.subjects || []).map(sub => `
-                                    <span class="px-2.5 py-1 rounded-lg bg-white border border-[#1e1b38]/20 font-display font-semibold text-[11px] text-[#1e1b38]">
-                                        ${escapeHtml(sub)}
-                                    </span>
-                                `).join('')}
-                            </div>
-                            <p class="text-xs text-[#453f5c]">${escapeHtml(focusedDeck.note)}</p>
+                    <section class="education-detail-card w-full max-w-[740px] p-5 sm:p-7 space-y-3 text-left" aria-live="polite" aria-label="Selected education topic">
+                        <div class="font-code text-[10px] font-semibold tracking-[0.15em] text-[#77708e] uppercase">
+                            ${escapeHtml(focusedDeck.num || String(activeEduCardIdx + 1).padStart(2, '0'))} · ${escapeHtml(focusedDeck.tag || focusedDeck.title)}
                         </div>
-                    ` : ''}
+                        <h3 class="font-display font-extrabold text-[17px] sm:text-[19px] leading-tight text-[#1e1640]">
+                            ${escapeHtml(focusedDeck.title)}
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            ${(focusedDeck.subjects || []).map((sub, i) => `
+                                <span class="education-subject-pill"><span class="education-subject-dot" style="background:${['#2563eb','#db7c32','#0e8b91','#8457a8','#bd6959'][i % 5]}"></span>${escapeHtml(sub)}</span>
+                            `).join('')}
+                        </div>
+                        ${focusedDeck.note ? `<p class="text-xs sm:text-[13px] leading-relaxed text-[#655e77] pt-1">${escapeHtml(focusedDeck.note)}</p>` : ''}
+                    </section>
                 </div>
             `;
 
+            mount.scrollTop = previousScroll;
             setupEducationDeckGestures();
         }
 
