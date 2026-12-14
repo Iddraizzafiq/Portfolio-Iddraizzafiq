@@ -72,7 +72,7 @@
         }
 
         body.no-3d #cityCanvas {
-            background: #102033 url('assets/lestari-dusk.jpg') center / cover no-repeat;
+            background: #102033 url('assets/lestari-dusk.jpg?v=2') center / cover no-repeat;
         }
 
         /* Custom Thin Scrollbars for Editorial Cards */
@@ -1071,6 +1071,22 @@
             .gate-enter { height:45px; font-size:14px; }
         }
 
+
+
+        /* Reveal the existing city canvas through the point on Earth. */
+        body.portal-intro-active #cityCanvas {
+            z-index:61;
+            clip-path:circle(var(--city-reveal, 0px) at 50% 68%);
+            will-change:clip-path;
+        }
+        .entry-marker {
+            position:absolute; z-index:5; left:50%; top:68%; width:20px; height:20px;
+            transform:translate(-50%,-50%); border:1px solid rgba(240,202,127,.9);
+            border-radius:50%; pointer-events:none;
+            box-shadow:0 0 15px rgba(185,223,249,.55), inset 0 0 8px rgba(220,239,255,.25);
+        }
+        .entry-marker::after { content:''; position:absolute; left:50%; top:50%; width:4px; height:4px; transform:translate(-50%,-50%); border-radius:50%; background:#f3d38a; }
+        #klPortalIntro.portal-entering .entry-marker { opacity:0; }
         .gate-land { z-index:4; }
         .gate-rim { z-index:5; }
         .gate-rim.gate-shaft { z-index:3; }
@@ -2388,6 +2404,7 @@
             const portal = document.getElementById('klPortalIntro');
             portal.innerHTML = `
                 <div class="gate-land" aria-hidden="true"></div>
+                <div class="entry-marker" aria-hidden="true"></div>
                 <div class="gate-rim" aria-hidden="true"></div>
                 <div class="gate-rim gate-shaft" aria-hidden="true"></div>
                 <div class="gate-rim gate-lip" aria-hidden="true"></div>
@@ -2432,7 +2449,8 @@
             document.body.classList.remove('clean-view','finale-view');
             document.body.classList.add('portal-intro-active');
             const portal = document.getElementById('klPortalIntro');
-            portal.classList.remove('portal-hidden');
+            portal.classList.remove('portal-hidden','portal-entering');
+            document.body.style.removeProperty('--city-reveal');
             renderPortalIntro();
             const start = PORTAL_STRATOSPHERE_CAM;
             setEntryPose(start.theta, start.phi, start.radius*Math.min(1.6,Math.max(1,.69*innerHeight/innerWidth)), new THREE.Vector3(...start.target));
@@ -2447,7 +2465,7 @@
             playPortalChimeSound();
             const portal = document.getElementById('klPortalIntro');
             const copy = portal.querySelector('.gate-copy');
-            const layers = portal.querySelectorAll('.gate-land,.gate-rim');
+            portal.classList.add('portal-entering');
             const end = CHAPTERS[0].cam;
             const start = {theta:cameraState.theta, phi:0.52, radius:Math.max(cameraState.radius, 130), target:new THREE.Vector3(0, 10, 0)};
             const destination = new THREE.Vector3(...end.target);
@@ -2466,15 +2484,16 @@
                 if (t<1) {
                     copy.style.opacity = 1-smooth(Math.min(1,t/.21));
                     copy.style.transform = 'scale('+(1+k*.7)+')';
-                    // Zoom towards the horizon while the city gradually comes into view.
-                    const earth = layers[0];
-                    earth.style.transform = 'scale(' + (1 + 2.3 * smooth(t)) + ')';
-                    earth.style.opacity = String(1 - smooth(Math.max(0, Math.min(1, (t - .32) / .48))));
-                    portal.style.setProperty('--flight-glow', String(Math.sin(Math.PI * t) * .65));
+                    // Expand the point on Earth into the same live city canvas.
+                    const progress = smooth(Math.max(0, Math.min(1, (t - .08) / .84)));
+                    const radius = Math.hypot(window.innerWidth / 2, window.innerHeight * .68) + 32;
+                    document.body.style.setProperty('--city-reveal', (10 + radius * progress) + 'px');
+                    portal.style.setProperty('--flight-glow', String(Math.sin(Math.PI * t) * .32));
                     requestAnimationFrame(dive);
                     return;
                 }
                 portal.style.removeProperty('--flight-glow');
+                document.body.style.removeProperty('--city-reveal');
                 portal.classList.add('portal-hidden');
                 isPortalIntroActive = false;
                 portalEntering = false;
@@ -5613,9 +5632,13 @@
             if (!canvas || typeof THREE === 'undefined') return;
 
             const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const maxCityPixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+            renderer.setPixelRatio(maxCityPixelRatio);
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.shadowMap.enabled = true;
+            // Static buildings do not need a new shadow map on every frame.
+            renderer.shadowMap.autoUpdate = false;
+            renderer.shadowMap.needsUpdate = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
             const scene = new THREE.Scene();
@@ -5670,8 +5693,8 @@
             const sunLight = new THREE.DirectionalLight(0xffffff, 1.45);
             sunLight.position.set(-46, 68, 42);
             sunLight.castShadow = true;
-            sunLight.shadow.mapSize.width = 2048;
-            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.mapSize.width = 1024;
+            sunLight.shadow.mapSize.height = 1024;
             sunLight.shadow.camera.near = 10;
             sunLight.shadow.camera.far = 210;
             const dCam = 48;
@@ -6283,6 +6306,7 @@
                     towers.visible = false;
                     cityGroup.add(neighborhood);
                     klccGroup.visible = false;
+                    renderer.shadowMap.needsUpdate = true;
                 }, undefined, (error) => console.warn('KLCC model could not be loaded:', error));
             }
 
@@ -6606,11 +6630,41 @@
             // Cap the step after resuming a hidden tab to avoid sudden jumps.
             const sceneryRate = .48, carRate = .32;
             let elapsed = 0;
-
+            let introFrameRendered = false;
+            let qualitySeconds = 0, qualityFrames = 0, smoothQualitySamples = 0;
 
             function animate() {
                 requestAnimationFrame(animate);
-                const dt = Math.min(clock.getDelta(), 0.05);
+                // The space screen covers the city. Keep one prepared frame, then
+                // pause city rendering until the entrance starts or the tab returns.
+                if (document.hidden || (isPortalIntroActive && !portalEntering && introFrameRendered)) {
+                    clock.getDelta();
+                    return;
+                }
+                const frameSeconds = clock.getDelta();
+                const dt = Math.min(frameSeconds, 0.05);
+                // Adjust resolution gradually only when sustained frame times are slow.
+                if (!isPortalIntroActive && !portalEntering && frameSeconds > 0) {
+                    qualitySeconds += Math.min(frameSeconds, .25);
+                    qualityFrames++;
+                    if (qualitySeconds >= 4) {
+                        const fps = qualityFrames / qualitySeconds;
+                        const currentRatio = renderer.getPixelRatio();
+                        if (fps < 28) {
+                            smoothQualitySamples = 0;
+                            const nextRatio = Math.max(Math.min(.7, maxCityPixelRatio), currentRatio - .15);
+                            if (nextRatio < currentRatio - .01) renderer.setPixelRatio(nextRatio);
+                        } else if (fps > 55 && ++smoothQualitySamples >= 2) {
+                            smoothQualitySamples = 0;
+                            const nextRatio = Math.min(maxCityPixelRatio, currentRatio + .1);
+                            if (nextRatio > currentRatio + .01) renderer.setPixelRatio(nextRatio);
+                        } else if (fps <= 55) {
+                            smoothQualitySamples = 0;
+                        }
+                        qualitySeconds = 0;
+                        qualityFrames = 0;
+                    }
+                }
                 const sceneryStep = dt * sceneryRate;
                 const carStep = dt * carRate;
                 elapsed += sceneryStep;
@@ -6710,6 +6764,7 @@
                 });
 
                 renderer.render(scene, camera);
+                introFrameRendered = true;
             }
 
             animate();
