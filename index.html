@@ -1263,7 +1263,7 @@
             <!-- Populated dynamically by renderContactShowcase() -->
         </div>
         <button id="flightEntry" type="button" onclick="openFlight()" aria-label="Open drone view">
-            <span class="wheel-hint">Scroll further or click</span> ↓ Drone view
+            <span class="wheel-hint">Scroll firmly or click</span> ↓ Drone view
         </button>
     </section>
 
@@ -5754,7 +5754,7 @@
                 ctx.moveTo(0,horizon);
                 for(let x=0;x<=w;x+=2){
                     const a=x/w*Math.PI*2, p=layer*2.15;
-                    const hills=.55+.18*Math.sin(5*a+p)+.14*Math.cos(11*a-p)+.08*Math.sin(21*a+2*p)
+                    const hills=.47+.21*Math.sin(3*a+p)+.12*Math.cos(9*a-p)+.054*Math.sin(21*a+2*p)
                         +.04*Math.cos(39*a+p)+.018*Math.sin(117*a-p)+.009*Math.cos(275*a);
                     ctx.lineTo(x,horizon-h*Math.max(0,hills*(.19-layer*.045)-layer*.018));
                 }
@@ -5802,20 +5802,34 @@
                     // These three same-origin views have a uniform backdrop below the cloud line.
                     const frame=ctx.getImageData(0,0,w,h), pixels=frame.data;
                     const ref=4*(w*Math.floor(h*.34)+4);
-                    for(let y=0;y<h*.84;y++) {
+                    for(let y=0;y<h;y++) {
                         for(let x=0;x<w;x++){
                             const u=x/w,v=y/h;
                             const i=4*(y*w+x);
-                            if (v<.145 || (v<.30 && (u<.28 || u>.615)) ||
+                            if (v<.145 || (v<.327 && (u<.28 || u>.615)) ||
                                 (v<.21 && Math.abs(u-.51)>.01)) {
                                 pixels[i+3]=0;
                                 continue;
                             }
-                            // Preserve similarly coloured details inside the buildings.
-                            if(v>.48 && u>.13 && u<.88) continue;
-                            const d=Math.max(Math.abs(pixels[i]-pixels[ref]),Math.abs(pixels[i+1]-pixels[ref+1]),
-                                Math.abs(pixels[i+2]-pixels[ref+2]));
-                            pixels[i+3]=255*Math.min(1,Math.max(0,(d-8)/24));
+                            // Match the perspective of the three fixed city views. Fade
+                            // the outer lagoon into the sea without fading the towers.
+                            const back=.425+.133*u;
+                            const left=.465+(.279-u)*1.29;
+                            const right=.545+(u-.897)*3.12;
+                            const depth=v-Math.max(back,left,right);
+                            if(depth>.12) continue;
+                            const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+                            const d=Math.max(Math.abs(r-pixels[ref]),Math.abs(g-pixels[ref+1]),Math.abs(b-pixels[ref+2]));
+                            let alpha=Math.min(1,Math.max(0,(d-8)/24));
+                            if(v>.44) {
+                                const water=b>r*1.42 && g>r*1.45 && g>b*.74;
+                                if((u<.26 || u>.87) && depth<.012) alpha=0;
+                                else if(water && depth>-.012) {
+                                    const t=Math.max(0,Math.min(1,(depth-.004)/.085));
+                                    alpha*=t*t*(3-2*t);
+                                }
+                            }
+                            pixels[i+3]=255*alpha;
                         }
                     }
                     ctx.putImageData(frame,0,0);
