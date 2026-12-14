@@ -5811,23 +5811,19 @@
                                 pixels[i+3]=0;
                                 continue;
                             }
-                            // Match the perspective of the three fixed city views. Fade
-                            // the outer lagoon into the sea without fading the towers.
-                            const back=.425+.133*u;
+                            // Only the empty outer corners of these fixed views are
+                            // clear of buildings. Glass and lagoon share the same blue.
                             const left=.465+(.279-u)*1.29;
                             const right=.545+(u-.897)*3.12;
-                            const depth=v-Math.max(back,left,right);
-                            if(depth>.12) continue;
-                            const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-                            const d=Math.max(Math.abs(r-pixels[ref]),Math.abs(g-pixels[ref+1]),Math.abs(b-pixels[ref+2]));
+                            const depth=v-Math.max(.425+.133*u,left,right);
+                            if(depth>.15) continue;
+                            const d=Math.max(Math.abs(pixels[i]-pixels[ref]),Math.abs(pixels[i+1]-pixels[ref+1]),
+                                Math.abs(pixels[i+2]-pixels[ref+2]));
                             let alpha=Math.min(1,Math.max(0,(d-8)/24));
-                            if(v>.44) {
-                                const water=b>r*1.42 && g>r*1.45 && g>b*.74;
-                                if((u<.26 || u>.87) && depth<.012) alpha=0;
-                                else if(water && depth>-.012) {
-                                    const t=Math.max(0,Math.min(1,(depth-.004)/.085));
-                                    alpha*=t*t*(3-2*t);
-                                }
+                            if (u<.24 || u>.86) {
+                                const t=Math.max(0,Math.min(1,(depth-.024)/.087));
+                                const fade=Math.min(1,Math.max(.24-u,u-.86)/.032);
+                                alpha*=1-fade*(1-t*t*(3-2*t));
                             }
                             pixels[i+3]=255*alpha;
                         }
