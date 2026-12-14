@@ -6507,7 +6507,6 @@
                     // Keep the nearby mapped buildings only, so they fit the existing
                     // roads and landmarks and remain light enough for mobile devices.
                     for (const building of [...buildings.children]) {
-                        if (!building.isMesh) continue;
                         const box = new THREE.Box3().setFromObject(building);
                         if (box.isEmpty()) continue;
                         const point = box.getCenter(new THREE.Vector3());
