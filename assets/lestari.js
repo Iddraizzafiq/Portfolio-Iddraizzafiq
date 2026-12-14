@@ -1,3 +1,171 @@
+// Tropical city model. The waterfront is built as one vertex-coloured mesh.
+function buildCoast(group) {
+    const T=THREE, V=T.Vector3, PI=Math.PI, tau=2*PI, {sin,cos,pow,abs}=Math;
+    let seed=19317;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const points=[],colors=[],normals=[];
+    const color=new T.Color();
+    function face(a,b,c,tone,light=1) {
+        const n=new V().subVectors(b,a).cross(new V().subVectors(c,a)).normalize();
+        color.setHex(tone).multiplyScalar(light);
+        for(const v of [a,b,c]){
+            points.push(v.x,v.y,v.z); normals.push(n.x,n.y,n.z);
+            colors.push(color.r,color.g,color.b);
+        }
+    }
+    function quad(a,b,c,d,tone,light){face(a,b,c,tone,light);face(a,c,d,tone,light)}
+    function pole(p,q,r,s,tone,num=8) {
+        const up=q.clone().sub(p).normalize();
+        const u=up.clone().cross(new V(.2,0,1)).normalize(),v=up.clone().cross(u);
+        const at=(o,w,i)=>o.clone().addScaledVector(u,w*cos(i*tau/num)).addScaledVector(v,w*sin(i*tau/num));
+        for(let j=0;j<num;j++)quad(at(p,r,j),at(p,r,j+1),at(q,s,j+1),at(q,s,j),tone);
+    }
+    const rockGeo=new T.IcosahedronGeometry(1,0).attributes.position;
+    function pebble(x,y,z,w,h,d,tone){
+        const pos=i=>new V(x+w*rockGeo.getX(i),y+h*rockGeo.getY(i),z+d*rockGeo.getZ(i));
+        for(let i=0;i<rockGeo.count;i+=3)face(pos(i),pos(i+1),pos(i+2),tone);
+    }
+    function palm(x,z,h,turn) {
+        const bend=1.1+rand()*1.35;
+        const trunk=t=>new V(x+bend*cos(turn)*t*t,h*t-.09,z+bend*sin(turn)*t*t);
+        for(let k=0;k<8;k++)pole(trunk(k/8),trunk((k+1)/8),.35-.018*k,.31-.018*k,k%2?0x996235:0xa67948,6);
+        const top=trunk(1);
+        for(let j=0;j<12;j++){
+            const a=j*2.4+turn, length=(.42+.17*rand())*h, rise=j<7?.09:.26;
+            const side=new V(cos(a+PI/2),0,sin(a+PI/2));
+            const base=t=>top.clone().add(new V(length*t*cos(a), h*(rise*t+.155*sin(t*PI)-.19*t*t),length*t*sin(a)));
+            const green=[0x338f38,0x267839,0x50aa28,0x419f2c,0x75ba2c,0x91c228][j%6];
+            for(let k=0;k<7;k++){
+                let t=k/7,u=(k+1)/7;
+                const edge=(t,s)=>base(t).addScaledVector(side,s*h*.075*pow(sin(PI*t),.68)).add(new V(.038*h*sin(t*PI)*cos(a),-.044*h*sin(t*PI),.038*h*sin(t*PI)*sin(a)));
+                for(const s of [-1,1]){
+                    const e=edge(t,s),f=edge(u,s);
+                    if(k>1)e.addScaledVector(side,-.09*s);
+                    quad(base(t),base(u),f,e,green,s===1?.88:1);
+                }
+            }
+        }
+        for(let j=0;j<3;j++)pebble(top.x+.3*cos(2*j),h-.33,top.z+.3*sin(j*2),.24,.31,.24,0x896029);
+    }
+    function box(x,y,z,w,h,d,tone) {
+        let corner=(a,b,c)=>new V(x+a*w*.5,y+b*h*.5,z+c*d*.5);
+        for (const e of [1,-1]){
+            quad(corner(-1,e,-1),corner(-1,e,1),corner(1,e,1),corner(1,e,-1),tone);
+            quad(corner(e,-1,-1),corner(e,1,-1),corner(e,1,1),corner(e,-1,1),tone);
+            quad(corner(-1,-1,e),corner(1,-1,e),corner(1,1,e),corner(-1,1,e),tone);
+        }
+    }
+    // Cross-section of sandstone and coral.
+    let bottom=-12;
+    for(const [thickness,tint] of [[1.1,0x794432],[.7,0xc56934],[.84,0xedb96c],[.48,0x935133],[1.3,0xffda91],[.36,0xd99453],[.6,0xffe8b5]]) {
+        box(0,bottom+thickness/2,0,96,thickness,96,tint);
+        bottom+=thickness;
+    }
+    const coast=(a,t)=>{
+        const dx=cos(a),dz=sin(a),extent=1/pow(abs(dx)**13+abs(dz)**13,1/13);
+        const beach=33.4+t*(3.8+.72*sin(11*a)+.78*sin(7*a)+.7*cos(5*a));
+        return new V(dx*extent*beach,.02-1.72*t*t,dz*extent*beach);
+    };
+    const origin=new V(0,.02,0);
+    for(let j=0;j<192;j++) {
+        const a=tau*j/192,b=tau*(j+1)/192;
+        face(origin,coast(b,0),coast(a,0),0xe0c383);
+        for(let i=0;i<4;i++){
+            const t=i/4,u=(i+1)/4;
+            quad(coast(a,t),coast(b,t),coast(b,u),coast(a,u),[0xffdea1,0xffe5b2,0xf9da91,0xd5b46a][i],.975+rand()*.025);
+        }
+    }
+    // Keep the jetty, umbrellas and main water views clear.
+    const palms=new Set([0,4,5,7,11,15,17,20,22,25,28,30]);
+    for(let j=0;j<32;j++){
+        const a=(j+.17)*tau/32;
+        const p=coast(a,.035+rand()*.27);
+        if(abs(abs(p.x)-33)<3&&abs(p.z-19.5)<3)continue;
+        if(palms.has(j)) palm(p.x,p.z,5.3+rand()*4.1,a+rand()-.5);
+        for(let k=0;k<9;k++){
+            const r=.4+rand()*.92;
+            pebble(p.x+rand()*4.8-2.4,.13,p.z+rand()*4.8-2.4,r,r*(.55+rand()*.55),r,[0x869345,0x478735,0x2b793b,0x7fa938,0x8ca837,0x5a9727,0x807061,0xaca08a,0xcdbb9a][k]);
+        }
+    }
+    // Wooden jetty, strips of bleached decking and beach parasols.
+    for(let j=0;j<16;j++)box(11.9,-.03,33.7+.57*j,2.7,.25,.535,j%2?0xc4834d:0xdfab75);
+    for(let j=0;j<4;j++)for(const x of [10.55,13.25])pole(new V(x,-1.8,34+j*2.72),new V(x,.43,34+j*2.72),.12,.12,0x794226);
+    function parasol(x,z,col){
+        const tip=new V(x,2.24,z);
+        pole(new V(x,-.9,z),tip,.073,.066,0xb0835c);
+        const lip=a=>new V(x+1.62*cos(a),1.5,z+1.62*sin(a));
+        for(let k=0;k<12;k++)face(tip,lip(k*tau/12),lip((k+1)*tau/12),k%2?col:0xfff6ed);
+        for(const s of [-1,1])box(x+s*.81,-.12,z+.82,.69,.25,2.16,0xfff6eb);
+    }
+    parasol(-7,34.4,0xe65b34);parasol(-12,34.5,0xffad19);parasol(34,7,0x1597ae);
+    for(const [x,z] of [[-22,41],[2,39],[32,39],[41,18],[-41,-7],[40,-20]]){
+        pebble(x,-.98,z,.52,.57,.52,0xf04429);pebble(x,-.7,z,.45,.25,.45,0xffffff);
+    }
+    const beachMesh=new T.BufferGeometry();
+    for(const [name,list] of [['position',points],['normal',normals],['color',colors]])beachMesh.setAttribute(name,new T.Float32BufferAttribute(list,3));
+    const island=new T.Mesh(beachMesh,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
+    island.name='Palm beach'; island.receiveShadow=true;island.castShadow=true;group.add(island);
+    // Use the same analytic coastline in the water material. Pale shallow water
+    // gradually deepens toward the four polished sides of the model.
+    const time={value:0},sun={value:1};
+    const waterMat=new T.ShaderMaterial({
+        uniforms:{time,sun},vertexShader:`
+            varying vec3 P;
+            void main(){ P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+        fragmentShader:`
+            uniform float time,sun;
+            varying vec3 P;
+            void main(){
+                vec2 p=P.xz;
+                vec2 q=abs(p)*.025;
+                float a=atan(p.y,p.x);
+                float dist=40.*pow(pow(q.x,13.)+pow(q.y,13.),1./13.)-33.4-.82*(3.8+.72*sin(11.*a)+.78*sin(7.*a)+.7*cos(5.*a));
+                vec2 r=p+vec2(.67*sin(p.y*.57+time*.22),.62*cos(.76*p.x-.19*time));
+                float f=sin(2.6*r.x+1.4*sin(r.y*2.+time)+time)+sin(3.*r.y-r.x+time)+sin(4.7*r.x+4.2*r.y-1.7*time);
+                float d=dist+f*.21;
+                vec3 c=mix(vec3(.85,.96,.77),vec3(.1,.86,.8),smoothstep(-.36,3.2,d));
+                c=mix(c,vec3(.025,.46,.71),smoothstep(2.,13.,d));
+                c+=.032*f+.04*sin(p.x+sin(p.y*.53));
+                c+=vec3(.66,.75,.79)*smoothstep(2.4,3.,f);
+                c+=vec3(.66)*max(0.,1.-abs(d-.48)*2.);
+                if(P.y<2.718){
+                    float t=clamp((P.y+2.72)*.186,0.,1.);
+                    c=mix(vec3(.035,.37,.58),vec3(.29,.86,.93),t);
+                    c+=.009*f+.22*pow(t,34.);
+                    c*=.85+.15*step(47.99,abs(p.x));
+                }
+                gl_FragColor=vec4(c*sun,1.);
+            }`});
+    const sea=new T.Mesh(new T.BoxGeometry(96,5.44,96),waterMat);
+    sea.position.y=-3.9;sea.name='Lagoon';group.add(sea);
+    const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=384;
+    const pen=shadeCanvas.getContext('2d');
+    pen.shadowColor='#33200f';pen.shadowBlur=24;pen.fillStyle='#33200f';pen.fillRect(44,44,296,296);
+    const contact=new T.Mesh(new T.PlaneGeometry(126,126),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadeCanvas),transparent:true,opacity:.27,depthWrite:false,fog:false}));
+    contact.rotation.x=-PI/2;contact.position.set(1,-12.12,1);group.add(contact);
+    // A small motor launch with a tapered hull and twin lines of wake.
+    const launch=new T.Group();
+    function part(geo,shade,x,y,z){
+        const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:shade}));m.position.set(x,y,z);launch.add(m);return m;
+    }
+    part(new T.SphereGeometry(1,16,8),0xfff9e8,0,.08,0).scale.set(1.12,.57,2.6);
+    part(new T.BoxGeometry(1.66,.87,2.15),0x173343,0,.69,-.33);
+    part(new T.BoxGeometry(1.94,.22,2.38),0xfff9ed,0,1.19,-.33);
+    part(new T.BoxGeometry(.13,.85,.17),0xffffff,0,.8,.76);
+    for(const s of [-1,1]){
+        const wake=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(new V(.7*s,0,-1),new V(1.45*s,.02,-3),new V(2.8*s,0,-7)),12,.094,4),new T.MeshBasicMaterial({color:0xf2fffb,transparent:true,opacity:.77}));
+        launch.add(wake);
+    }
+    group.add(launch);
+    return (elapsed,night)=>{
+        time.value=elapsed;sun.value=1-.48*night;
+        const u=elapsed*.036-.16;
+        launch.position.set(24*sin(u),-1.14+.065*sin(elapsed*1.6),42.5+1.5*sin(2*u));
+        launch.rotation.y=Math.atan2(24*cos(u),3*cos(2*u));
+        launch.rotation.z=.04*sin(elapsed*1.23);
+    };
+}
+
 // Lestari 2050. Coordinates follow the portfolio's avenues and chapter cameras.
 function buildLestari(city, lots, menara, lights, beacon) {
     const T = THREE, V = T.Vector3, {sin, cos, PI} = Math, tau = PI * 2;

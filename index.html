@@ -15,7 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="assets/lestari.js?v=space"></script>
+    <script src="assets/lestari.js?v=island"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
@@ -72,7 +72,7 @@
         }
 
         body.no-3d #cityCanvas {
-            background: #102033 url('assets/lestari-dusk.jpg?v=2') center / cover no-repeat;
+            background: #102033 url('assets/lestari-dusk.jpg?v=island') center / cover no-repeat;
         }
 
         /* Custom Thin Scrollbars for Editorial Cards */
@@ -883,7 +883,7 @@
         /* ======================================================================
            DIMENSIONAL PORTAL INTRO OVERLAY (ENTRY GATEWAY INTO LESTARI 2050)
            ====================================================================== */
-        /* Lestari entrance. Each rim opens onto the actual city canvas. */
+        /* The same island moves from the cover to the first chapter. */
         body.portal-intro-active > :not(#klPortalIntro):not(#cityCanvas):not(.map-credit) {
             visibility: hidden !important;
             opacity: 0 !important;
@@ -893,212 +893,70 @@
             transition: opacity .65s ease, transform .65s ease;
         }
         #klPortalIntro {
-            --mouth: min(56vh, 81vw);
-            position: fixed; inset: 0; z-index: 60;
-            color: #f7f4e9; text-align: center; overflow: hidden;
-            font-family: var(--font-display); touch-action: none;
+            position:fixed; inset:0; z-index:60; overflow:hidden; padding:0;
+            outline:none; touch-action:none; color:#172f32; text-align:left;
+            font-family:var(--font-display);
         }
-        #klPortalIntro.portal-hidden { display: none; }
-        .gate-land {
-            position: absolute; inset: -2px;
-            background: radial-gradient(ellipse at 50% 52%, #164656, #0a2330 46%, #05111e 86%);
-            --hole: radial-gradient(circle at center, transparent calc(var(--mouth)*.5 - 2px), black calc(var(--mouth)*.5 - 1px));
-            -webkit-mask-image: var(--hole); mask-image: var(--hole);
+        #klPortalIntro.portal-hidden {display:none}
+        body.portal-intro-active,body.portal-intro-active #cityCanvas { background-color:#f7f4eb }
+        body.portal-intro-active > .map-credit {color:#53625e!important; background:transparent!important;z-index:62!important}
+        .island-bar,.island-foot {
+            position:absolute;left:5.3vw;right:5.3vw;display:flex;align-items:center;justify-content:space-between;
         }
-        .gate-land svg { width: 100%; height: 100%; display: block; }
-        .gate-rim {
-            position: absolute; inset: 0; margin: auto; box-sizing: border-box;
-            width: var(--mouth); height: var(--mouth); border-radius: 50%;
-            pointer-events: none; border: 1px solid #c6f7ed;
-            box-shadow: 0 0 2px #cff, 0 0 14px #5edddc55, inset 0 0 0 calc(var(--mouth)*.017) #163643,
-              inset 0 0 0 calc(var(--mouth)*.02) #698c92, inset 0 0 0 calc(var(--mouth)*.04) #061421;
+        .island-bar { top:5.1%; font-size:clamp(12px,1vw,16px);font-weight:600;letter-spacing:-.02em }
+        .island-signature,.gate-time,.island-foot {display:flex;align-items:center;gap:13px}
+        .island-signature svg { width:40px;height:35px; }
+        .gate-time,.island-foot,.island-index {
+            font:500 clamp(10px,.82vw,12px)/1.5 var(--font-code);letter-spacing:.075em;text-transform:uppercase;
         }
-        .gate-rim::before, .gate-rim::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
-        .gate-rim::before {
-            background: repeating-conic-gradient(#cde6de 0deg .4deg, transparent .5deg 3deg);
-            -webkit-mask-image: radial-gradient(closest-side,transparent 97%,black 97.3%); mask-image: radial-gradient(closest-side,transparent 97%,black 97.3%);
+        .gate-time:before {content:"";width:8px;height:8px;border-radius:50%;background:#058780;box-shadow:0 0 0 4px #05878015}
+        .island-intro { position:absolute;left:7.3vw;top:49%;transform:translateY(-50%);width:36vw }
+        .island-index { color:#156f6f;display:flex;gap:12px;align-items:center;letter-spacing:.13em }
+        .island-index:before {content:"";width:30px;height:1px;background:currentColor}
+        .island-intro h1 { font:400 clamp(58px,min(9.7vw,16vh),184px)/.82 var(--font-editorial);
+            margin:clamp(28px,4.7vh,53px) 0 0 -.045em;letter-spacing:-.065em; }
+        .island-intro h1 em {display:block;font-style:italic;letter-spacing:-.07em}
+        .island-intro h1 em:after {content:".";color:#018a8b}
+        .island-intro p {font-size:clamp(14px,1.15vw,19px);letter-spacing:-.015em;line-height:1.55;max-width:23em;margin:clamp(19px,3.8vh,39px) 0 0;color:#465956}
+        .gate-enter { margin-top:clamp(20px,4.1vh,46px);background:#113b39;color:white;cursor:pointer;display:inline-flex;
+            align-items:center;gap:34px;border:0;border-radius:999px;padding:0 24px 0 26px;height:clamp(48px,6.7vh,62px);
+            font:600 clamp(14px,1vw,17px) var(--font-display);transition:background .24s; }
+        .gate-enter:hover {background:#007b74}
+        .gate-enter:focus-visible {outline:3px solid #087e76;outline-offset:5px}
+        .gate-enter svg {width:21px;height:21px}
+        .island-foot {bottom:5.3%;color:#48635f;justify-content:flex-start;gap:10px}
+        .island-foot svg {width:15px;height:21px}
+        .island-hit {position:absolute; left:39%;right:1%;top:12%;bottom:10%;cursor:pointer}
+        .island-copy {position:absolute;inset:0;pointer-events:none}
+        .island-copy button {pointer-events:auto}
+        .island-swipe {display:none}
+        @media(pointer:coarse){.island-scroll {display:none}.island-swipe {display:block}}
+        body.no-3d .island-still { position:absolute;inset:0;transform-origin:69% 43.6%; pointer-events:none }
+        body.no-3d .island-still,body.no-3d.clean-view #cityCanvas {
+            background:#f7f4eb url('assets/island.webp') no-repeat;
+            background-position:calc(69vw - min(30vw, 55vh)) calc(43.6vh - min(30vw,55vh));
+            background-size:min(60vw,110vh) auto;
         }
-        .gate-rim::after {
-            inset: -4%; border: 1px solid #a4d4d84a;
-            background: repeating-conic-gradient(from -1deg,#f8c688 0deg 2deg,transparent 2.1deg 90deg);
-            -webkit-mask-image: radial-gradient(closest-side,transparent 95%,black 95.2%); mask-image: radial-gradient(closest-side,transparent 95%,black 95.2%);
+        body.no-3d.clean-view #cityCanvas {background-position:50% calc(50vh - min(56vw,55vh));background-size:min(100vw,99vh) auto}
+        @media(max-aspect-ratio: 1/1) {
+            .island-bar {top:3.4%;left:5%;right:5%;font-size:clamp(10px,2.75vw,14px)}
+            .island-signature,.gate-time {gap:8px}
+            .island-signature svg {width:29px}
+            .island-intro {top:12%;left:0;transform:none;width:100%;text-align:center;height:84%}
+            .island-index {justify-content:center;font-size:10px}
+            .island-index:before {display:none}
+            .island-intro h1 {margin:2.6vh 0 0;font-size:min(14.8vw,8.7vh);line-height:1}
+            .island-intro h1 em {display:inline}
+            .island-intro p {margin:1vh auto 0;max-width:88vw;font-size:clamp(12px,2.95vw,16px)}
+            .island-hit {left:0;right:0;top:31%;bottom:18%}
+            .gate-enter {position:absolute;bottom:8%;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+            .island-foot {bottom:4.4%;justify-content:center;font-size:9px}
+            body.no-3d .island-still {transform-origin:50% 51%;background-size:min(100vw,63vh) auto;background-position:50% calc(51vh - min(50vw,31.5vh))}
         }
-        .gate-shaft {
-            width: calc(var(--mouth)*.938); height: calc(var(--mouth)*.938);
-            border-color: #84bebb; box-shadow: inset 0 0 0 calc(var(--mouth)*.042) #081824, 0 0 0 100vmax #102839;
-        }
-        .gate-shaft::before {
-            background: repeating-conic-gradient(from 3deg,#193944 0deg 13deg,#294554 13.2deg 14deg,#07131b 14.2deg 15deg);
-            -webkit-mask-image: radial-gradient(closest-side,transparent 92%,black 92.5%); mask-image: radial-gradient(closest-side,transparent 92%,black 92.5%);
-        }
-        .gate-shaft::after { inset: 1.5%; background:none; border-color:#0a202d; }
-        .gate-lip {
-            width: calc(var(--mouth)*.87); height: calc(var(--mouth)*.87);
-            border: 2px solid #8dd7d8;
-            box-shadow: 0 0 7px #76e1df77, inset 0 0 0 3px #07121e, inset 0 0 22px 4px #00131cbc, 0 0 0 100vmax #07141f;
-        }
-        .gate-lip::before, .gate-lip::after { display: none; }
-        .gate-copy { position:absolute; inset:0; pointer-events:none; }
-        .gate-head {
-            position:absolute; top:clamp(17px,4.1vh,46px); left:4vw; right:4vw;
-            display:flex; justify-content:space-between; align-items:center;
-            font:500 clamp(10px,1vw,13px)/1.5 var(--font-display); letter-spacing:.025em;
-        }
-        .gate-id, .gate-time { display:flex; align-items:center; gap:10px; }
-        .gate-id svg { width:29px; height:23px; color:#a5e4da; }
-        .gate-time { font:500 11px/1.5 var(--font-code); color:#c6ddd9; letter-spacing:.07em; }
-        .gate-time::before { content:''; width:6px; height:6px; background:#a9f0d4; border-radius:50%; box-shadow:0 0 8px #a9f0d480; }
-        .gate-copy h1 {
-            position:absolute; width:100%; bottom:calc(50% + var(--mouth)*.58);
-            margin:0; color:#fff9e9; font:400 min(10.6vh,16vw)/1 var(--font-editorial); letter-spacing:-.055em;
-        }
-        .gate-copy h1 em { color:#a6e4da; font-weight:400; }
-        .gate-actions {
-            position:absolute; top:calc(50% + var(--mouth)*.59); width:100%;
-            display:flex; align-items:center; flex-direction:column; gap:clamp(8px,1.9vh,20px);
-        }
-        .gate-enter {
-            pointer-events:auto; background:#e2f7ea; color:#0b2730;
-            display:inline-flex; gap:26px; justify-content:space-between; align-items:center;
-            padding:0 23px 0 26px; height:clamp(44px,6.5vh,56px);
-            font:600 15px/1 var(--font-display); border:0; border-radius:40px;
-            cursor:pointer; transition:background .22s, transform .22s;
-        }
-        .gate-enter:hover { background:#a6e4da; transform:translateY(2px); }
-        .gate-enter:focus-visible { outline:2px solid #ffcf8c; outline-offset:5px; }
-        .gate-hit { position:absolute; border-radius:50%; inset:0; margin:auto; width:var(--mouth); height:var(--mouth); cursor:pointer; }
-        .gate-hint { margin:0; color:#acbfca; font:500 10px/1.5 var(--font-code); letter-spacing:.14em; text-transform:uppercase; }
-        .gate-swipe { display:none; }
-        @media (pointer:coarse) {
-            .gate-scroll { display:none; }
-            .gate-swipe { display:inline; }
-        }
-        @media(max-width:640px) {
-            .gate-head { left:5vw; right:5vw; font-size:11px; }
-            .gate-id, .gate-time { gap:6px; }
-            .gate-id svg { width:23px; }
-            .gate-time { font-size:10px; }
-            .gate-copy h1 { bottom:calc(50% + var(--mouth)*.66); }
-            .gate-actions { top:calc(50% + var(--mouth)*.66); }
-        }
-        @media(max-height:550px) {
-            #klPortalIntro { --mouth:min(49vh,65vw); }
-            .gate-head { top:12px; }
-            .gate-hint { display:none; }
-            .gate-actions { top:calc(50% + var(--mouth)*.58); }
-            .gate-copy h1 { bottom:calc(50% + var(--mouth)*.59); }
-        }
-        @media(max-height:550px) and (max-width:740px) { .gate-head { display:none; } }
-        @media(prefers-reduced-motion:reduce) { .gate-enter { transition:none; } }
-
-        #klPortalIntro { background:#030812; }
-        .gate-land { mask-image:none; -webkit-mask-image:none; background-color:#030812;
-          background-image:radial-gradient(1px 1px at 12% 21%,#fff 90%,transparent),radial-gradient(1px 1px at 75% 34%,#e2edff 90%,transparent),radial-gradient(1px 1px at 38% 65%,#fff 90%,transparent),radial-gradient(1px 1px at 65% 75%,#b7d9fa 90%,transparent),radial-gradient(ellipse at 50% 80%,#142b46,#030812 70%);
-          background-size:173px 163px,233px 217px,127px 137px,307px 251px,100% 100%; }
-        .planet { position:absolute; width:140vw; height:140vw; left:-20vw; top:67%; border-radius:50%;
-          background:radial-gradient(ellipse at 50% 0%,#b8e3f5 0%,#4d84a4 5%,#24506a 19%,#112b45 40%,#030b19 70%);
-          border-top:2px solid #b4e8ff; box-shadow:0 -8px 36px #8bcaff88,inset 0 22px 55px #b8e4f655; }
-        .gate-rim,.gate-hit { display:none; }
-        .gate-copy h1 { bottom:auto; top:27%; font:800 clamp(42px,8vw,95px)/1 var(--font-display); letter-spacing:.12em; }
-        .gate-copy h1 em { font-style:normal; color:#eef6ff; }
-        .space-subtitle { position:absolute; top:42%; width:100%; color:#9cabc1; letter-spacing:.19em; font:600 10px var(--font-code); }
-        .gate-actions { top:54%; }
-        .gate-enter { background:#493e30; color:white; border:2px solid #edc978; letter-spacing:.12em; text-transform:uppercase; box-shadow:0 0 26px #edc97844; }
-        .gate-enter:hover { background:#695739; }
-        .gate-hint { color:#a3b1c5; }
-        @media(max-width:640px) { .gate-copy h1 { top:31%; bottom:auto; font-size:clamp(31px,9vw,58px); letter-spacing:.05em; } .space-subtitle { top:42%; } .gate-actions { top:52%; } .planet { width:230vw;height:230vw;left:-65vw;top:70%; } }
-
-        /* A soft atmospheric glow accompanies the descent. */
-        #klPortalIntro::after {
-            content:''; position:absolute; inset:0; pointer-events:none; z-index:5;
-            background:radial-gradient(ellipse at 50% 65%, rgba(155,222,244,.13), transparent 55%, rgba(66,154,206,.22));
-            opacity:var(--flight-glow,0);
-        }
-        /* Space entrance inspired by an orbital view. */
-        #klPortalIntro { background:transparent; }
-        .gate-land {
-            background: #030712 url('assets/planet-earth.jpg') center center / cover no-repeat;
-            mask-image:none; -webkit-mask-image:none;
-            transform-origin:50% 68%; will-change:transform, opacity;
-        }
-        .gate-head {
-            top:18px; left:24px; right:24px;
-            font:600 10px/1.5 var(--font-code); color:#a8b3c5; letter-spacing:.12em;
-        }
-        .gate-id svg { display:none; }
-        .gate-time { position:fixed; top:auto; bottom:22px; left:25px; color:#b8c3d2; font-size:10px; }
-        .gate-time::before { display:none; }
-        .gate-ready { color:#e2e8f3; }
-        .gate-brand { position:absolute; top:23%; width:100%; color:#f5f6fa; }
-        .gate-brand svg { display:block; margin-inline:auto; width:58px; height:39px; }
-        .gate-copy h1 {
-            top:32%; bottom:auto; margin:0; color:#f5f7fb;
-            font:800 clamp(35px,5vw,74px)/1 var(--font-display);
-            letter-spacing:.13em; text-align:center; white-space:nowrap;
-        }
-        .gate-copy h1 em { color:inherit; font-style:normal; }
-        .space-subtitle { top:42%; color:#a6afc0; letter-spacing:.15em; font:600 10px/1.5 var(--font-code); padding:0 12px; }
-        .gate-actions { top:54%; gap:17px; }
-        .gate-enter {
-            min-width:245px; height:65px; padding:0 34px; justify-content:center; gap:25px;
-            color:#fff; background:rgba(92,75,51,.68); border:1px solid #e6bf6e;
-            outline:2px solid #dfba70; outline-offset:5px;
-            box-shadow:0 0 32px rgba(226,185,104,.23), inset 0 0 25px rgba(231,198,136,.1);
-            font:700 19px/1 var(--font-display); letter-spacing:.14em;
-        }
-        .gate-enter:hover { background:rgba(129,103,66,.86); }
-        .gate-enter:focus-visible { outline:3px solid #ffe3a5; outline-offset:6px; }
-        .gate-hint { font-size:9px; letter-spacing:.17em; color:#a7b4c6; }
-        .gate-head::before, .gate-head::after { content:''; position:absolute; top:-7px; width:16px; height:16px; border-top:1px solid #c9aa6c; }
-        .gate-head::before { left:-10px; border-left:1px solid #c9aa6c; }
-        .gate-head::after { right:-10px; border-right:1px solid #c9aa6c; }
-        @media(max-width:640px) {
-            .gate-head { top:18px; left:20px; right:20px; font-size:8px; }
-            .gate-id { max-width:76%; text-align:left; }
-            .gate-brand { top:25%; }
-            .gate-brand svg { width:48px; }
-            .gate-copy h1 { top:34%; bottom:auto; font-size:clamp(30px,8vw,48px); letter-spacing:.065em; }
-            .space-subtitle { top:42%; font-size:8px; letter-spacing:.08em; }
-            .gate-actions { top:53%; }
-            .gate-enter { min-width:200px; height:54px; font-size:15px; }
-        }
-        @media(max-height:550px) {
-            .gate-brand { top:15%; }
-            .gate-brand svg { height:30px; }
-            .gate-copy h1 { top:27%; bottom:auto; font-size:clamp(28px,7vh,54px); }
-            .space-subtitle { top:42%; }
-            .gate-actions { top:54%; }
-            .gate-enter { height:45px; font-size:14px; }
-        }
-
-
-
-        /* Reveal the existing city canvas through the point on Earth. */
-        body.portal-intro-active #cityCanvas {
-            z-index:61;
-            clip-path:circle(var(--city-reveal, 0px) at 50% 68%);
-            will-change:clip-path;
-        }
-        .entry-marker {
-            position:absolute; z-index:5; left:50%; top:68%; width:20px; height:20px;
-            transform:translate(-50%,-50%); border:1px solid rgba(240,202,127,.9);
-            border-radius:50%; pointer-events:none;
-            box-shadow:0 0 15px rgba(185,223,249,.55), inset 0 0 8px rgba(220,239,255,.25);
-        }
-        .entry-marker::after { content:''; position:absolute; left:50%; top:50%; width:4px; height:4px; transform:translate(-50%,-50%); border-radius:50%; background:#f3d38a; }
-        #klPortalIntro.portal-entering .entry-marker { opacity:0; }
-        .gate-land { z-index:4; }
-        .gate-rim { z-index:5; }
-        .gate-rim.gate-shaft { z-index:3; }
-        .gate-rim.gate-lip { z-index:2; }
-        .gate-copy, .gate-hit { z-index:6; }
-        body.portal-intro-active > .map-credit {
-            visibility:visible !important; opacity:1 !important; pointer-events:auto !important;
-            z-index:61 !important; background:transparent !important; color:#879da8 !important; font-size:10px !important;
-        }
-        body.portal-intro-active.no-3d #cityCanvas {
-            background-size: cover;
-            background-repeat:no-repeat;
+        @media(max-height:520px) and (orientation:landscape){
+            .island-intro {top:54%}.island-intro h1 {font-size:14vh;margin-top:18px}
+            .island-intro p {font-size:12px;margin-top:14px}.gate-enter {height:41px;margin-top:13px}
+            .island-foot {display:none}.island-signature svg {width:26px}
         }
 
         /* Right-Edge Vertical Scroll Progress Rail */
@@ -1162,9 +1020,9 @@
                 CITY
             </button>
 
-            <button onclick="replayKlPortal()" title="Replay Dimensional Portal Intro"
-                class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-[#1d4ed8] shadow-xs transition-colors">
-                PORTAL
+            <button onclick="replayKlPortal()" title="Return to island"
+                class="inline-flex px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-[#1d4ed8] shadow-xs transition-colors">
+                ISLAND
             </button>
         </div>
     </header>
@@ -2235,7 +2093,7 @@
                 color: "#1d4ed8",
                 mapXY: [130, 66],
                 isCityView: false,
-                cam: { theta: 0.21, phi: 1.16, radius: 62, target: [0.5, 18.5, 2.62] }
+                cam: { theta: 0.21, phi: 1.16, radius: 72, target: [0.5, 20.5, 2.62] }
             },
             {
                 navLabel: "At a glance",
@@ -2341,10 +2199,7 @@
         let portalEntering = false;
 
         const PORTAL_STRATOSPHERE_CAM = {
-            theta: -.47,
-            phi: .69,
-            radius: 92,
-            target: [0, 14, 0]
+            theta: .76, phi: .98, radius: 260, target: [0, 0, 0]
         };
 
         const cameraState = {
@@ -2386,117 +2241,84 @@
             } catch (e) {}
         }
 
-        // The contour drawing sits on the surface above the opening.
-        function surfaceContours() {
-            let lines = '';
-            for (let i=0; i<42; i++) {
-                const x=35+i*16, y=200+i*13;
-                lines += `<path d="M${x-300} -30 C${x+70} ${y-200} ${x-200} ${y} ${x-65} ${y+75} S${x+80} ${y+200} ${x-115} ${y+270} S${x-90} ${y+490} ${x+60} 970" stroke-opacity="${i%6 === 0 ? .28 : .135}"/>`;
-            }
-            return `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-                <defs><g id="gateTopo" stroke="#83d7ce" stroke-width=".9">${lines}</g></defs>
-                <use href="#gateTopo"/><use href="#gateTopo" transform="translate(1440 900) rotate(180)"/>
-            </svg>`;
-        }
-
         const reduceFlight = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let islandFlight=0;
+        function islandFrame() {
+            const portrait=innerWidth<=innerHeight;
+            const size=portrait?Math.min(innerWidth,innerHeight*.63):Math.min(innerWidth*.60,innerHeight*1.10);
+            return {radius:146*innerHeight/(size*2*Math.tan(Math.PI/12)),x:portrait?0:.19,y:portrait?.01:-.064};
+        }
         function renderPortalIntro() {
-            const portal = document.getElementById('klPortalIntro');
-            portal.innerHTML = `
-                <div class="gate-land" aria-hidden="true"></div>
-                <div class="entry-marker" aria-hidden="true"></div>
-                <div class="gate-rim" aria-hidden="true"></div>
-                <div class="gate-rim gate-shaft" aria-hidden="true"></div>
-                <div class="gate-rim gate-lip" aria-hidden="true"></div>
-                <div class="gate-hit" onclick="enterKlPortal()" aria-hidden="true"></div>
-                <div class="gate-copy">
-                    <div class="gate-head">
-                        <span class="gate-id">
-                            <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
-                                <path d="M2 22V4L12 15 22 4V22M28 2V22"/>
-                            </svg>
-                            [ ${escapeHtml(portfolioData.displayName.toUpperCase())} ]
-                        </span>
+            document.getElementById('klPortalIntro').innerHTML = `
+                <div class="island-still" aria-hidden="true"></div>
+                <div class="island-hit" aria-hidden="true" onclick="enterKlPortal()"></div>
+                <div class="island-copy">
+                    <div class="island-bar">
+                        <span class="island-signature"><svg viewBox="0 0 44 34" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M3 31V5l12 15L27 5v26M37 12v19"/><circle fill="#008986" cx="37" cy="5" r="3"/></svg>${escapeHtml(portfolioData.displayName)}</span>
                         <span class="gate-time">${getMalaysiaTimeState().formattedTime}</span>
-                        <span class="gate-ready">[ READY ]</span>
                     </div>
-                    <div class="gate-brand" aria-hidden="true"><svg viewBox="0 0 64 40" fill="none"><path d="M5 35V5l16 17L37 5v30M48 5v30" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></div>
-                    <h1>LESTARI <em>2050</em></h1>
-                    <p class="space-subtitle">[ ${escapeHtml(portfolioData.displayName.toUpperCase())} &nbsp; · &nbsp; PORTFOLIO ]</p>
-                    <div class="gate-actions">
-                        <button type="button" onclick="enterKlPortal()" class="gate-enter">
-                            ENTER
-                            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                                <path d="M3 10h14m-7-7 7 7-7 7"/>
-                            </svg>
+                    <div class="island-intro">
+                        <span class="island-index">Interactive portfolio</span>
+                        <h1>Lestari <em>2050</em></h1>
+                        <p>Explore my work in a city by the sea.</p>
+                        <button type="button" onclick="enterKlPortal()" class="gate-enter">Enter the city
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                         </button>
-                        <p class="gate-hint"><span class="gate-scroll">SCROLL TO EXPLORE</span><span class="gate-swipe">SWIPE UP TO EXPLORE</span></p>
                     </div>
+                    <div class="island-foot"><svg viewBox="0 0 16 22" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 5v5" stroke-width="1.8"/></svg><span class="island-scroll">Scroll to enter</span><span class="island-swipe">Swipe up to enter</span></div>
                 </div>`;
         }
-
         function setEntryPose(theta, phi, radius, target) {
             Object.assign(cameraState,{theta,phi,radius,goalTheta:theta,goalPhi:phi,goalRadius:radius});
             cameraState.target.copy(target);
             cameraState.goalTarget.copy(target);
         }
-
+        function overviewPose() {
+            const start=PORTAL_STRATOSPHERE_CAM;
+            setEntryPose(start.theta,start.phi,islandFrame().radius,new THREE.Vector3(...start.target));
+        }
         function initPortalIntro() {
             isPortalIntroActive = true;
             portalEntering = false;
+            islandFlight = 0;
             activeChapterIdx = 0;
             cameraState.userInteracting = false;
             document.body.classList.remove('clean-view','finale-view');
             document.body.classList.add('portal-intro-active');
             const portal = document.getElementById('klPortalIntro');
-            portal.classList.remove('portal-hidden','portal-entering');
-            document.body.style.removeProperty('--city-reveal');
+            portal.classList.remove('portal-hidden');
             renderPortalIntro();
-            const start = PORTAL_STRATOSPHERE_CAM;
-            setEntryPose(start.theta, start.phi, start.radius*Math.min(1.6,Math.max(1,.69*innerHeight/innerWidth)), new THREE.Vector3(...start.target));
+            overviewPose();
             applyCurrentSky(false);
             portal.setAttribute('tabindex','-1');
             portal.focus({preventScroll:true});
         }
-
         function enterKlPortal() {
             if (!isPortalIntroActive || portalEntering) return;
             portalEntering = true;
             playPortalChimeSound();
-            const portal = document.getElementById('klPortalIntro');
-            const copy = portal.querySelector('.gate-copy');
-            portal.classList.add('portal-entering');
-            const end = CHAPTERS[0].cam;
-            const start = {theta:cameraState.theta, phi:0.52, radius:Math.max(cameraState.radius, 130), target:new THREE.Vector3(0, 10, 0)};
-            const destination = new THREE.Vector3(...end.target);
-            const aim = new THREE.Vector3();
-            const smooth = t => t*t*(3-2*t);
-            const mix = (a,b,k) => a+(b-a)*k;
-
-            const started = performance.now();
-            // Keep the camera and the entrance transition on one clock.
+            const portal=document.getElementById('klPortalIntro');
+            const copy=portal.querySelector('.island-copy');
+            const still=threeCtx?null:portal.querySelector('.island-still');
+            const start=PORTAL_STRATOSPHERE_CAM,end=CHAPTERS[0].cam;
+            const from=new THREE.Vector3(...start.target), to=new THREE.Vector3(...end.target), aim=from.clone();
+            const smooth=t=>t*t*(3-2*t);
+            const started=performance.now();
             function dive(now) {
-                const t = reduceFlight.matches ? 1 : Math.max(0,Math.min(1,(now-started)/3600));
-                const k = smooth(t);
-                const tilt = smooth(Math.max(0,(t-.14)/.86));
-                aim.lerpVectors(start.target,destination,tilt);
-                setEntryPose(mix(start.theta,end.theta,k),mix(start.phi,end.phi,tilt),mix(start.radius,end.radius,k),aim);
-                if (t<1) {
-                    copy.style.opacity = 1-smooth(Math.min(1,t/.21));
-                    copy.style.transform = 'scale('+(1+k*.7)+')';
-                    // Expand the point on Earth into the same live city canvas.
-                    const progress = smooth(Math.max(0, Math.min(1, (t - .08) / .84)));
-                    const radius = Math.hypot(window.innerWidth / 2, window.innerHeight * .68) + 32;
-                    document.body.style.setProperty('--city-reveal', (10 + radius * progress) + 'px');
-                    portal.style.setProperty('--flight-glow', String(Math.sin(Math.PI * t) * .32));
-                    requestAnimationFrame(dive);
-                    return;
+                const t=reduceFlight.matches?1:Math.max(0,Math.min(1,(now-started)/2600));
+                const k=islandFlight=smooth(t),distance=islandFrame().radius;
+                if(still){
+                    still.style.transform='translateX('+(innerWidth>innerHeight?-19*k:0)+'vw) scale('+(1+1.7*k)+')';
+                    still.style.opacity=1-smooth(Math.max(0,(t-.55)/.45));
                 }
-                portal.style.removeProperty('--flight-glow');
-                document.body.style.removeProperty('--city-reveal');
+                copy.style.opacity=1-smooth(Math.min(1,t/.29));
+                copy.style.transform='translateY('+(-25*k)+'px)';
+                setEntryPose(start.theta+(end.theta-start.theta)*k,start.phi+(end.phi-start.phi)*k,
+                    distance*Math.pow(end.radius/distance,k),aim.lerpVectors(from,to,k));
+                if(t<1){requestAnimationFrame(dive);return}
                 portal.classList.add('portal-hidden');
-                isPortalIntroActive = false;
-                portalEntering = false;
+                isPortalIntroActive=false;
+                portalEntering=false;
                 syncActiveChapterUI();
                 document.body.classList.remove('portal-intro-active');
                 document.querySelector('#topChapterNav button')?.focus({preventScroll:true,focusVisible:false});
@@ -2528,7 +2350,7 @@
             finaleStartedAt = performance.now();
         }
         function updateCityFinale(now) {
-            if (activeChapterIdx !== 10 || isPortalIntroActive || cameraState.userInteracting ||
+            if (activeChapterIdx !== 10 || isPortalIntroActive || cameraState.userInteracting || document.body.classList.contains('clean-view') ||
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const elapsed = (now - finaleStartedAt) * 0.8 / 1000;
             const total = FINALE_SHOTS.reduce((sum, shot) => sum + shot.duration, 0);
@@ -2548,6 +2370,7 @@
         }
 
         function scrollToChapter(idx) {
+            document.body.classList.remove('clean-view');
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
             const changed = clamped !== activeChapterIdx;
             activeChapterIdx = clamped;
@@ -2611,10 +2434,14 @@
             return document.getElementById('zoneLeftDossier');
         }
 
+        function islandRadius(){ return Math.max(198,205*innerHeight/innerWidth) }
         function toggleCleanView() {
             document.body.classList.toggle('clean-view');
             const isClean = document.body.classList.contains('clean-view');
-            showToast(isClean ? 'SCENIC 3D CITY VIEW (PRESS H TO RESTORE HUD)' : 'PORTFOLIO HUD RESTORED');
+            const shot=isClean?{theta:.76,phi:.98,radius:islandRadius(),target:[0,-10,0]}:CHAPTERS[activeChapterIdx].cam;
+            Object.assign(cameraState,{goalTheta:shot.theta,goalPhi:shot.phi,goalRadius:shot.radius});
+            cameraState.goalTarget.set(...shot.target);
+            showToast(isClean ? 'Select CITY again to return' : 'Back to portfolio');
         }
 
         /**
@@ -5602,6 +5429,8 @@
             threeCtx.skyUniforms.midColor.value.set(sky.mid);
             threeCtx.skyUniforms.botColor.value.set(sky.bot);
             threeCtx.scene.fog.color.set(sky.fog);
+            threeCtx.lighting=sky;
+            threeCtx.shade=sky.name==='NIGHT'?1:sky.name==='DUSK'?.47:0;
 
             threeCtx.sunLight.color.setHex(sky.sunColor);
             threeCtx.sunLight.intensity = sky.sunIntensity;
@@ -5644,7 +5473,7 @@
             const scene = new THREE.Scene();
             scene.fog = new THREE.FogExp2(0xdbeafe, 0.0068);
 
-            const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 650);
+            const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 2000);
 
             // 4-Stop Atmospheric Sky Gradient Dome
             const skyUniforms = {
@@ -5673,18 +5502,22 @@
                         uniform vec3 upperColor;
                         uniform vec3 midColor;
                         uniform vec3 botColor;
+                        uniform float approach;
                         varying vec3 vWorldPos;
                         void main() {
                             float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
                             vec3 col = mix(botColor, midColor, smoothstep(0.0, 0.16, h));
                             col = mix(col, upperColor, smoothstep(0.16, 0.48, h));
                             col = mix(col, topColor, smoothstep(0.48, 0.92, h));
-                            gl_FragColor = vec4(col, 1.0);
+                            gl_FragColor = vec4(col, approach);
                         }
                     `
                 })
             );
+            scene.background=new THREE.Color(0xf7f4eb);
             scene.add(skyDome);
+            skyDome.material.transparent=true;
+            skyUniforms.approach={value:0};
 
             // Lighting
             const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x5d8c5a, 0.85);
@@ -5760,76 +5593,8 @@
                 return tex;
             }
 
-            // Continuous valley terrain replaces the square city slab. The centre is
-            // level beneath the roads; hills rise gradually outside the built-up area.
-            function valleyHeight(x, z) {
-                const edge = Math.max(Math.abs(x), Math.abs(z));
-                const blend = THREE.MathUtils.smoothstep(edge, 43, 85);
-                const waves = 1.8 + 1.7 * Math.sin(x * 0.034 + z * 0.014)
-                    + 1.2 * Math.cos(z * 0.047 - x * 0.012)
-                    + 0.55 * Math.sin(x * 0.083) * Math.cos(z * 0.069);
-                const ridge = 8 * Math.exp(-Math.pow((z + 150) / 55, 2))
-                    + 5 * Math.exp(-Math.pow((x - 160) / 60, 2));
-                return 0.025 + blend * Math.max(0, waves + ridge);
-            }
-            const terrainGeometry = new THREE.PlaneGeometry(500, 500, 128, 128);
-            terrainGeometry.rotateX(-Math.PI / 2);
-            const terrainPositions = terrainGeometry.attributes.position;
-            const terrainColors = [];
-            const lowland = new THREE.Color(0x173d28);
-            const upland = new THREE.Color(0x14463b);
-            const dryGrass = new THREE.Color(0x28452a);
-            const shade = new THREE.Color();
-            for (let i = 0; i < terrainPositions.count; i++) {
-                const x = terrainPositions.getX(i), z = terrainPositions.getZ(i);
-                const height = valleyHeight(x, z);
-                terrainPositions.setY(i, height);
-                const variation = 0.5 + 0.5 * Math.sin(x * 0.046 + Math.cos(z * 0.023)) * Math.cos(z * 0.039);
-                shade.copy(lowland).lerp(upland, Math.min(0.62, height / 18));
-                shade.lerp(dryGrass, variation * 0.19);
-                terrainColors.push(shade.r, shade.g, shade.b);
-            }
-            terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(terrainColors, 3));
-            terrainGeometry.computeVertexNormals();
-            const valleyGround = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({
-                vertexColors: true, roughness: 0.96, metalness: 0
-            }));
-            valleyGround.receiveShadow = true;
-            scene.add(valleyGround);
-
-            // A single instanced draw keeps the surrounding trees lightweight.
-            const treeCount = 2000;
-            const treeCanopies = new THREE.InstancedMesh(
-                new THREE.IcosahedronGeometry(1, 1),
-                new THREE.MeshStandardMaterial({ color: 0x79a972, roughness: 0.94 }), treeCount
-            );
-            const treeTransform = new THREE.Object3D();
-            const treeColor = new THREE.Color();
-            function terrainRandom(seed) {
-                const v = Math.sin(seed * 127.1 + 43.7) * 43758.5453123;
-                return v - Math.floor(v);
-            }
-            for (let i = 0; i < treeCount; i++) {
-                const angle = terrainRandom(i * 4 + 1) * Math.PI * 2;
-                const radius = 43 + terrainRandom(i * 4 + 2) * 104;
-                const x = Math.cos(angle) * radius;
-                let z = Math.sin(angle) * radius;
-                // Leave a clear corridor for the highway through the valley.
-                const highwayBend = Math.max(0, Math.abs(x) - 45);
-                const corridorZ = -18 + highwayBend * highwayBend * 0.0035;
-                if (Math.abs(x) > 45 && Math.abs(z - corridorZ) < 9) z += z < corridorZ ? -9 : 9;
-                const size = 0.75 + terrainRandom(i * 4 + 3) * 1.45;
-                treeTransform.position.set(x, valleyHeight(x, z) + size * 0.7, z);
-                treeTransform.scale.set(size, size * (1.15 + terrainRandom(i * 4 + 4) * 0.5), size);
-                treeTransform.updateMatrix();
-                treeCanopies.setMatrixAt(i, treeTransform.matrix);
-                treeColor.setHSL(0.27 + terrainRandom(i + 800) * 0.065, 0.25 + terrainRandom(i + 1500) * 0.15, 0.12 + terrainRandom(i + 2200) * 0.13);
-                treeCanopies.setColorAt(i, treeColor);
-            }
-            treeCanopies.instanceMatrix.needsUpdate = true;
-            if (treeCanopies.instanceColor) treeCanopies.instanceColor.needsUpdate = true;
-            scene.add(treeCanopies);
-
+            const valleyHeight=()=>.025;
+            const moveCoast=buildCoast(cityGroup);
             // Raised Concrete City Block Pads (top flush at y = 0.14 so every building sits firmly)
             const sidewalkMat = new THREE.MeshStandardMaterial({
                 color: 0xdbe3ec,
@@ -5974,14 +5739,14 @@
                 roughness: 0.16,
                 metalness: 0.45
             });
-            const riverMesh = new THREE.Mesh(new THREE.BoxGeometry(96, 0.06, 4.4), riverWaterMat);
+            const riverMesh = new THREE.Mesh(new THREE.BoxGeometry(66, 0.06, 4.4), riverWaterMat);
             riverMesh.position.set(0, 0.06, riverZ);
             riverMesh.receiveShadow = true;
             cityGroup.add(riverMesh);
 
             const quayMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72 });
             [-2.35, 2.35].forEach(dz => {
-                const wall = new THREE.Mesh(new THREE.BoxGeometry(96, 0.18, 0.35), quayMat);
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(66, 0.18, 0.35), quayMat);
                 wall.position.set(0, 0.09, riverZ + dz);
                 wall.receiveShadow = true;
                 cityGroup.add(wall);
@@ -6467,10 +6232,6 @@
                 [-14.8, -12.8, 1.05], [-8.8, -14.2, 1.0], [-15.5, -6.2, 1.1], [-8.5, -6.2, 1.05],
                 [9.5, 2.0, 1.15], [15.8, 2.2, 1.1], [9.6, 9.2, 1.15], [15.8, 9.4, 1.05], [10.8, 7.6, 1.2],
                 [-15.4, 1.2, 1.0], [-8.6, 1.2, 1.0], [-15.4, 9.8, 1.05], [-8.6, 9.8, 1.0],
-                [-43, -28, 1.4], [-45, -10, 1.5], [-43, 8, 1.4], [-44, 26, 1.5],
-                [43, -28, 1.4], [45, -8, 1.5], [43, 10, 1.4], [44, 28, 1.5],
-                [-28, -42, 1.5], [-10, -44, 1.4], [10, -43, 1.5], [28, -42, 1.4],
-                [-26, 40, 1.4], [-6, 42, 1.5], [14, 41, 1.4], [30, 40, 1.5]
             ];
             treeCoords.forEach(([tx, tz, sc]) => addSimCityTree(tx, tz, sc));
 
@@ -6605,6 +6366,9 @@
             });
 
             window.addEventListener('resize', () => {
+                if(isPortalIntroActive&&!portalEntering) overviewPose();
+                if(document.body.classList.contains('clean-view') && cameraState.goalTarget.y===-10)
+                    cameraState.goalRadius=islandRadius();
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -6630,16 +6394,19 @@
             // Cap the step after resuming a hidden tab to avoid sudden jumps.
             const sceneryRate = .48, carRate = .32;
             let elapsed = 0;
-            let introFrameRendered = false;
+            let lastCoverFrame=-Infinity,viewMix=1,lastCover=-1;
+            const sunlight=new THREE.Color(),skyLight=new THREE.Color(),groundLight=new THREE.Color();
+            const day=SKY_PRESETS.DAY;
+
             let qualitySeconds = 0, qualityFrames = 0, smoothQualitySamples = 0;
 
             function animate() {
                 requestAnimationFrame(animate);
-                // The space screen covers the city. Keep one prepared frame, then
-                // pause city rendering until the entrance starts or the tab returns.
-                if (document.hidden || (isPortalIntroActive && !portalEntering && introFrameRendered)) {
-                    clock.getDelta();
-                    return;
+                const now=performance.now();
+                if(document.hidden) {clock.getDelta();return}
+                if(isPortalIntroActive&&!portalEntering){
+                    if(now-lastCoverFrame<48)return;
+                    lastCoverFrame=now;
                 }
                 const frameSeconds = clock.getDelta();
                 const dt = Math.min(frameSeconds, 0.05);
@@ -6671,10 +6438,8 @@
 
                 // Fly between landmark viewpoints only while the finale is visible.
                 updateCityFinale(performance.now());
-                // Smooth frame-rate-independent exponential camera damping (with gentle drift while portal is open)
-                if (isPortalIntroActive && !portalEntering && !cameraState.userInteracting) {
-                    if (!reduceFlight.matches) cameraState.goalTheta = PORTAL_STRATOSPHERE_CAM.theta + .16*Math.sin(elapsed*.18);
-                }
+    
+
                 const smoothLambda = cameraState.userInteracting ? 1.35 : (isPortalIntroActive ? 1.44 : 1.08);
                 const alpha = 1 - Math.exp(-smoothLambda * dt);
 
@@ -6692,13 +6457,30 @@
                 cameraState.radius += dRadius * alpha;
                 cameraState.target.lerp(cameraState.goalTarget, alpha);
 
-                // Subtle cinematic FOV breath during longer swoops across the KL skyline
-                const motionEnergy = Math.min(1, (Math.abs(dTheta) * 1.4 + Math.abs(dRadius) * 0.03 + distToGoalTarget * 0.05));
-                const targetFov = 42 + motionEnergy * 1.4;
-                if (Math.abs(camera.fov - targetFov) > 0.01) {
-                    camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-6.0 * dt));
-                    camera.updateProjectionMatrix();
+                const cover = isPortalIntroActive ? 1-islandFlight : 0;
+                const outside=THREE.MathUtils.smoothstep(cameraState.radius,80,150);
+                viewMix=isPortalIntroActive?cover:outside;
+                skyUniforms.approach.value=1-viewMix;
+                skyDome.visible=viewMix<.999;
+                skyDome.renderOrder=-100;
+                scene.fog.density=.0055*(1-viewMix);
+                for(const cloud of clouds)cloud.group.visible=viewMix<.32;
+                if(isPortalIntroActive&&threeCtx.lighting){
+                    const sky=threeCtx.lighting;
+                    sunLight.intensity=sky.sunIntensity+(day.sunIntensity-sky.sunIntensity)*cover;
+                    sunLight.color.setHex(sky.sunColor).lerp(sunlight.setHex(day.sunColor),cover);
+                    hemiLight.color.setHex(sky.hemiSky).lerp(skyLight.setHex(day.hemiSky),cover);
+                    hemiLight.groundColor.setHex(sky.hemiGround).lerp(groundLight.setHex(day.hemiGround),cover);
                 }
+                const targetFov=42-12*cover;
+                if(lastCover!==cover || (cover>0 && (camera.view?.fullWidth!==innerWidth || camera.view?.fullHeight!==innerHeight))){
+                    lastCover=cover;
+                    const frame=islandFrame();
+                    camera.fov=targetFov;
+                    if(cover>0)camera.setViewOffset(innerWidth,innerHeight,-frame.x*innerWidth*cover,-frame.y*innerHeight*cover,innerWidth,innerHeight);
+                    else camera.clearViewOffset();
+                }
+                moveCoast(elapsed,(threeCtx.shade||0)*(1-cover));
 
                 camera.position.set(
                     cameraState.target.x + cameraState.radius * Math.sin(cameraState.phi) * Math.sin(cameraState.theta),
@@ -6764,7 +6546,6 @@
                 });
 
                 renderer.render(scene, camera);
-                introFrameRendered = true;
             }
 
             animate();
@@ -6805,7 +6586,7 @@
                 // Zoom the 3D city when in Scenic CITY view or holding Ctrl/Cmd
                 if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
-                    cameraState.goalRadius = Math.max(14, Math.min(82, cameraState.goalRadius + e.deltaY * 0.018));
+                    cameraState.goalRadius = Math.max(14, Math.min(Math.max(220,212*innerHeight/innerWidth), cameraState.goalRadius + e.deltaY * 0.055));
                     return;
                 }
 
