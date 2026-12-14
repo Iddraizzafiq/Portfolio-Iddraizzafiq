@@ -2172,7 +2172,7 @@
                 color: "#0369a1",
                 mapXY: [92, 48],
                 isCityView: false,
-                cam: { theta: 0.34, phi: 1.25, radius: 42, target: [-12.0, 12.2, -10.5] }
+                cam: { theta: 0.235, phi: 1.39, radius: 42, target: [-12.0, 13.4, -10.5] }
             },
             {
                 navLabel: "Experience",
@@ -6410,21 +6410,6 @@
             const klccGroup = new THREE.Group();
             klccGroup.position.set(-12.0, 0.14, -10.5);
 
-            const klccTex = createSimCityFacadeTexture('#f9f7f3', '#445573', '#a4d6e5', '#fef08a', 29);
-            const klccEmit = createSimCityEmissiveTexture(29);
-            klccTex.repeat.set(1, 1);
-            klccEmit.repeat.set(1, 1);
-
-            const klccMat = new THREE.MeshStandardMaterial({
-                map: klccTex,
-                emissiveMap: klccEmit,
-                emissive: new THREE.Color(0xffe4b5),
-                emissiveIntensity: 0.36,
-                roughness: 0.25,
-                metalness: 0.48
-            });
-            windowMaterials.push(klccMat);
-
             const suriaPodium = new THREE.Mesh(
                 new THREE.BoxGeometry(8.6, 1.35, 5.2),
                 new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5, metalness: 0.2 })
@@ -6441,57 +6426,18 @@
             symphonyLake.position.set(0, 0.06, 3.8);
             klccGroup.add(symphonyLake);
 
-            [-2.25, 2.25].forEach((offsetX, ti) => {
-                const tiers = [
-                    { rBot: 1.72, rTop: 1.54, h: 7.4, y: 5.05 },
-                    { rBot: 1.45, rTop: 1.26, h: 5.2, y: 11.35 },
-                    { rBot: 1.18, rTop: 0.95, h: 4.0, y: 15.95 },
-                    { rBot: 0.86, rTop: 0.58, h: 2.6, y: 19.25 }
-                ];
-                tiers.forEach(t => {
-                    const seg = new THREE.Mesh(new THREE.CylinderGeometry(t.rTop, t.rBot, t.h, 16), klccMat);
-                    seg.position.set(offsetX, t.y, 0);
-                    seg.castShadow = true;
-                    klccGroup.add(seg);
-                });
-
-                const pinnacle = new THREE.Mesh(
-                    new THREE.ConeGeometry(0.28, 4.4, 16),
-                    new THREE.MeshStandardMaterial({
-                        color: 0xf8fafc,
-                        emissive: 0xfef3c7,
-                        emissiveIntensity: 0.42,
-                        metalness: 0.6,
-                        roughness: 0.18
-                    })
-                );
-                pinnacle.position.set(offsetX, 22.75, 0);
-                klccGroup.add(pinnacle);
-
-                registerAviationBeacon(klccGroup, offsetX, 25.05, 0, ti * 0.8);
-            });
-
-            const skybridgeMat = new THREE.MeshStandardMaterial({
-                color: 0xf1f5f9,
-                emissive: 0xfef3c7,
-                emissiveIntensity: 0.25,
-                metalness: 0.55,
-                roughness: 0.22
-            });
-            const skybridge = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.82, 0.96), skybridgeMat);
-            skybridge.position.set(0, 11.4, 0);
-            klccGroup.add(skybridge);
-
-            [-0.8, 0.8].forEach(sx => {
-                const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.7, 8), skybridgeMat);
-                strut.position.set(sx, 10.1, 0);
-                strut.rotation.z = sx < 0 ? -0.45 : 0.45;
-                klccGroup.add(strut);
-            });
             cityGroup.add(klccGroup);
+            // Render the new twin towers immediately, including on slow connections.
+            // Seed the span and angle from the current KLCC survey.
+            const frame = new THREE.Group();
+            const defaultSpan = 5.931;
+            frame.position.copy(klccGroup.position);
+            frame.rotation.y = .70968;
+            skylineLab(frame, windowMaterials, false, defaultSpan);
+            [-.5,.5].forEach((side,i) => registerAviationBeacon(frame, side * defaultSpan, 25.11, 0, i * .8));
+            cityGroup.add(frame);
 
-            // Use the mapped KLCC buildings when the model is available; retain the
-            // original landmark as a fallback if the download or parsing fails.
+            // Refit the frame to the two imported pinnacles and use the mapped block.
             if (THREE.GLTFLoader) {
                 new THREE.GLTFLoader().load('assets/klcc.glb', (gltf) => {
                     const model = gltf.scene;
@@ -6522,21 +6468,6 @@
                         centre.x = (tips[0].x + tips[1].x) / 2;
                         centre.z = (tips[0].z + tips[1].z) / 2;
                     }
-                    // The OSM meshes contain no UVs: create facade UVs so the
-                    // existing blue glass and warm window material is visible.
-                    towers.traverse((mesh) => {
-                        if (!mesh.isMesh || !mesh.geometry.attributes.position) return;
-                        const geometry = mesh.geometry.clone();
-                        const positions = geometry.attributes.position;
-                        const uv = new Float32Array(positions.count * 2);
-                        for (let i = 0; i < positions.count; i++) {
-                            uv[i * 2] = (positions.getX(i) + positions.getZ(i)) / 45;
-                            uv[i * 2 + 1] = positions.getY(i) / 80;
-                        }
-                        geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-                        mesh.geometry = geometry;
-                        mesh.material = klccMat;
-                    });
                     if (!Number.isFinite(towerHeight) || towerHeight <= 0) return;
                     const neighborhood = new THREE.Group();
                     // Keep the nearby mapped buildings only, so they fit the existing
@@ -6552,15 +6483,12 @@
                     if (!neighborhood.children.length) return;
                     neighborhood.scale.setScalar(25 / towerHeight);
                     neighborhood.position.copy(klccGroup.position);
+                    if (!tips[0] || !tips[1]) return;
+                    const delta=tips[1].clone().sub(tips[0]);
+                    frame.rotation.y = Math.atan2(-delta.z, delta.x);
+                    frame.scale.x = Math.hypot(delta.x, delta.z) * 25 / (towerHeight * defaultSpan);
+                    towers.visible = false;
                     cityGroup.add(neighborhood);
-                    tips.forEach((tip, i) => {
-                        if (!tip) return;
-                        const scale = 25 / towerHeight;
-                        registerAviationBeacon(cityGroup,
-                            klccGroup.position.x + (tip.x - centre.x) * scale,
-                            klccGroup.position.y + (tip.y - towerBox.min.y) * scale + 0.12,
-                            klccGroup.position.z + (tip.z - centre.z) * scale, i * 0.8);
-                    });
                     klccGroup.visible = false;
                 }, undefined, (error) => console.warn('KLCC model could not be loaded:', error));
             }
@@ -6572,53 +6500,8 @@
             const trxGroup = new THREE.Group();
             trxGroup.position.set(12.8, 0.14, -10.2);
 
-            const trxTex = createSimCityFacadeTexture('#1e3a8a', '#1e293b', '#60a5fa', '#fde68a', 53);
-            const trxEmit = createSimCityEmissiveTexture(53);
-            trxTex.repeat.set(2, 2.2);
-            trxEmit.repeat.set(2, 2.2);
-
-            const trxMat = new THREE.MeshStandardMaterial({
-                map: trxTex,
-                emissiveMap: trxEmit,
-                emissive: new THREE.Color(0xffe0a3),
-                emissiveIntensity: 0.38,
-                roughness: 0.24,
-                metalness: 0.42
-            });
-            windowMaterials.push(trxMat);
-
-            const trxPodium = new THREE.Mesh(
-                new THREE.BoxGeometry(7.2, 1.4, 7.2),
-                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 })
-            );
-            trxPodium.position.y = 0.7;
-            trxPodium.castShadow = true;
-            trxGroup.add(trxPodium);
-
-            const trxShaft = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.6, 16.0, 8), trxMat);
-            trxShaft.rotation.y = Math.PI / 8;
-            trxShaft.position.y = 9.4;
-            trxShaft.castShadow = true;
-            trxGroup.add(trxShaft);
-
-            const trxCrownTex = createTrxCrownTexture();
-            trxCrownTex.repeat.set(2, 1);
-            const trxCrown = new THREE.Mesh(
-                new THREE.CylinderGeometry(1.45, 2.28, 4.6, 8),
-                new THREE.MeshStandardMaterial({
-                    map: trxCrownTex,
-                    emissiveMap: trxCrownTex,
-                    emissive: new THREE.Color(0xfde68a),
-                    emissiveIntensity: 0.32,
-                    roughness: 0.2,
-                    metalness: 0.45
-                })
-            );
-            trxCrown.rotation.y = Math.PI / 8;
-            trxCrown.position.y = 19.7;
-            trxGroup.add(trxCrown);
-
-            registerAviationBeacon(trxGroup, 0, 22.15, 0, 1.5);
+            skylineLab(trxGroup,windowMaterials,true);
+            registerAviationBeacon(trxGroup,0,22.16,0,1.5);
             cityGroup.add(trxGroup);
 
             // ======================================================================

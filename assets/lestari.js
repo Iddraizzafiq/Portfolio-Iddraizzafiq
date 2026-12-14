@@ -248,3 +248,175 @@ function buildLestari(city, lots, menara, lights, beacon) {
     traffic(0);
     return traffic;
 }
+
+// Architectural skins follow the tower profiles. UVs count floors and glazing bays.
+function skylineLab(parent, windows, isTrx, span=0) {
+    const T=THREE,V=T.Vector3,{PI,cos,sin,pow}=Math, tau=2*PI;
+    const root=new T.Group();
+    root.name=isTrx?'Prism Exchange':'Petronas Lotus';
+    parent.add(root);
+    const night={value:getActiveSkyPreset().emissiveBoost};
+    windows.push({set emissiveIntensity(v){night.value=v;}});
+    const glass=new T.ShaderMaterial({
+        side:T.DoubleSide,extensions:{derivatives:true},uniforms:{night,prism:{value:isTrx?1:0}},
+        vertexShader:`
+            varying vec2 bay; varying vec3 n; varying vec3 eye;
+            void main(){
+                bay=uv;
+                vec4 p=modelViewMatrix*vec4(position,1.);
+                n=normalMatrix*normal;
+                eye=-p.xyz;
+                gl_Position=projectionMatrix*p;
+            }`,
+        fragmentShader:`
+            varying vec2 bay; varying vec3 n; varying vec3 eye;
+            uniform float night,prism;
+            float hash(vec2 p){return fract(sin(dot(p,vec2(13.413,72.57)))*4375.21);}
+            void main(){
+                vec3 N=normalize(n), R=reflect(-normalize(eye),N);
+                float shade=smoothstep(.16,.94,night);
+                float sky=smoothstep(-.7,.45,R.y+.26*sin(R.x*6.));
+                vec3 base=mix(vec3(.028,.15,.32),vec3(.14,.04,.29),prism);
+                vec3 light=mix(vec3(.16,.87,1.),vec3(.68,.42,1.),prism);
+                float streak=pow(abs(sin(R.x*4.+R.z*3.2+bay.y*.014)),9.);
+                float fresnel=pow(1.-clamp(abs(dot(N,normalize(eye))),0.,1.),3.);
+                vec3 col=mix(base,light,.22+.61*sky+.16*sin(R.x*11.));
+                col+=vec3(.4,.49,.55)*fresnel;
+                float cloud=smoothstep(.65,.92,.5+.32*cos(R.x*9.+R.y*4.)+.24*sin(R.y*18.-R.z*6.));
+                col+=vec3(.34,.33,.29)*cloud;
+                col+=vec3(.48,.69,.8)*streak*.66;
+                vec2 cell=floor(bay), f=fract(bay), aa=min(fwidth(bay),vec2(.44));
+                col*=.76+.24*hash(vec2(cell.x,0.));
+                vec2 edge=min(f,1.-f);
+                vec2 borders=smoothstep(vec2(.026,.054)-.45*aa,vec2(.045,.083)+.45*aa,edge);
+                float panel=borders.x*borders.y;
+                col+=light*.16*(1.-f.y);
+                float lit=step(.73,hash(vec2(floor(cell.x/2.),cell.y)));
+                col*=1.-.79*shade;
+                col+=lit*shade*mix(vec3(.23,.85,1.),vec3(1.,.72,.38),step(.6,hash(cell)))*.84;
+                col=mix(mix(base*.72,col,.21),col,panel);
+                col+=.32*light*(1.-smoothstep(.01,.04+aa.y,abs(f.y-.06)))*(1.-step(1.,mod(cell.y,5.)));
+                gl_FragColor=vec4(col,1.);
+            }`
+    });
+    const metal=new T.MeshStandardMaterial({color:isTrx?0xffcf87:0xddeefb,metalness:.31,roughness:.24,side:T.DoubleSide});
+    const dark=new T.MeshStandardMaterial({color:0x102144,roughness:.25,side:T.DoubleSide});
+    const led=new T.MeshBasicMaterial({color:isTrx?0xffbf51:0x62ffff,side:T.DoubleSide});
+    const ice=new T.MeshBasicMaterial({color:isTrx?0xff7cfa:0xe1ffff,side:T.DoubleSide});
+    function put(g,m){
+        const obj=new T.Mesh(g,m);
+        obj.castShadow=m===glass||m===metal;
+        root.add(obj);return obj;
+    }
+    function skin(fn,cols,rows,mat,bays=1,floors=1){
+        const xyz=[],uv=[],idx=[];
+        for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+            const u=i/cols,t=j/rows,k=xyz.length/3;
+            xyz.push(...fn(u,t).toArray());uv.push(u*bays,t*floors);
+            if(i&&j)idx.push(k-cols-2,k-1,k,k-cols-2,k,k-cols-1);
+        }
+        const g=new T.BufferGeometry();
+        g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+        g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+        g.setIndex(idx);g.computeVertexNormals();put(g,mat);
+    }
+    const line=(fn,r,m,n=44)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:n+1},(_,j)=>fn(j/n))),n,r,6),m);
+    // The shells and ribs are rigid. Submit one indexed mesh per finish.
+    function batch(){
+        const grouped=new Map();
+        for(const obj of [...root.children]){
+            if(!obj.isMesh||obj.material===undefined)continue;
+            const m=obj.material;
+            if(![metal,dark,glass,ice,led].includes(m))continue;
+            if(!grouped.has(m))grouped.set(m,{p:[],n:[],uv:[],indices:[]});
+            const {p,n,uv,indices}=grouped.get(m), offset=p.length/3;
+            obj.updateMatrix();
+            const g=obj.geometry.applyMatrix4(obj.matrix);
+            p.push(...g.attributes.position.array);
+            n.push(...g.attributes.normal.array);
+            uv.push(...g.attributes.uv.array);
+            for(const i of g.index.array)indices.push(offset+i);
+            root.remove(obj);
+            g.dispose();
+        }
+        for(const [m,{p,n,uv,indices}] of grouped){
+            const g=new T.BufferGeometry();
+            g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+            g.setAttribute('normal',new T.Float32BufferAttribute(n,3));
+            g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+            g.setIndex(indices);
+            put(g,m);
+        }
+    }
+    if(!isTrx){
+        for(const sign of [-1,1]){
+            const cx=sign*span/2;
+            const lotus=(a,y,r)=>new V(cx+r*cos(a),y,r*sin(a));
+            const radius=t=>1.64-.57*t+.24*cos(t*PI*2.6)-.26*t*t*t;
+            const shell=(a,t,off=0)=>lotus(a+sign*t*.56,21.3*t,(radius(t)+off)*(1+.084*cos(8*a)));
+            skin((u,t)=>shell(tau*u,t),96,64,glass,48,88);
+            for(let i=0;i<8;i++){
+                const a=tau*i/8;
+                const blade=(u,t)=>{
+                    const wave=sin(PI*t),y=t*(i%2?22.4:24.55),h=Math.min(1,y/21.3);
+                    const r=(radius(h)*1.08+.12+.51*pow(sin(t*PI*1.68),2)+.14*sin(PI*u))*Math.min(1,(1-t)*7);
+                    return lotus(a+sign*(h*.56+.19*sin(t*tau))+(u-.5)*(.1+.27*wave),y,r);
+                };
+                skin(blade,6,64,metal);
+                line(t=>blade(.5,t),.038,i%2?led:ice);
+                line(t=>blade(0,t),.037,dark);
+            }
+            for(const t of [.105,.46,.67,.87]){
+                skin((u,v)=>shell(u*tau,t+.014*v,.085),80,1,metal);
+                line(u=>shell(u*tau,t+.014,.11),.038,led,80);
+            }
+            const mast=put(new T.CylinderGeometry(.035,.86,4.15,16),metal);
+            mast.position.set(cx,22.92,0);
+            for(let i=0;i<5;i++)line(u=>lotus(tau*u,21.38+i*.54,.82-i*.108),.046,led);
+        }
+        // Lens-shaped twin deck with diverging structural arches.
+        skin((u,t)=>new V((t-.5)*span,10.11+.53*cos(tau*u),.64*sin(tau*u)),32,12,glass,9,21);
+        for(const s of [-1,1]){
+            for(const k of [-1,1]){
+                const arch=t=>new V((t-.5)*span,10.12+k*(.54+1.61*pow(2*t-1,2)),s*(.54+.24*sin(t*PI)));
+                line(arch,.14,metal);line(t=>arch(t).add(new V(0,0,.13*s)),.049,led);
+            }
+            line(t=>new V((t-.5)*span,10.12,s*.66),.043,ice);
+        }
+        return batch();
+    }
+    // A rotated, chamfered square waist expands into the open jewel crown.
+    const prism=(a,y,r)=>new V(cos(a)*r,y,sin(a)*r);
+    const face=(u,t,off=0)=>{
+        const a=tau*u, ang=a+1.05*t-.33;
+        const r=(2.84-.95*sin(PI*t)+.22*sin(2*PI*t)+off)/pow(pow(Math.abs(cos(a)),6)+pow(Math.abs(sin(a)),6),1/6);
+        return prism(ang,t*17.4,r);
+    };
+    skin((u,t)=>face(u,t),80,50,glass,64,76);
+    for(let i=0;i<4;i++){
+        const at=i*.25+.125;
+        for(const s of [-1,1]){
+            const edge=(t,f=0)=>face(at+s*(.098*pow(sin(t*PI),2)+.008+f),t,.085);
+            skin((u,t)=>edge(t,u*.012),3,50,metal);
+            line(t=>edge(t),.056,led);
+            line(t=>edge(t,.012),.042,dark);
+        }
+        const peak=(u,t)=>{
+            const a=tau*at+.72+(u-.5)*1.54*(1-t);
+            return prism(a,17.4+t*4.6,2.7+.48*sin(PI*t)-.65*t);
+        };
+        skin(peak,12,16,glass,13,17);
+        for(const u of [0,1]){line(t=>peak(u,t),.096,metal);line(t=>peak(u,t).multiply(new V(1.03,1,1.03)),.036,led);}
+        line(t=>peak(.5,t),.04,ice);
+    }
+    for(const t of [.055,.51,.985]){
+        skin((u,v)=>face(u,t+.015*v,.1),80,2,metal);
+        line(u=>face(u,t,.15),.044,ice,80);
+    }
+    batch();
+    const jewel=put(new T.OctahedronGeometry(1.39),new T.MeshStandardMaterial({color:0xf6caff,emissive:0xaa36ef,flatShading:true}));
+    jewel.position.y=19.97;jewel.scale.y=1.5;
+    root.add(new T.LineSegments(new T.EdgesGeometry(jewel.geometry),new T.LineBasicMaterial({color:0xffffff})));
+    const edges=root.children[root.children.length-1];
+    edges.position.copy(jewel.position);edges.scale.copy(jewel.scale);
+}
