@@ -114,10 +114,9 @@
 
 
         /* An unobstructed final view with a soft, film-like grade. */
-        body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector,
+        body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector { display: none; }
 
-        #cityFinaleStage { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; color: white; }
-        body.finale-view #cityFinaleStage { display: block; }
+        #cityFinaleStage { pointer-events: none; color: white; }
         #cityFinaleStage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,18,35,.32), transparent 30%, transparent 52%, rgba(16,19,35,.66)), radial-gradient(ellipse at center, transparent 40%, rgba(22,18,32,.22)); }
         .finale-copy { position: absolute; left: clamp(24px, 6vw, 90px); bottom: clamp(100px, 15vh, 150px); max-width: 440px; text-shadow: 0 2px 24px rgba(0,0,0,.38); }
         .finale-eyebrow { font: 700 10px/1.5 monospace; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
@@ -722,118 +721,33 @@
         }
 
         /* ======================================================================
-           SMOOTH GPU-ACCELERATED CHAPTER STAGE CROSSFADES & SLIDING NAV PILL
+           CONTINUOUS CHAPTER SCROLL
            ====================================================================== */
-        #meShowcaseStage,
-        #glanceShowcaseStage,
-        #workShowcaseStage,
-        #experienceShowcaseStage,
-        #skillsShowcaseStage,
-        #credentialsShowcaseStage,
-        #educationShowcaseStage,
-        #activityShowcaseStage,
-        #notesShowcaseStage,
-        #contactShowcaseStage {
+        #chapterStream {
+            position: fixed;
+            inset: 56px 0 58px;
+            z-index: 20;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
+            scroll-padding-block: 12px;
+        }
+        #chapterStream > section {
+            position: relative;
             display: flex;
-            opacity: 0;
-            visibility: hidden;
-            transform: translate3d(0, 26px, 0) scale(0.984);
-            filter: blur(5px);
-            transition:
-                opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.74s cubic-bezier(0.22, 1, 0.36, 1),
-                filter 0.60s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0s linear 0.74s;
-            will-change: opacity, transform, filter;
+            min-height: 100%;
+            padding-block: 8px 14px;
         }
-
-        #meShowcaseStage.stage-pos-above,
-        #glanceShowcaseStage.stage-pos-above,
-        #workShowcaseStage.stage-pos-above,
-        #experienceShowcaseStage.stage-pos-above,
-        #skillsShowcaseStage.stage-pos-above,
-        #credentialsShowcaseStage.stage-pos-above,
-        #educationShowcaseStage.stage-pos-above,
-        #activityShowcaseStage.stage-pos-above,
-        #notesShowcaseStage.stage-pos-above,
-        #contactShowcaseStage.stage-pos-above {
-            transform: translate3d(0, -24px, 0) scale(0.984);
+        #chapterStream > section > .daylight-scroll {
+            flex: none;
+            max-height: none;
+            overflow: visible;
         }
-
-        #meShowcaseStage.stage-pos-below,
-        #glanceShowcaseStage.stage-pos-below,
-        #workShowcaseStage.stage-pos-below,
-        #experienceShowcaseStage.stage-pos-below,
-        #skillsShowcaseStage.stage-pos-below,
-        #credentialsShowcaseStage.stage-pos-below,
-        #educationShowcaseStage.stage-pos-below,
-        #activityShowcaseStage.stage-pos-below,
-        #notesShowcaseStage.stage-pos-below,
-        #contactShowcaseStage.stage-pos-below {
-            transform: translate3d(0, 26px, 0) scale(0.984);
-        }
-
-        #contactShowcaseStage.stage-pos-above,
-        #contactShowcaseStage.stage-pos-below {
-            transform: translate3d(0, 14px, 0) scale(0.992);
-        }
-
-        .chapter-stage-inactive,
-        .chapter-stage-inactive * {
-            pointer-events: none !important;
-        }
-
-        #meShowcaseStage.stage-active,
-        #glanceShowcaseStage.stage-active,
-        #workShowcaseStage.stage-active,
-        #experienceShowcaseStage.stage-active,
-        #skillsShowcaseStage.stage-active,
-        #credentialsShowcaseStage.stage-active,
-        #educationShowcaseStage.stage-active,
-        #activityShowcaseStage.stage-active,
-        #notesShowcaseStage.stage-active,
-        #contactShowcaseStage.stage-active {
-            opacity: 1;
-            visibility: visible;
-            transform: translate3d(0, 0, 0) scale(1);
-            filter: blur(0px);
-            transition:
-                opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-                transform 0.80s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
-                filter 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
-                visibility 0s linear 0s;
-        }
-
-        /* Let the skyline breathe briefly between sections. */
-        body.city-transition .stage-active {
-            opacity: 0 !important;
-            pointer-events: none !important;
-        }
-        body.city-transition .stage-active * { pointer-events: none !important; }
-        @media (prefers-reduced-motion: reduce) {
-            body.city-transition .stage-active { opacity: 1 !important; }
-        }
-
-        body.clean-view #meShowcaseStage.stage-active,
-        body.clean-view #glanceShowcaseStage.stage-active,
-        body.clean-view #workShowcaseStage.stage-active,
-        body.clean-view #experienceShowcaseStage.stage-active,
-        body.clean-view #skillsShowcaseStage.stage-active,
-        body.clean-view #credentialsShowcaseStage.stage-active,
-        body.clean-view #educationShowcaseStage.stage-active,
-        body.clean-view #activityShowcaseStage.stage-active,
-        body.clean-view #notesShowcaseStage.stage-active,
-        body.clean-view #contactShowcaseStage.stage-active {
-            opacity: 0 !important;
-            visibility: hidden !important;
-            transform: translate3d(0, 18px, 0) scale(0.975) !important;
-            filter: blur(4px) !important;
-            pointer-events: none !important;
-        }
-
-        body.clean-view .stage-active * {
-            pointer-events: none !important;
-        }
+        #chapterStream > #educationShowcaseStage > .daylight-scroll { overflow-x: clip; }
+        #chapterStream > #contactShowcaseStage { padding-block: 0; }
+        #chapterStream > #cityFinaleStage { display: block; }
+        body.clean-view #chapterStream,
+        body.portal-intro-active #chapterStream { visibility: hidden; pointer-events: none; }
 
         /* Sliding Active Tab Pill inside Top Chapter Nav */
         #topChapterNav {
@@ -989,7 +903,7 @@
             opacity: 0 !important;
             pointer-events: none !important;
         }
-        header.hud-glass-bar, footer.hud-glass-bar, #meShowcaseStage {
+        header.hud-glass-bar, footer.hud-glass-bar, #chapterStream {
             transition: opacity .65s ease, transform .65s ease;
         }
         #klPortalIntro {
@@ -1212,8 +1126,9 @@
     <!-- ========================================================================
          STAGE 0: "ME" EDITORIAL HERO & FLOATING PORTFOLIO ID CARD
          ======================================================================== -->
+    <main id="chapterStream" aria-label="Portfolio chapters" tabindex="0">
     <section id="meShowcaseStage" aria-label="Me Portfolio Hero"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start md:justify-center px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
+        class="flex-col justify-start md:justify-center px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
         <div id="meShowcaseMount" class="daylight-scroll w-full max-w-[1140px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderMeShowcase() -->
         </div>
@@ -1223,7 +1138,7 @@
          STAGE 1: "AT A GLANCE" CENTERED 30-SECOND EXECUTIVE DOSSIER
          ======================================================================== -->
     <section id="glanceShowcaseStage" aria-label="At a Glance Executive Summary"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="glanceShowcaseMount" class="daylight-scroll w-full max-w-[920px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderGlanceShowcase() -->
         </div>
@@ -1233,7 +1148,7 @@
          STAGE 2: "WORK" CENTERED PROJECTS WITH OUTCOMES SHOWCASE
          ======================================================================== -->
     <section id="workShowcaseStage" aria-label="Selected Work Projects"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="workShowcaseMount" class="daylight-scroll w-full max-w-[920px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderWorkShowcase() -->
         </div>
@@ -1243,7 +1158,7 @@
          STAGE 3: "EXPERIENCE" RIGHT-SPLIT STAGGERED JOURNEY TIMELINE
          ======================================================================== -->
     <section id="experienceShowcaseStage" aria-label="Experience and Education Journey"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
         <div id="experienceShowcaseMount" class="daylight-scroll w-full md:w-[62%] lg:w-[56%] xl:w-[53%] max-w-[690px] md:ml-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderExperienceShowcase() -->
         </div>
@@ -1253,7 +1168,7 @@
          STAGE 4: "SKILLS" 4-CARD FLANKING EDITORIAL STAGE
          ======================================================================== -->
     <section id="skillsShowcaseStage" aria-label="Technical Skills Matrix"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start lg:justify-center px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
+        class="flex-col justify-start lg:justify-center px-3 sm:px-6 lg:px-10 xl:px-14 pointer-events-none">
         <div id="skillsShowcaseMount" class="daylight-scroll w-full max-w-[1240px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderSkillsShowcase() -->
         </div>
@@ -1263,7 +1178,7 @@
          STAGE 5: "CREDENTIALS" CENTERED VERIFY ME & RESUME STAGE
          ======================================================================== -->
     <section id="credentialsShowcaseStage" aria-label="Credentials and Profiles"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start lg:justify-center px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start lg:justify-center px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="credentialsShowcaseMount" class="daylight-scroll w-full max-w-[1040px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderCredentialsShowcase() -->
         </div>
@@ -1273,7 +1188,7 @@
          STAGE 6: "EDUCATION" TOP EDITORIAL BANNER + 3D COVERFLOW DECK
          ======================================================================== -->
     <section id="educationShowcaseStage" aria-label="Education and Coursework"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="educationShowcaseMount" class="daylight-scroll w-full max-w-[960px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderEducationShowcase() -->
         </div>
@@ -1283,7 +1198,7 @@
          STAGE 7: "ACTIVITY" STATUS REPORT, PROJECT BOARD & COMMIT MAP
          ======================================================================== -->
     <section id="activityShowcaseStage" aria-label="Engineering Activity and GitHub Feed"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="activityShowcaseMount" class="daylight-scroll w-full max-w-[1000px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderActivityShowcase() -->
         </div>
@@ -1293,7 +1208,7 @@
          STAGE 8: "NOTES" WHY I DO THIS + PINNED GLASS FOLDERS
          ======================================================================== -->
     <section id="notesShowcaseStage" aria-label="Mission and Pinned Build Notes"
-        class="fixed inset-x-0 top-[64px] bottom-[72px] z-20 flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
+        class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="notesShowcaseMount" class="daylight-scroll w-full max-w-[1040px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
             <!-- Populated dynamically by renderNotesShowcase() -->
         </div>
@@ -1303,14 +1218,13 @@
          STAGE 9: "CONTACT" MIDNIGHT EDITORIAL STAGE & 3D LIQUID BUSINESS CARD
          ======================================================================== -->
     <section id="contactShowcaseStage" aria-label="Contact and Interactive Business Card"
-        class="fixed inset-x-0 top-[56px] bottom-[58px] z-20 flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-14 pointer-events-auto">
+        class="flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-14 pointer-events-auto">
         <div id="contactShowcaseMount" class="daylight-scroll w-full max-w-[1100px] mx-auto max-h-full overflow-y-auto py-4 sm:py-6 pr-1 sm:pr-3">
             <!-- Populated dynamically by renderContactShowcase() -->
         </div>
     </section>
 
-    <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
-    <section id="cityFinaleStage" aria-label="Cinematic city flyover" aria-hidden="true">
+    <section id="cityFinaleStage" aria-label="Cinematic city flyover">
         <div class="finale-copy">
             <div class="finale-eyebrow">Lestari 2050 · A final look</div>
             <h2 class="finale-title">Until next time.</h2>
@@ -1322,6 +1236,8 @@
             </div>
         </div>
     </section>
+    </main>
+    <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
 
     <!-- ========================================================================
          DEFAULT CHAPTER HUD: LEFT PORTFOLIO DOSSIER & RIGHT KL RADAR TELEMETRY
@@ -2463,6 +2379,7 @@
             portalEntering = false;
             islandFlight = 0;
             activeChapterIdx = 0;
+            chapterStream.scrollTop = 0;
             cameraState.userInteracting = false;
             document.body.classList.remove('clean-view','finale-view','model-wide');
             document.body.classList.add('portal-intro-active');
@@ -2510,15 +2427,14 @@
 
         function replayKlPortal() {
             if (isPortalIntroActive) return;
-            clearTimeout(cityTransitionTimer);
-            document.body.classList.remove('city-transition');
             closeNoteFolderModal();
             closeCvReaderModal();
             closeEditorModal();
             initPortalIntro();
         }
 
-        let cityTransitionTimer = null;
+        const chapterStream = document.getElementById('chapterStream');
+        const chapterStages = STAGE_IDS.map(id => document.getElementById(id));
         let finaleStartedAt = 0;
         const FINALE_SHOTS = [
             { theta: 1.88, phi: 1.05, radius: 20, target: [-2.35, 3.55, -18], duration: 8 },
@@ -2553,34 +2469,37 @@
 
         function scrollToChapter(idx) {
             document.body.classList.remove('clean-view','model-wide');
-            const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
-            const changed = clamped !== activeChapterIdx;
-            activeChapterIdx = clamped;
-            if (changed && clamped === 10) restartCityFinale();
-            const ch = CHAPTERS[clamped];
-            cameraState.goalTheta = ch.cam.theta;
-            cameraState.goalPhi = ch.cam.phi;
-            cameraState.goalRadius = ch.cam.radius;
-            cameraState.goalTarget.set(...ch.cam.target);
-            if (changed) {
-                clearTimeout(cityTransitionTimer);
-                document.body.classList.add('city-transition');
-            }
-            syncActiveChapterUI();
-            if (changed) {
-                const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                cityTransitionTimer = setTimeout(() => document.body.classList.remove('city-transition'), reduceMotion ? 0 : 1050);
-            }
+            const index = Math.min(Math.max(idx, 0), chapterStages.length - 1);
+            chapterStream.scrollTo({
+                top: chapterStages[index].offsetTop,
+                behavior: reduceFlight.matches ? 'instant' : 'smooth'
+            });
+        }
 
-            // Reset the newly opened chapter's inner scroll container to the top smoothly
-            if (changed) {
-                requestAnimationFrame(() => {
-                    const activeScroller = getActiveScrollContainer();
-                    if (activeScroller) {
-                        activeScroller.scrollTop = 0;
-                    }
-                });
+        // Blend cameras only while two chapters share the viewport.
+        function followChapterScroll() {
+            if (isPortalIntroActive || document.body.classList.contains('clean-view')) return;
+            const y = Math.max(0, chapterStream.scrollTop);
+            const height = chapterStream.clientHeight;
+            if (!height) return;
+            let from = 0;
+            while (from + 1 < chapterStages.length && chapterStages[from + 1].offsetTop <= y) from++;
+            const to = Math.min(from + 1, chapterStages.length - 1);
+            const progress = Math.max(0, Math.min(1, 1 - (chapterStages[to].offsetTop - y) / height));
+            const index = progress >= .5 ? to : from;
+            if (index !== activeChapterIdx) {
+                activeChapterIdx = index;
+                if (index === CHAPTERS.length - 1) restartCityFinale();
+                syncActiveChapterUI();
             }
+            if (cameraState.userInteracting) return;
+            const a = CHAPTERS[from].cam, b = CHAPTERS[to].cam;
+            const t = reduceFlight.matches ? Number(progress >= .5) : progress * progress * (3 - 2 * progress);
+            const turn = b.theta - a.theta;
+            cameraState.goalTheta = a.theta + Math.atan2(Math.sin(turn), Math.cos(turn)) * t;
+            cameraState.goalPhi = a.phi + (b.phi - a.phi) * t;
+            cameraState.goalRadius = a.radius + (b.radius - a.radius) * t;
+            cameraState.goalTarget.set(...a.target.map((v, i) => v + (b.target[i] - v) * t));
         }
 
         function prevChapter() {
@@ -2600,17 +2519,6 @@
             if (idx !== -1) {
                 scrollToChapter(idx);
             }
-        }
-
-        function getActiveScrollContainer() {
-            const stageId = STAGE_IDS[activeChapterIdx];
-            if (stageId) {
-                const stage = document.getElementById(stageId);
-                if (stage) {
-                    return stage.querySelector('.daylight-scroll');
-                }
-            }
-            return document.getElementById('zoneLeftDossier');
         }
 
         function islandRadius(){ return Math.max(198,205*innerHeight/innerWidth) }
@@ -2653,7 +2561,9 @@
             });
         }
         function returnToPortfolio(){
-            scrollToChapter(activeChapterIdx);
+            document.body.classList.remove('clean-view','model-wide');
+            followChapterScroll();
+            applyCurrentSky(false);
             document.getElementById('openModel').focus({preventScroll:true,focusVisible:false});
         }
         function toggleCleanView(){
@@ -2683,40 +2593,9 @@
             document.body.classList.toggle('finale-view', activeChapterIdx === 10);
             applyCurrentSky(false);
 
-            // Render active chapter content before activating its smooth entrance transition
-            if (activeChapterIdx === 0) {
-                renderMeShowcase();
-            } else if (activeChapterIdx === 1) {
-                renderGlanceShowcase();
-            } else if (activeChapterIdx === 2) {
-                renderWorkShowcase();
-            } else if (activeChapterIdx === 3) {
-                renderExperienceShowcase();
-            } else if (activeChapterIdx === 4) {
-                renderSkillsShowcase();
-            } else if (activeChapterIdx === 5) {
-                renderCredentialsShowcase();
-            } else if (activeChapterIdx === 6) {
-                renderEducationShowcase();
-            } else if (activeChapterIdx === 7) {
-                renderActivityShowcase();
-            } else if (activeChapterIdx === 8) {
-                renderNotesShowcase();
-            } else if (activeChapterIdx === 9) {
-                renderContactShowcase();
-            }
-
-            // Apply directional crossfade classes to all 10 stages (leaving outgoing DOM intact while fading)
-            STAGE_IDS.forEach((stageId, idx) => {
-                const el = document.getElementById(stageId);
-                if (!el) return;
-                const isActive = idx === activeChapterIdx;
-                el.classList.toggle('stage-active', isActive);
-                el.classList.toggle('chapter-stage-inactive', !isActive);
-                el.classList.toggle('stage-pos-above', idx < activeChapterIdx);
-                el.classList.toggle('stage-pos-below', idx > activeChapterIdx);
-                el.setAttribute('aria-hidden', isActive ? 'false' : 'true');
-            });
+            // Keep both visible sections mounted when crossing a chapter boundary.
+            refreshChapterClocks();
+            if (activeChapterIdx === 7 && !activityFeedState.fetched) fetchGitHubActivityLive();
 
             // Update bottom chapter scrubber telemetry
             const idxEl = document.getElementById('footerChapterIndex');
@@ -2845,7 +2724,7 @@
                 <!-- Top-Right Live MYT Time Badge -->
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                     <div class="w-9 h-9 rounded-full border-2 border-[#0284c7] overflow-hidden shadow-md shrink-0"
                         style="background: linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bot} 100%);">
@@ -3001,7 +2880,7 @@
             mount.innerHTML = `
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                 </div>
 
@@ -3148,7 +3027,7 @@
             mount.innerHTML = `
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                 </div>
 
@@ -3349,7 +3228,7 @@
                             </div>
 
                             <div class="edu-time-pill px-3 py-1 font-code text-[10px] font-bold tracking-wider">
-                                ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                                <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                             </div>
                         </div>
                     </div>
@@ -3504,7 +3383,7 @@
                         04 · TECHNICAL STACK &amp; CAPABILITIES
                     </div>
                     <div class="edu-time-pill px-3 py-1 font-code text-[10px] font-bold">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                 </div>
 
@@ -3623,7 +3502,7 @@
                 <!-- Top-Right Live MYT Time Pill -->
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                 </div>
 
@@ -3762,11 +3641,12 @@
 
             let wheelCooldown = 0;
             vp.addEventListener('wheel', (e) => {
+                if (!e.shiftKey && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
                 e.preventDefault();
                 e.stopPropagation();
                 const now = Date.now();
                 if (now - wheelCooldown < 240) return;
-                const dominant = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+                const dominant = e.deltaX || e.deltaY;
                 if (Math.abs(dominant) > 8) {
                     wheelCooldown = now;
                     stepEduDeck(dominant > 0 ? 1 : -1);
@@ -4003,7 +3883,7 @@
                     return await response.json();
                 } finally { clearTimeout(timer); }
             };
-            const refresh = () => { if (activeChapterIdx === 7) renderActivityShowcase(); };
+            const refresh = () => renderActivityShowcase();
             const profileTask = getJSON(base).then(profile => {
                 st.repoCount = profile.public_repos ?? '—';
                 st.followers = profile.followers ?? '—';
@@ -4067,7 +3947,7 @@
             const githubUrl = d.socials.github || 'https://github.com/Iddraizzafiq';
             const st = activityFeedState;
 
-            if (!st.fetched) {
+            if (!st.fetched && activeChapterIdx === 7) {
                 fetchGitHubActivityLive();
             }
 
@@ -4075,7 +3955,7 @@
                 <!-- Top-Right Live MYT Pill & Skyline Dial -->
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                     <div class="w-9 h-9 rounded-full border-2 border-[#4c4375] overflow-hidden shadow-md shrink-0"
                         style="background: linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bot} 100%);">
@@ -4409,7 +4289,7 @@
                 <!-- Top-Right Live MYT Time Pill & Skyline Dial -->
                 <div class="flex items-center justify-end gap-2.5 mb-2.5">
                     <div class="edu-time-pill px-3.5 py-1.5 font-code text-[10px] sm:text-[11px] font-bold tracking-wider">
-                        ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                        <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
                     <div class="w-9 h-9 rounded-full border-2 border-[#4c4375] overflow-hidden shadow-md shrink-0"
                         style="background: linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bot} 100%);">
@@ -4659,7 +4539,7 @@
 
                     <div class="flex items-center gap-2.5 shrink-0">
                         <div class="px-3.5 py-1.5 rounded-lg bg-[#f8f7fc] text-[#1c1a42] font-code text-[10px] sm:text-[11px] font-bold tracking-wider shadow-md border border-white/80">
-                            ${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}
+                            <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                         </div>
                         <div class="w-10 h-10 rounded-full border-2 border-[#7b74a8] overflow-hidden shadow-lg shrink-0"
                             style="background: linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bot} 100%);">
@@ -4725,7 +4605,7 @@
                         <div class="flex items-start gap-3 pt-1">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa] ring-4 ring-[#60a5fa]/25 mt-1.5 shrink-0"></span>
                             <p class="font-code text-xs sm:text-[13.5px] leading-relaxed text-[#c9c6e4] max-w-[440px]">
-                                ${escapeHtml(tzSentence)}
+                                <span id="contactLocalTime">${escapeHtml(tzSentence)}</span>
                             </p>
                         </div>
 
@@ -5354,6 +5234,7 @@
                 portfolioData.noteFolders = draft.folders;
                 portfolioData.missionPillars = draft.pillars;
                 closeEditorModal();
+                renderNotesShowcase();
                 syncActiveChapterUI();
                 showToast('NOTES SAVED FOR EVERYONE');
             } catch (error) {
@@ -5366,6 +5247,7 @@
             portfolioData = JSON.parse(JSON.stringify(INITIAL_PORTFOLIO_DATA));
             SafeStorage.remove(STORAGE_KEY);
             closeEditorModal();
+            renderChapterStream();
             syncActiveChapterUI();
             showToast('DEFAULTS RESTORED');
         }
@@ -6591,7 +6473,9 @@
             let lastX = 0;
             let lastY = 0;
 
-            canvas.addEventListener('pointerdown', (e) => {
+            // Empty city areas still allow mouse dragging, leaving vertical touch to the stream.
+            window.addEventListener('pointerdown', (e) => {
+                if (e.target !== canvas && (e.target !== chapterStream || e.pointerType === 'touch')) return;
                 isDragging = true;
                 cameraState.userInteracting = true;
                 lastX = e.clientX;
@@ -6608,10 +6492,12 @@
                 cameraState.goalPhi = Math.max(0.42, Math.min(1.42, cameraState.goalPhi - dy * 0.0055));
             });
 
-            window.addEventListener('pointerup', () => {
+            function stopOrbit() {
                 isDragging = false;
                 cameraState.userInteracting = false;
-            });
+            }
+            window.addEventListener('pointerup', stopOrbit);
+            window.addEventListener('pointercancel', stopOrbit);
 
             window.addEventListener('resize', () => {
                 if(isPortalIntroActive&&!portalEntering) overviewPose();
@@ -6814,153 +6700,64 @@
         /* ==========================================================================
            9. CONTINUOUS WHEEL / TOUCH CHAPTER SCROLLING & KEYBOARD SHORTCUTS
            ========================================================================== */
-        function setupChapterScrollNavigation() {
-            let boundaryDelta = 0;
-            let boundaryResetTimer = null;
-            let lastTransitionAt = 0;
-            const TRANSITION_COOLDOWN_MS = 1000;
-            const BOUNDARY_THRESHOLD = 190;
+        function renderChapterStream() {
+            renderMeShowcase();
+            renderGlanceShowcase();
+            renderWorkShowcase();
+            renderExperienceShowcase();
+            renderSkillsShowcase();
+            renderCredentialsShowcase();
+            renderEducationShowcase();
+            renderActivityShowcase();
+            renderNotesShowcase();
+            renderContactShowcase();
+        }
 
-            window.addEventListener('wheel', (e) => {
+        function refreshChapterClocks() {
+            const label = getActiveSkyPreset().name + ' · ' + getMalaysiaTimeState().formattedTime;
+            chapterStream.querySelectorAll('[data-chapter-clock]').forEach(clock => {
+                if (clock.textContent !== label) clock.textContent = label;
+            });
+            const local = document.getElementById('contactLocalTime');
+            if (local) local.textContent = getKlTimezoneComparisonText();
+        }
+
+        function chapterModalOpen() {
+            return ['ownerLoginModal', 'editorModal', 'cvReaderModal', 'noteFolderModal']
+                .some(id => document.getElementById(id)?.classList.contains('hidden') === false);
+        }
+
+        function setupChapterScrollNavigation() {
+            renderChapterStream();
+            chapterStream.addEventListener('scroll', followChapterScroll, { passive: true });
+            window.addEventListener('resize', followChapterScroll);
+
+            // Let the browser handle wheel, trackpad momentum and touch on the entire stream.
+            window.addEventListener('wheel', e => {
                 if (isPortalIntroActive) {
                     e.preventDefault();
-                    if (e.deltaY > 14) {
-                        enterKlPortal();
-                    }
+                    if (e.deltaY > 14) enterKlPortal();
+                } else if (chapterModalOpen()) {
                     return;
-                }
-                const loginModal = document.getElementById('ownerLoginModal');
-                if (loginModal && !loginModal.classList.contains('hidden')) return;
-                const editorModal = document.getElementById('editorModal');
-                if (editorModal && !editorModal.classList.contains('hidden')) return;
-                const cvModal = document.getElementById('cvReaderModal');
-                if (cvModal && !cvModal.classList.contains('hidden')) return;
-                const noteModal = document.getElementById('noteFolderModal');
-                if (noteModal && !noteModal.classList.contains('hidden')) return;
-
-                // Keep Education 3D coverflow deck wheel spinning when hovering directly over the cards
-                if (activeChapterIdx === 6 && e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) {
-                    return;
-                }
-
-                // Zoom the 3D city when in Scenic CITY view or holding Ctrl/Cmd
-                if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
+                } else if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
                     cameraState.goalRadius = Math.max(14, Math.min(Math.max(220,212*innerHeight/innerWidth), cameraState.goalRadius + e.deltaY * 0.055));
-                    return;
-                }
-
-                const dy = e.deltaY;
-                if (Math.abs(dy) < 2) return;
-
-                // If scrolling inside a tall chapter card that still has room to scroll, let it scroll naturally first
-                const scroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
-                if (scroller && scroller.scrollHeight > scroller.clientHeight + 4) {
-                    const atTop = scroller.scrollTop <= 2;
-                    const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-                    if ((dy > 0 && !atBottom) || (dy < 0 && !atTop)) {
-                        boundaryDelta = 0;
-                        return;
-                    }
-                }
-
-                e.preventDefault();
-                const now = Date.now();
-                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) {
-                    boundaryDelta = 0;
-                    return;
-                }
-
-                // Reset accumulator if scroll direction reverses
-                if ((dy > 0 && boundaryDelta < 0) || (dy < 0 && boundaryDelta > 0)) {
-                    boundaryDelta = 0;
-                }
-                boundaryDelta += dy;
-
-                clearTimeout(boundaryResetTimer);
-                boundaryResetTimer = setTimeout(() => {
-                    boundaryDelta = 0;
-                }, 340);
-
-                // One gentle downward scroll after the Contact content starts the film.
-                const nextThreshold = activeChapterIdx === 9 ? 35 : BOUNDARY_THRESHOLD;
-                if (boundaryDelta >= nextThreshold) {
-                    boundaryDelta = 0;
-                    if (activeChapterIdx < CHAPTERS.length - 1) {
-                        lastTransitionAt = now;
-                        scrollToChapter(activeChapterIdx + 1);
-                    }
-                } else if (boundaryDelta <= -BOUNDARY_THRESHOLD) {
-                    boundaryDelta = 0;
-                    if (activeChapterIdx > 0) {
-                        lastTransitionAt = now;
-                        scrollToChapter(activeChapterIdx - 1);
-                    }
+                } else if (!chapterStream.contains(e.target) && e.deltaY && !e.defaultPrevented) {
+                    // Continue scrolling when the pointer passes over the fixed navigation.
+                    e.preventDefault();
+                    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? chapterStream.clientHeight : 1;
+                    chapterStream.scrollTop += e.deltaY * unit;
                 }
             }, { passive: false });
 
-            // Mobile & Tablet Vertical Swipe-to-Scroll between Chapters
-            let touchStartY = null;
-            let touchStartX = null;
-            let touchStartScroller = null;
-            let touchStartedAtTop = true;
-            let touchStartedAtBottom = true;
-
-            window.addEventListener('touchstart', (e) => {
-                if (!e.touches || e.touches.length !== 1) return;
-                if (isPortalIntroActive) {
-                    touchStartY = e.touches[0].clientY;
-                    touchStartX = e.touches[0].clientX;
-                    return;
-                }
-                const loginModal = document.getElementById('ownerLoginModal');
-                if (loginModal && !loginModal.classList.contains('hidden')) return;
-                const editorModal = document.getElementById('editorModal');
-                if (editorModal && !editorModal.classList.contains('hidden')) return;
-                const cvModal = document.getElementById('cvReaderModal');
-                if (cvModal && !cvModal.classList.contains('hidden')) return;
-                const noteModal = document.getElementById('noteFolderModal');
-                if (noteModal && !noteModal.classList.contains('hidden')) return;
-                if (e.target && e.target.closest && e.target.closest('#eduCoverflowViewport')) return;
-                if (document.body.classList.contains('clean-view')) return;
-
-                touchStartY = e.touches[0].clientY;
-                touchStartX = e.touches[0].clientX;
-                touchStartScroller = (e.target && e.target.closest) ? e.target.closest('.daylight-scroll') : null;
-                if (touchStartScroller && touchStartScroller.scrollHeight > touchStartScroller.clientHeight + 4) {
-                    touchStartedAtTop = touchStartScroller.scrollTop <= 4;
-                    touchStartedAtBottom = touchStartScroller.scrollTop + touchStartScroller.clientHeight >= touchStartScroller.scrollHeight - 4;
-                } else {
-                    touchStartedAtTop = true;
-                    touchStartedAtBottom = true;
-                }
+            const portal = document.getElementById('klPortalIntro');
+            let startY = null;
+            portal.addEventListener('touchstart', e => {
+                startY = e.touches.length === 1 ? e.touches[0].clientY : null;
             }, { passive: true });
-
-            window.addEventListener('touchend', (e) => {
-                if (touchStartY === null || !e.changedTouches || !e.changedTouches.length) return;
-                const dy = touchStartY - e.changedTouches[0].clientY;
-                const dx = touchStartX - e.changedTouches[0].clientX;
-                touchStartY = null;
-                touchStartX = null;
-
-                if (isPortalIntroActive) {
-                    if (dy > 30) {
-                        enterKlPortal();
-                    }
-                    return;
-                }
-
-                if (Math.abs(dy) < 75 || Math.abs(dy) < Math.abs(dx) * 1.35) return;
-                const now = Date.now();
-                if (now - lastTransitionAt < TRANSITION_COOLDOWN_MS) return;
-
-                if (dy > 0 && touchStartedAtBottom && activeChapterIdx < CHAPTERS.length - 1) {
-                    lastTransitionAt = now;
-                    scrollToChapter(activeChapterIdx + 1);
-                } else if (dy < 0 && touchStartedAtTop && activeChapterIdx > 0) {
-                    lastTransitionAt = now;
-                    scrollToChapter(activeChapterIdx - 1);
-                }
+            portal.addEventListener('touchend', e => {
+                if (startY !== null && startY - e.changedTouches[0].clientY > 30) enterKlPortal();
+                startY = null;
             }, { passive: true });
         }
 
@@ -6990,20 +6787,16 @@
                 closeEditorModal();
                 return;
             }
+            if (chapterModalOpen()) return;
             if (e.key === 'h' || e.key === 'H') {
                 toggleCleanView();
-            } else if (e.key === 'PageDown' || (e.key === 'ArrowDown' && activeChapterIdx < CHAPTERS.length - 1)) {
-                const scroller = getActiveScrollContainer();
-                if (!scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) {
-                    e.preventDefault();
-                    if (activeChapterIdx < CHAPTERS.length - 1) scrollToChapter(activeChapterIdx + 1);
-                }
-            } else if (e.key === 'PageUp' || (e.key === 'ArrowUp' && activeChapterIdx > 0)) {
-                const scroller = getActiveScrollContainer();
-                if (!scroller || scroller.scrollTop <= 4) {
-                    e.preventDefault();
-                    if (activeChapterIdx > 0) scrollToChapter(activeChapterIdx - 1);
-                }
+            } else if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                const step = e.key.startsWith('Page') ? chapterStream.clientHeight * .9 : 56;
+                chapterStream.scrollBy({
+                    top: e.key.endsWith('Down') ? step : -step,
+                    behavior: reduceFlight.matches ? 'instant' : 'smooth'
+                });
             } else if (e.key === 'ArrowRight' && activeChapterIdx === 6) {
                 stepEduDeck(1);
             } else if (e.key === 'ArrowLeft' && activeChapterIdx === 6) {
@@ -7025,7 +6818,7 @@
                     notesRevision = response.data.revision;
                 } else notesRevision = null;
                 notesReady = true;
-                if (activeChapterIdx === 8 && !(document.getElementById('editorModal') && !document.getElementById('editorModal').classList.contains('hidden'))) renderNotesShowcase();
+                if (!(document.getElementById('editorModal') && !document.getElementById('editorModal').classList.contains('hidden'))) renderNotesShowcase();
                 return true;
             } catch (error) { notesReady = false; return false; }
         }
@@ -7102,7 +6895,7 @@
                         const clock = document.querySelector('.gate-time');
                         if (clock) clock.textContent = getMalaysiaTimeState().formattedTime;
                     } else {
-                        syncActiveChapterUI();
+                        refreshChapterClocks();
                     }
                 }, 30000);
             } catch (err) {
