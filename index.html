@@ -2663,7 +2663,6 @@
         }
 
         // Use the measured panel edges, including the preview but excluding extra reading distance.
-
         function followChapterScroll() {
             if (isPortalIntroActive || document.body.classList.contains('clean-view')) return;
             const y = Math.max(0, chapterStream.scrollTop);
@@ -2784,6 +2783,7 @@
          * Synchronizes the active chapter's stage visibility classes, footer HUD,
          * navigation controls, and dedicated editorial renderers.
          */
+        let activityTimer;
         function syncActiveChapterUI() {
             const ch = CHAPTERS[activeChapterIdx] || CHAPTERS[0];
 
@@ -2804,7 +2804,13 @@
 
             // Keep both visible sections mounted when crossing a chapter boundary.
             refreshChapterClocks();
-            if (activeChapterIdx === 7 && !activityFeedState.fetched) fetchGitHubActivityLive();
+            // Do not change the length of the stream during a long jump past Activity.
+            clearTimeout(activityTimer);
+            if (activeChapterIdx === 7 && !activityFeedState.fetched) {
+                activityTimer = setTimeout(() => {
+                    if (activeChapterIdx === 7) fetchGitHubActivityLive();
+                }, 360);
+            }
             if (!threeCtx && activeChapterIdx === 9) prepareIslandLayer();
 
             const next = document.getElementById('nextChapterButton');
@@ -5806,14 +5812,14 @@
 
         // Paint once per lighting change. The WebGL dome wraps this panorama;
         // the fallback uses a narrower view behind the existing city render.
-        function coastalPanorama(sky, wrap) {
+        function coastalPanorama(sky, wrap, wide = false) {
             const canvas = document.createElement('canvas');
             const w = canvas.width = wrap ? 3072 : 1440, h = canvas.height = wrap ? 768 : 900;
             const ctx = canvas.getContext('2d');
-            const horizon = Math.round(h * (wrap ? .48 : .44));
+            const horizon = Math.round(h * (wrap ? .48 : wide ? .285 : .44));
             const night = sky.name === 'NIGHT';
             const warm = ['DAWN','DUSK','GOLDEN HOUR'].includes(sky.name);
-            const sunX = w * (wrap ? .553 : .748), sunY = horizon - h * (night ? .29 : warm ? .17 : .30);
+            const sunX = w * (wrap ? .553 : wide ? .79 : .748), sunY = horizon - h * (wide ? .15 : night ? .29 : warm ? .17 : .30);
             let seed = 1683;
             const random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
             const air = ctx.createLinearGradient(0,0,0,horizon);
@@ -5902,7 +5908,9 @@
                         const i=4*(1200*y+x);
                         const paper = smoothUnit((235-Math.min(px[i],px[i+1],px[i+2]))/82);
                         const shore = Math.min(615+.772*(x-40), 600+.873*(1150-x))-y;
-                        const edge = Math.min(x-39,1152-x,shore);
+                        const rear = y - Math.max(615-(x-40)*.454,600-(1150-x)*.419);
+                        const side = smoothUnit((Math.abs(x-600)-314)/82);
+                        const edge = Math.min(x-39,1152-x,shore, (1-side)*90+side*rear);
                         px[i+3] = 255*paper*smoothUnit((edge-5)/63);
                     }
                 }
@@ -5920,8 +5928,12 @@
             stillWide = wide;
             if (wide) {
                 prepareIslandLayer().then(ready => {
-                    if (!stillWide || !ready) return;
-                    coastalStill.getContext('2d').drawImage(coastalPanorama(sky,false),0,0);
+                    if (!stillWide) return;
+                    if (!ready) {
+                        stillWide = false;
+                        return;
+                    }
+                    coastalStill.getContext('2d').drawImage(coastalPanorama(sky,false,true),0,0);
                 });
             }
             const light = sky.name === 'NIGHT' ? 'night' :
