@@ -176,15 +176,34 @@
         }
 
         /* Warm tint for the At a Glance panel. */
-        #glanceShowcaseStage .glance-main-card {
+        #glanceShowcaseStage .glance-main-card,
+        #workShowcaseStage .glance-main-card,
+        #meShowcaseStage .me-hero-card,
+        #meShowcaseStage .me-id-card {
             background: rgba(251, 246, 236, 0.96);
             border: 1.5px solid #242038;
             color: #1e1b38;
             box-shadow: 0 5px 0 rgba(36, 32, 56, 0.24), 0 16px 32px -10px rgba(15, 23, 42, 0.22);
         }
-        #glanceShowcaseStage .glance-header-box {
+        #glanceShowcaseStage .glance-header-box,
+        #workShowcaseStage .glance-header-box {
             background: rgba(253, 251, 247, 0.92);
             border-color: rgba(36, 32, 56, 0.18);
+            box-shadow: none;
+        }
+        #workShowcaseStage article {
+            background: rgba(253, 251, 247, 0.92);
+            border-color: rgba(36, 32, 56, 0.15);
+        }
+        #workShowcaseStage .work-filter-pill {
+            background: rgba(255, 255, 255, 0.76);
+            border-color: rgba(36, 32, 56, 0.15);
+            color: #242038;
+        }
+        #workShowcaseStage .work-filter-pill.active {
+            background: #242038;
+            border-color: #242038;
+            color: #fbf6ec;
             box-shadow: none;
         }
         #glanceShowcaseStage .glance-process-panel {
