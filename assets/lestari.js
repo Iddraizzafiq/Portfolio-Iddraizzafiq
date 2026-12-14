@@ -149,17 +149,32 @@ function buildLestari(city, lots, menara, lights, beacon) {
     const glazing=finish(0x446778,0x254251), roofGlass=finish(0x49768e,0x16364b);
     const lilac=finish(0x6a7290,0x2b263e), skylit=finish(0x8095ac,0x272b44);
     const block=(x,y,z,w,h,d,m)=>add(new T.BoxGeometry(w,h,d),m,x,y,z);
-    // Ground level lobby, entrance canopy and a continuous upper deck.
-    block(dx,.37,8.85,6.65,.46,6.28,satin);
-    block(dx,2.72,8.8,5.67,4.28,5.42,glazing);
-    for(const y of [1.06,2.62,4.78])block(dx,y,8.8,5.84,.125,5.6,satin);
+    // A single foundation and curtain wall run under the entire station and
+    // around the tower. Shared coordinates keep the roof and storeys aligned.
+    const back=.58, lobbyFront=11.51, centerZ=(back+lobbyFront)/2, depth=lobbyFront-back;
+    block(dx,.37,6.12,6.65,.46,11.74,satin);
+    block(dx,2.72,centerZ,5.67,4.28,depth,glazing);
+    for(const y of [1.06,2.62,4.78])block(dx,y,centerZ,5.84,.125,depth+.14,satin);
+    block(dx,4.97,centerZ,6.05,.34,depth+.25,pearl);
     for(const s of [-1,1]){
-        for(let k=0;k<8;k++)block(dx+s*2.856,2.76,6.1+.77*k,.075,4.3,.069,satin);
+        for(let k=0;k<=14;k++)block(dx+s*2.856,2.76,back+depth*k/14,.075,4.3,.069,satin);
         block(dx+s*3.1,2.25,8.76,.78,.13,4.9,pearl);
         for(let i=0;i<3;i++)block(dx+s*(3.36+.23*i),.51-.15*i,8.75,.29,.18,2.8,satin);
     }
+    for(let k=-4;k<=4;k++)block(dx+.69*k,2.73,back-.035,.07,4.28,.08,satin);
     // Street entrance below the station, with a recessed glazed vestibule.
     const door=finish(0x21394b,0x143043), warm=finish(0xe4ded1,0xffce8f);
+    // Side entrances align with the existing stair flights.
+    for(const s of [-1,1]){
+        const x=dx+s*2.944;
+        block(x,1.39,8.75,.11,1.6,2.43,door);
+        for(const leaf of [-1,1]){
+            block(x+s*.06,1.415,8.75+leaf*.564,.046,1.42,1.055,roofGlass);
+            block(x+s*.1,1.36,8.75+leaf*.136,.045,.37,.046,warm);
+            block(x+s*.12,1.4,8.75+leaf*1.21,.31,1.6,.094,satin);
+        }
+        block(x+s*.38,2.17,8.75,.075,.035,2.42,warm);
+    }
     const front=11.55;
     block(dx,.156,14.14,4.58,.032,3.05,satin);
     for(let j=-4;j<=4;j++)block(dx+.651*j,3.61,front,.045,2.38,.08,satin);
@@ -190,19 +205,28 @@ function buildLestari(city, lots, menara, lights, beacon) {
     }
     stationSign(dx,3.24,11.71,4.1,.535);
     stationSign(dx,6.83,14.91,3.8,.495);
-    // A level glazed gallery joins the tower, central skylight and platform.
-    const start=4.16,end=12.13;
-    block(dx,platformY-.18,(start+end)/2,4.25,.36,end-start,pearl);
+    // The upper concourse wraps the faceted tower before entering the dome.
+    // Its full-width floor closes the former gap underneath the overhang.
+    const rear=.86, throat=6.85, mid=(rear+throat)/2, run=throat-rear;
+    block(dx,platformY-.12,centerZ,5.96,.24,depth+.19,satin);
+    block(dx,platformY-.15,11.67,4.25,.30,.94,pearl);
+    block(dx,6.12,mid,4.76,1.74,run,glazing);
+    block(dx,5.37,mid,4.93,.14,run+.09,slate);
+    block(dx,7.015,mid,5.13,.17,run+.31,satin);
+    block(dx,7.113,mid,4.86,.045,run+.08,roofGlass);
+    for(let k=-3;k<=3;k++)block(dx+k*.77,6.11,rear-.021,.073,1.8,.07,satin);
     for(const s of [-1,1]){
-        for(const z of [5.29,11.13])block(dx+s*1.91,6.12,z,.08,1.74,2.11,glazing);
-        for(let j=0;j<=10;j++)block(dx+s*1.99,6.11,4.28+j*.768,.085,1.8,.072,satin);
-        block(dx+s*1.99,5.43,8.12,.12,.18,7.78,slate);
+        for(let k=0;k<=7;k++)block(dx+s*2.41,6.10,rear+k*run/7,.085,1.76,.073,satin);
+        block(dx+s*2.7,5.34,3.56,.4,.18,5.06,satin);
+        block(dx+s*2.7,5.46,3.56,.33,.105,5,foliage[3]);
+        for(let k=0;k<23;k++)shrub(new V(dx+s*2.70,5.53,1.16+.217*k),.154+.034*sin(k*2.2),k);
+        block(dx+s*1.91,6.12,11.13,.08,1.74,2.11,glazing);
+        for(let k=0;k<3;k++)block(dx+s*1.99,6.11,10.82+k*.58,.085,1.8,.072,satin);
     }
-    block(dx,7.02,8.04,4.3,.18,8.04,satin);
-    block(dx,7.135,8.04,3.55,.07,7.95,roofGlass);
-    for(let i=0;i<10;i++)block(dx,7.18,4.4+i*.8,3.6,.05,.06,satin);
+    block(dx,7.02,11.03,4.3,.18,2.06,satin);
+    block(dx,7.135,11.03,3.55,.07,2,roofGlass);
     // A low glazed dome stands on the shared concourse, clear of the track.
-    disk(dx,5.04,dz,3.16,.42,satin);
+    disk(dx,5.05,dz,3.16,.42,satin);
     // Leave open portals on both ends of the passenger route.
     for(const a of [0,PI]){
         const wall=y=>sample(17,(_,k)=>new V(dx+2.9*cos(a+(k-8)*PI/24),y,dz+2.9*sin(a+(k-8)*PI/24)));

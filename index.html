@@ -6189,15 +6189,7 @@
             });
             const merdekaMaterials = [merdekaGlassMat, merdekaRoofMat];
 
-            // Sleek dark-glass podium base & 118 Mall entrance pavilion
-            const mPodiumBase = new THREE.Mesh(
-                new THREE.BoxGeometry(6.8, 0.85, 6.2),
-                new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.52, metalness: 0.18 })
-            );
-            mPodiumBase.position.set(0.1, 0.42, 0.1);
-            mPodiumBase.castShadow = true;
-            mPodiumBase.receiveShadow = true;
-            merdekaGroup.add(mPodiumBase);
+            // The tower sits on the station's shared podium, built in buildLestari.
 
             // 6 sculptural cross-section rings (each vertex is [x, y, z])
             // Vertex 0 & 1 form the razor-straight vertical spire spine (+X, -Z),
@@ -6849,6 +6841,9 @@
                     const nz = bd.cfg.cz + Math.sin(ang) * bd.cfg.rz;
                     const ny = bd.cfg.cy + Math.sin(ang * 2.0) * 0.6;
                     bd.group.position.set(nx, ny, nz);
+                    // Keep nearby birds out of architectural close-ups.
+                    const nearCamera = bd.group.position.distanceTo(camera.position);
+                    bd.group.scale.setScalar(.68 * THREE.MathUtils.smoothstep(nearCamera, 7, 18));
                     bd.group.rotation.y = -ang;
                     const flap = Math.sin(elapsed * 8.5 + bd.cfg.phase * 3.0) * 0.48;
                     bd.leftWing.rotation.z = flap;
