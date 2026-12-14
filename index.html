@@ -193,11 +193,30 @@
 
         /* Warm tint for the At a Glance panel. */
         #glanceShowcaseStage .glance-main-card {
-            background: rgba(255, 247, 224, 0.94);
-            border-color: rgba(255, 239, 200, 0.98);
+            background: rgba(251, 246, 236, 0.96);
+            border: 1.5px solid #242038;
+            color: #1e1b38;
+            box-shadow: 0 5px 0 rgba(36, 32, 56, 0.24), 0 16px 32px -10px rgba(15, 23, 42, 0.22);
         }
         #glanceShowcaseStage .glance-header-box {
-            background: rgba(255, 243, 210, 0.96);
+            background: rgba(253, 251, 247, 0.92);
+            border-color: rgba(36, 32, 56, 0.18);
+            box-shadow: none;
+        }
+        #glanceShowcaseStage .glance-process-panel {
+            background: rgba(255, 255, 255, 0.42);
+            border-color: rgba(36, 32, 56, 0.12);
+        }
+        #glanceShowcaseStage .glance-prompt-pill {
+            background: rgba(255, 255, 255, 0.76);
+            border-color: rgba(36, 32, 56, 0.15);
+            color: #242038;
+        }
+        #glanceShowcaseStage .glance-prompt-pill.active {
+            background: #242038;
+            border-color: #242038;
+            color: #fbf6ec;
+            box-shadow: none;
         }
         #glanceShowcaseMount {
             scrollbar-width: none;
@@ -2977,7 +2996,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl bg-slate-50/90 border border-slate-200/95 p-4 sm:p-6 space-y-4">
+                    <div class="glance-process-panel rounded-2xl bg-slate-50/90 border border-slate-200/95 p-4 sm:p-6 space-y-4">
                         <div>
                             <div class="font-code text-[9.5px] sm:text-[10px] font-bold tracking-[0.15em] text-slate-500 uppercase">
                                 INTERACTIVE · TRY MY DEV PROCESS
