@@ -44,50 +44,86 @@ function buildLestari(city, lots, menara, lights, beacon) {
         g.setAttribute('position',new T.Float32BufferAttribute(p,3));
         g.setIndex(idx); g.computeVertexNormals(); add(g,mat);
     }
-    const office=finish(0x395270,0xffc475);
-    const skylight=finish(0x648da8,0x7fd9ff);
-    lots.forEach(([x,z,w,height,d,type],id)=>{
-        const h=height*(z < -22 ? 1.45 : .9+.21*sin(id*5)), r=Math.min(w,d)*.46;
-        const twist=[1.12,-.75,.48,-1.2][type], sides=type===2?6:4;
-        const point=(a,t,extra=0)=>{
-            const radial=r*(.91+.085*cos(sides*a)+.09*sin(t*tau+id)) + extra;
-            const angle=a+twist*t;
-            return new V(x+radial*cos(angle),.16+h*t+.48*t*t*sin(a),z+radial*sin(angle));
-        };
-        const rim=(t,e=0)=>sample(32,u=>point(tau*u,t,e));
-        const rows=sample(25,(_,i)=>rim(i/24));
-        surface(rows,glass[(id+2*type)%4]);
-        for(let i=0;i<12;i++){
-            const a=tau*i/12;
-            tube(sample(13,(_,j)=>point(a,j/12,.015)),i%3===0?.083:.021,i%3===0?pearl:ink,false,16);
-        }
-        for(let j=1;j<h*1.45;j++) tube(rim(j/(h*1.45),.015),.024,j%5?ink:neon,true,32);
-        // Individual panes follow the changing radius and twist at every floor.
-        const floors=Math.floor(h*1.45);
-        for(let f=2; f<floors; f++){
-            const t=f/(1.45*h);
-            if(Math.abs(t-.48)<.04 || t>.9)continue;
-            for(let col=0;col<24;col++){
-                const seed=sin(374.1*id+f*71.9+col*113.31)*412.78;
-                if(seed-Math.floor(seed)>.34)continue;
-                const pane=v=>[.15,.5,.85].map(u=>point(tau*(col+u)/24,v,.048));
-                surface([pane(t+.11/h),pane(t+.5/h)],seed>0?office:skylight,false);
+    // All the buildings use the landmarks' curtain wall and the same floor scale.
+    const skins=[0,1,2].map(kind=>({material:skylineGlass(lights,kind),p:[],n:[],uv:[],idx:[]}));
+    const silver=finish(0xbacbd2), stone=finish(0x859eac), ledge=finish(0x476576);
+    function shell(x,z,w,d,base,h,style,kind){
+        const count=40, rows=style===1?6:2;
+        const {p,n,uv,idx}=skins[kind];
+        const ring=(t,pad=0)=>sample(count,u=>{
+            const a=tau*u, power=style===1?3.5:7;
+            const rad=1/Math.pow(Math.abs(cos(a))**power+Math.abs(sin(a))**power,1/power);
+            const taper=style===1?1-.085*sin(t*PI):1-.03*style*t;
+            const tx=(w*.5*taper+pad)*cos(a)*rad,tz=(d*.5*taper+pad)*sin(a)*rad;
+            const turn=style===1?.24*t:0;
+            return new V(x+tx*cos(turn)-tz*sin(turn),base+t*h,z+tz*cos(turn)+tx*sin(turn));
+        });
+        const bays=4*Math.round((w+d)*1.9);
+        for(let j=0;j<=rows;j++){
+            const row=ring(j/rows);
+            for(let k=0;k<=count;k++){
+                const v=row[k%count], delta=row[(k+1)%count].clone().sub(row[(k+count-1)%count]);
+                const a=p.length/3;
+                p.push(...v.toArray()); n.push(delta.z,0,-delta.x);
+                uv.push(bays*k/count,Math.round(h*3.75)*j/rows);
+                if(k&&j)idx.push(a-count-2,a-1,a,a-count-2,a,a-count-1);
             }
         }
-        for(const t of [.07,.48,.94]){
-            tube(rim(t,.04),.146,pearl,true,40);
-            tube(rim(t-.012,.17),.027,gold,true,40);
-            sample(34,(u,i)=>shrub(point(tau*u,t+.014,.085),.18+.075*sin(i*4),i+id));
+        surface([ring(1),ring(1).map(()=>new V(x,base+h,z))],ledge);
+        function ribbon(y,m,thick,extra){
+            const edge=ring(y,extra);
+            surface([edge.map(v=>v.clone().add(new V(0,-thick,0))),edge],m);
+            surface([edge,ring(y,-.015)],m);
         }
-        surface([rim(1),rim(1).map(()=>new V(x,h+.16,z))],ink);
-        tube(rim(1),.065,neon,true,40);
-        disk(x,h+.39,z,r*.59,.38,foliage[3]);
-        sample(18,(u,i)=>shrub(new V(x+r*.44*cos(tau*u),h+.57,z+r*.44*sin(tau*u)),.37+.17*cos(7*i),i+id));
-        if(h>19) {
-            disk(x,h+1.53,z,.064,2,pearl,.022);
-            beacon(city,x,h+2.58,z,id);
+        ribbon(1,silver,.116,.079);
+        if(h>7){
+            ribbon(.47,stone,.102,.05);
+            for(const k of [5,15,25,35])tube(sample(rows+1,(_,i)=>ring(i/rows,.016)[k]),.026,silver,false,rows*2);
+        }
+        return ring;
+    }
+    function roofGarden(ring,scale){
+        const path=ring(1,-.24);
+        for(let i=0;i<40;i+=2){
+            if(i>4&&i<12)continue;
+            shrub(path[i].clone().add(new V(0,.11,0)),scale*(.83+.15*cos(i*4)),i/2);
+        }
+    }
+    lots.forEach(([x,z,w,h,d,style],i)=>{
+        const podium=h>7?1.76:0,kind=(i+style)%3;
+        if(podium)shell(x,z,w+.48,d+.48,.15,podium,0,2);
+        const terrace=h>6 && style!==1 && i%3!==0;
+        const lowTop=terrace?h*.66:h;
+        const ring=shell(x,z,w,d,.15+podium,lowTop-podium,style,kind);
+        if(terrace){
+            roofGarden(ring,.295);
+            shell(x,z,w*.74,d*.73,.15+lowTop,h-lowTop,0,kind);
+        } else if(i%3!==1)roofGarden(ring,.29);
+        if(i%3===1)disk(x,h+.28,z,w*.23,.26,stone);
+        else add(new T.BoxGeometry(w*.37,.29,d*.4),stone,x,h+.29,z);
+        if(h>15){
+            disk(x,h+1.02,z,.042,1.12,silver,.019);
+            beacon(city,x,h+1.62,z,i);
         }
     });
+    for(const [x,z,w,d,h] of [[.5,2.62,6.15,5.6,1.55],[12.8,-9.63,7.3,6.75,1.36],[-12,-9.5,9.36,7.8,1.34],[12.8,5.5,5.8,5.35,1.32]]){
+        roofGarden(shell(x,z,w,d,.15,h,0,2),.22);
+        add(new T.BoxGeometry(2.84,.12,1.13),silver,x,1.16,z+d/2+.24);
+    }
+    for(const {material,p,n,uv,idx} of skins){
+        const geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+        geo.setAttribute('normal',new T.Float32BufferAttribute(n,3));
+        geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+        const mesh=new T.Mesh(geo,material);mesh.castShadow=true;city.add(mesh);
+    }
+
+    // Short enclosed walks run between adjacent buildings on the same block.
+    for(const [x1,x2,z,y] of [[-16.35,-12.1,-26.15,6.7],[9.6,13.6,-25.7,6.1],[24.28,28.04,-10.8,5.7],[-26.9,-23.1,-10.4,4.6],[10,14.12,26.23,3.3],[24.27,28.01,2.7,5.8]]){
+        const mid=(x1+x2)/2,w=x2-x1;
+        add(new T.BoxGeometry(w,.68,.91),glass[0],mid,y,z);
+        for(const side of [-1,1])add(new T.BoxGeometry(w,.11,1.04),silver,mid,y+.36*side,z);
+    }
     // The observation saucer on Menara KL.
     const {x:mx,z:mz}=menara.position;
     disk(mx,16.34,mz,2.12,.44,pearl,3.08);
@@ -97,24 +133,24 @@ function buildLestari(city, lots, menara, lights, beacon) {
     disk(mx,18.14,mz,.75,1.06,pearl,.15);
     // Gardens on the high street and the river promenade.
     for(const z of [-22.12,-4.48,14.4,22.6]){
-        for(let j=0;j<115;j++){
-            const x=-36+j*.63;
-            if(z===14.4 && Math.abs(x-.5)<2.6)continue;
+        for(let j=0;j<95;j++){
+            const x=-29.6+j*.63;
+            if(z===-22.12 && Math.abs(x+2.35)<1.8)continue;
             if([-20,-5.5,6.5,21].some(v=>Math.abs(x-v)<1.6))continue;
             shrub(new V(x,.34,z),.35+.095*sin(j*17),j);
         }
     }
     // Paired garden arches with a suspended upper walkway.
-    for (const [x,z,y] of [[-25,-33,23],[29,31,16],[30,9.8,18],[-30,10,19]]) {
-        const arc=(u,offset)=>new V(x+5.6*cos(PI*u),.14+y*sin(PI*u),z+offset);
+    for (const [x,z,y] of [[26.1,11.55,14],[-25.5,11.65,15]]) {
+        const arc=(u,offset)=>new V(x+3.35*cos(PI*u),.14+y*sin(PI*u),z+offset);
         for(const s of [-1,1]){
             tube(sample(33,(_,i)=>arc(i/32,s*1.25)),.28,pearl);
             tube(sample(33,(_,i)=>arc(i/32,s*1.52)),.048,neon);
         }
         surface([sample(33,(_,i)=>arc(i/32,-1.25)),sample(33,(_,i)=>arc(i/32,1.25))],foliage[3],false);
         sample(65,(u,i)=>shrub(arc(u,1.2*sin(i*3.7)),.48,i));
-        add(new T.BoxGeometry(6.6,.42,2.25),ink,x,y*.82,z);
-        add(new T.BoxGeometry(6.6,.085,2.31),gold,x,y*.82+.21,z);
+        add(new T.BoxGeometry(3.85,.42,2.25),ink,x,y*.82,z);
+        add(new T.BoxGeometry(3.85,.085,2.31),gold,x,y*.82+.21,z);
     }
     // A closed line across the front of KLCC, returning along the river.
     const route=new T.CatmullRomCurve3([
@@ -143,147 +179,56 @@ function buildLestari(city, lots, menara, lights, beacon) {
         tube([base,base.clone().add(new V(0,2.5,0)),rail(u,0,-.35)],.205,pearl);
         disk(base.x,.38,base.z,.43,.5,ink,.26);
     }
-    // One cross-axis runs from Merdeka's lobby through the atrium to the train.
-    const dx=.5, dz=8.5, trackZ=13.1, platformY=5.25;
-    const satin=finish(0xb6c7ce), slate=finish(0x294254,0x06101e);
-    const glazing=finish(0x446778,0x254251), roofGlass=finish(0x49768e,0x16364b);
-    const lilac=finish(0x6a7290,0x2b263e), skylit=finish(0x8095ac,0x272b44);
-    const block=(x,y,z,w,h,d,m)=>add(new T.BoxGeometry(w,h,d),m,x,y,z);
-    // A single foundation and curtain wall run under the entire station and
-    // around the tower. Shared coordinates keep the roof and storeys aligned.
-    const back=.58, lobbyFront=11.51, centerZ=(back+lobbyFront)/2, depth=lobbyFront-back;
-    block(dx,.37,6.12,6.65,.46,11.74,satin);
-    block(dx,2.72,centerZ,5.67,4.28,depth,glazing);
-    for(const y of [1.06,2.62,4.78])block(dx,y,centerZ,5.84,.125,depth+.14,satin);
-    block(dx,4.97,centerZ,6.05,.34,depth+.25,pearl);
-    for(const s of [-1,1]){
-        for(let k=0;k<=14;k++)block(dx+s*2.856,2.76,back+depth*k/14,.075,4.3,.069,satin);
-        block(dx+s*3.1,2.25,8.76,.78,.13,4.9,pearl);
-        for(let i=0;i<3;i++)block(dx+s*(3.36+.23*i),.51-.15*i,8.75,.29,.18,2.8,satin);
-    }
-    for(let k=-4;k<=4;k++)block(dx+.69*k,2.73,back-.035,.07,4.28,.08,satin);
-    // Street entrance below the station, with a recessed glazed vestibule.
-    const door=finish(0x21394b,0x143043), warm=finish(0xe4ded1,0xffce8f);
-    // Side entrances align with the existing stair flights.
-    for(const s of [-1,1]){
-        const x=dx+s*2.944;
-        block(x,1.39,8.75,.11,1.6,2.43,door);
-        for(const leaf of [-1,1]){
-            block(x+s*.06,1.415,8.75+leaf*.564,.046,1.42,1.055,roofGlass);
-            block(x+s*.1,1.36,8.75+leaf*.136,.045,.37,.046,warm);
-            block(x+s*.12,1.4,8.75+leaf*1.21,.31,1.6,.094,satin);
-        }
-        block(x+s*.38,2.17,8.75,.075,.035,2.42,warm);
-    }
-    const front=11.55;
-    block(dx,.156,14.14,4.58,.032,3.05,satin);
-    for(let j=-4;j<=4;j++)block(dx+.651*j,3.61,front,.045,2.38,.08,satin);
-    for(const side of [-1,1]){
-        block(dx+side*1.83,1.57,front,1.48,1.94,.08,roofGlass);
-        block(dx+side*1.84,1.59,front+.05,.048,1.97,.065,satin);
-        block(dx+side*.52,1.55,front+.07,1.03,1.9,.11,door);
-        block(dx+side*.52,1.65,front+.136,.91,1.56,.04,glazing);
-        block(dx+side*.12,1.41,front+.175,.038,.37,.06,satin);
-        block(dx+side*1.08,1.58,front+.17,.11,2.0,.47,pearl);
-        for(const k of [-1,1])block(dx+side*4.18+.21*k,1.26,14.28,.36,2.22,.068,slate);
-        block(dx+side*4.18,2.48,14.31,.7,.083,.06,warm);
-    }
-    block(dx,2.69,front+.29,5.7,.15,1.11,satin);
-    block(dx,2.598,front+.78,4.97,.04,.06,warm);
-    for(let i=0;i<3;i++)block(dx,.52-i*.15,12.07+i*.28,4.58,.17,.32,satin);
-    function stationSign(x,y,z,w,h){
-        const canvas=document.createElement('canvas');
-        canvas.width=768;canvas.height=100;
-        const ctx=canvas.getContext('2d');
-        ctx.fillStyle='#19303c';ctx.fillRect(0,0,768,100);
-        ctx.fillStyle='#91c7c7';ctx.fillRect(14,16,74,68);
-        ctx.fillStyle='#19303c';ctx.font='bold 46px Arial';ctx.fillText('M',32,66);
-        ctx.fillStyle='#ecf2f5';ctx.font='bold 50px Arial';ctx.fillText('MERDEKA 118',120,68);
-        ctx.fillStyle='#9bc1ca';ctx.font='38px Arial';ctx.fillText('STESEN',559,65);
-        const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas)}));
-        sign.position.set(x,y,z);city.add(sign);
-    }
-    stationSign(dx,3.24,11.71,4.1,.535);
-    stationSign(dx,6.83,14.91,3.8,.495);
-    // The upper concourse wraps the faceted tower before entering the dome.
-    // Its full-width floor closes the former gap underneath the overhang.
-    const rear=.86, throat=6.85, mid=(rear+throat)/2, run=throat-rear;
-    block(dx,platformY-.12,centerZ,5.96,.24,depth+.19,satin);
-    block(dx,platformY-.15,11.67,4.25,.30,.94,pearl);
-    block(dx,6.12,mid,4.76,1.74,run,glazing);
-    block(dx,5.37,mid,4.93,.14,run+.09,slate);
-    block(dx,7.015,mid,5.13,.17,run+.31,satin);
-    block(dx,7.113,mid,4.86,.045,run+.08,roofGlass);
-    for(let k=-3;k<=3;k++)block(dx+k*.77,6.11,rear-.021,.073,1.8,.07,satin);
-    for(const s of [-1,1]){
-        for(let k=0;k<=7;k++)block(dx+s*2.41,6.10,rear+k*run/7,.085,1.76,.073,satin);
-        block(dx+s*2.7,5.34,3.56,.4,.18,5.06,satin);
-        block(dx+s*2.7,5.46,3.56,.33,.105,5,foliage[3]);
-        for(let k=0;k<23;k++)shrub(new V(dx+s*2.70,5.53,1.16+.217*k),.154+.034*sin(k*2.2),k);
-        block(dx+s*1.91,6.12,11.13,.08,1.74,2.11,glazing);
-        for(let k=0;k<3;k++)block(dx+s*1.99,6.11,10.82+k*.58,.085,1.8,.072,satin);
-    }
-    block(dx,7.02,11.03,4.3,.18,2.06,satin);
-    block(dx,7.135,11.03,3.55,.07,2,roofGlass);
-    // A low glazed dome stands on the shared concourse, clear of the track.
-    disk(dx,5.05,dz,3.16,.42,satin);
-    // Leave open portals on both ends of the passenger route.
-    for(const a of [0,PI]){
-        const wall=y=>sample(17,(_,k)=>new V(dx+2.9*cos(a+(k-8)*PI/24),y,dz+2.9*sin(a+(k-8)*PI/24)));
-        surface([wall(5.25),wall(6.92)],glazing,false);
-    }
-    disk(dx,6.96,dz,3.02,.16,slate);
-    disk(dx,7.09,dz,3.08,.15,pearl);
-    for(let k=0;k<24;k++) {
-        const a=k*tau/24;
-        if(Math.abs(cos(a))<.49)continue;
-        disk(dx+2.9*cos(a),6.1,dz+2.9*sin(a),.045,1.75,satin);
-    }
-    const dome=(a,t)=>new V(dx+2.95*cos(t*PI/2)*cos(a),7.16+2.53*sin(t*PI/2),dz+2.95*cos(t*PI/2)*sin(a));
-    for(let k=0;k<4;k++){
-        const ring=j=>sample(24,u=>dome(tau*(u+j/48),j/4));
-        surface([ring(k),ring(k+1)],k%2?skylit:lilac);
-        tube(ring(k),.035,slate,true,24);
-        for(let j=0;j<24;j++)for(const s of [-1,1]){
-            const a=(j+k/2)*tau/24;
-            tube([dome(a,k/4),dome(a+s*PI/24,(k+1)/4)],.026,slate,false,1);
+    // Faceted orchid conservatory and scalloped blue station roof.
+    const azure=finish(0x1358ac,0x031639),iceBlue=finish(0x80fcff,0x1edbff),orchidEdge=finish(0xff79ce,0xe827a1);
+    const dx=.5,dz=9.28, violet=finish(0x65117f,0x540565), orchid=finish(0xa027a1,0x731752);
+    disk(dx,.83,dz,2.87,1.4,pearl,3.03);
+    disk(dx,1.65,dz,3.04,.36,ink);
+    disk(dx,1.84,dz,3.04,.08,pink);
+    const dome=(a,t)=>new V(dx+3.02*cos(t*PI/2)*cos(a),1.88+6.92*sin(t*PI/2),dz+3.02*cos(t*PI/2)*sin(a));
+    for(let k=0;k<6;k++){
+        const ring=j=>sample(16,u=>dome(tau*(u+j/32),j/6));
+        surface([ring(k),ring(k+1)],k%2?violet:orchid);
+        tube(ring(k),.042,ink,true,16);
+        for(let j=0;j<16;j++)for(const s of [-1,1]){
+            const a=(j+k/2)*tau/16;
+            tube([dome(a,k/6),dome(a+s*PI/16,(k+1)/6)],.039,s<0?orchidEdge:ink,false,1);
         }
     }
-    // The long edge facing the atrium is open at the centre. The canopy runs
-    // into the gallery roof and the walkable deck stays outside the train path.
-    block(dx,5.04,trackZ,12.5,.42,3.56,pearl);
-    block(dx,4.86,trackZ,12.54,.12,3.6,slate);
+
+    // Only the dome joins the platform. The garden path separates it from 118.
+    add(new T.BoxGeometry(3.48,.34,1.95),pearl,dx,5.08,11.43);
+    add(new T.BoxGeometry(3.42,.17,2.12),ink,dx,4.84,11.38);
     for(const s of [-1,1]){
-        block(dx,5.235,trackZ+s*1.24,12.46,.04,.98,satin);
-        block(dx,5.265,trackZ+s*.79,12.46,.03,.055,pearl);
-        for(let k=0;k<=8;k++){
-            if(s<0&&Math.abs(k-4)<2)continue;
-            block(dx+(k-4)*1.53,6.16,trackZ+s*1.65,.09,1.82,.10,slate);
+        add(new T.BoxGeometry(.12,1.22,1.62),silver,dx+s*1.57,5.84,11.35);
+        add(new T.BoxGeometry(.16,.08,1.32),iceBlue,dx+s*1.57,6.47,11.51);
+        add(new T.BoxGeometry(.43,.18,4.73),silver,dx+s*3.46,.22,9.21);
+        for(let j=0;j<16;j++)shrub(new V(dx+s*3.46,.435,7.04+j*.29),.21,j);
+    }
+    add(new T.BoxGeometry(8.85,.036,.65),stone,dx,.16,5.86);
+    add(new T.BoxGeometry(12,.34,3.15),pearl,.5,5.08,13.1);
+    add(new T.BoxGeometry(12,.065,3.2),gold,.5,4.95,13.1);
+    for(let k=0;k<5;k++){
+        const arch=t=>sample(21,(_,i)=>{
+            const a=i*PI/20, r=1.57+.43*sin(t*PI);
+            return new V(-5.5+2.4*(k+t)+.41*sin(a)*sin(t*PI),5.23+1.52*r*sin(a),13.1+r*cos(a));
+        });
+        surface(sample(9,(_,i)=>arch(i/8)),k%2?blue:azure,false);
+        tube(arch(0),.084,ink); tube(arch(.09),.046,iceBlue); tube(arch(.48),.035,pearl);
+        if(k===4)tube(arch(1),.075,gold);
+    }
+    // The station concourse and its hanging gardens sit below the rail.
+    for (const x of [-3.27,4.27]) {
+        disk(x,2.53,13.1,.56,4.8,pearl,.29);
+        disk(x,4.53,13.1,.3,.76,pearl,1.18);
+    }
+    for (const s of [-1,1]){
+        add(new T.BoxGeometry(12,.28,.22),ink,.5,4.89,13.1+s*1.53);
+        for(let j=0;j<53;j++){
+            const x=-5.36+j*.225;
+            for(let k=0;k<2+2*sin(j*8);k++)
+                shrub(new V(x,4.77-k*.15,13.1+s*1.58),.155,j+k);
         }
-        block(dx,6.98,trackZ+s*1.65,12.5,.14,.18,satin);
-        block(dx,4.93,trackZ+s*1.78,12.5,.17,.1,slate);
-        for(let j=0;j<45;j++)shrub(new V(dx-6.05+j*.275,4.75,trackZ+s*1.74),.14+.032*sin(j),j);
-    }
-    const arch=u=>sample(25,(_,i)=>{
-        const a=i*PI/24;
-        return new V(dx+12.5*(u-.5),7.03+(1.04+.09*cos(u*tau*4))*sin(a),trackZ+1.84*cos(a));
-    });
-    surface(sample(49,(_,i)=>arch(i/48)),roofGlass,false);
-    for(let k=0;k<=8;k++)tube(arch(k/8),k%2?.025:.064,satin);
-    for(const s of [-1,1]){
-        block(dx+s*4.18,2.49,trackZ,1.02,4.7,2.33,glazing);
-        block(dx+s*4.18,4.62,trackZ,1.66,.38,2.8,satin);
-        for(const side of [-1,1])block(dx+s*4.18+side*.49,2.49,trackZ,.13,4.65,2.42,satin);
-    }
-    // A distant second belt keeps the city continuous beyond the central blocks.
-    for(let j=0;j<86;j++){
-        const a=j*tau/86, radius=55+7*sin(j*21), x=radius*cos(a),z=radius*sin(a);
-        if(Math.abs(z+18)<6 || Math.abs(x)<3 || Math.abs(z)<3)continue;
-        const h=4+10*(.5+.5*sin(j*6.63)),r=1.35+.48*cos(j*19);
-        disk(x,h/2,z,r,h,glass[j%4],r*.78);
-        disk(x,h,z,r*.85,.23,pearl);
-        disk(x,h+.27,z,r*.66,.33,foliage[0]);
-        for(let k=1;k<6;k++)disk(x,h*k/6,z,r*(1.05-.22*k/6),.085,k===4?neon:ink);
     }
     for(const [m,{p,n,i}] of batches){
         const g=new T.BufferGeometry();
