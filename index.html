@@ -2411,7 +2411,7 @@
         function updateCityFinale(now) {
             if (activeChapterIdx !== 10 || isPortalIntroActive || cameraState.userInteracting ||
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const elapsed = (now - finaleStartedAt) / 1000;
+            const elapsed = (now - finaleStartedAt) * 0.8 / 1000;
             const total = FINALE_SHOTS.reduce((sum, shot) => sum + shot.duration, 0);
             let t = elapsed % total;
             let i = 0;
@@ -5490,7 +5490,8 @@
             threeCtx.hemiLight.groundColor.setHex(sky.hemiGround);
 
             threeCtx.windowMaterials.forEach(mat => {
-                mat.emissiveIntensity = sky.emissiveBoost;
+                // Keep the shader's time of day independent of fixture intensity.
+                mat.emissiveIntensity = mat.isMaterial ? .63 * sky.emissiveBoost : sky.emissiveBoost;
             });
             // The Saloma LEDs switch on at dusk and night, and stay off in daylight.
             if (threeCtx.salomaIllumination) {
@@ -6048,14 +6049,14 @@
             ledGeometry.setAttribute('position', new THREE.Float32BufferAttribute(ledPositions, 3));
             ledGeometry.setAttribute('color', new THREE.Float32BufferAttribute(ledColors, 3));
             const ledMaterial = new THREE.PointsMaterial({
-                size: 0.13, vertexColors: true, transparent: true, opacity: 0.95,
+                size: 0.115, vertexColors: true, transparent: true, opacity: 0.74,
                 depthWrite: false, sizeAttenuation: true
             });
             salomaIllumination.add(new THREE.Points(ledGeometry, ledMaterial));
-            const blueGlow = new THREE.PointLight(0x7bc9ea, 0.85, 9, 2);
+            const blueGlow = new THREE.PointLight(0x7bc9ea, 0.57, 9, 2);
             blueGlow.position.set(0, 1.5, -2.1);
             salomaIllumination.add(blueGlow);
-            const warmGlow = new THREE.PointLight(0xe6f5ff, 0.7, 8, 2);
+            const warmGlow = new THREE.PointLight(0xe6f5ff, 0.48, 8, 2);
             warmGlow.position.set(0, 1.5, 2.8);
             salomaIllumination.add(warmGlow);
             salomaIllumination.visible = false;
@@ -6532,20 +6533,26 @@
             applyCurrentSky(false);
 
             const clock = new THREE.Clock();
+            // Simulate one continuous timeline across all the city animations.
+            // Cap the step after resuming a hidden tab to avoid sudden jumps.
+            const sceneryRate = .75, carRate = .65;
+            let elapsed = 0;
             const projVec = new THREE.Vector3();
 
             function animate() {
                 requestAnimationFrame(animate);
                 const dt = Math.min(clock.getDelta(), 0.05);
-                const elapsed = clock.elapsedTime;
+                const sceneryStep = dt * sceneryRate;
+                const carStep = dt * carRate;
+                elapsed += sceneryStep;
 
                 // Fly between landmark viewpoints only while the finale is visible.
                 updateCityFinale(performance.now());
                 // Smooth frame-rate-independent exponential camera damping (with gentle drift while portal is open)
                 if (isPortalIntroActive && !portalEntering && !cameraState.userInteracting) {
-                    cameraState.goalTheta += dt * 0.12;
+                    cameraState.goalTheta += sceneryStep * 0.12;
                 }
-                const smoothLambda = isPortalIntroActive ? 1.8 : 1.35;
+                const smoothLambda = cameraState.userInteracting ? 1.35 : (isPortalIntroActive ? 1.44 : 1.08);
                 const alpha = 1 - Math.exp(-smoothLambda * dt);
 
                 // Shortest angular path so camera never whips 300° around after manual orbit
@@ -6564,7 +6571,7 @@
 
                 // Subtle cinematic FOV breath during longer swoops across the KL skyline
                 const motionEnergy = Math.min(1, (Math.abs(dTheta) * 1.4 + Math.abs(dRadius) * 0.03 + distToGoalTarget * 0.05));
-                const targetFov = 42 + motionEnergy * 2.2;
+                const targetFov = 42 + motionEnergy * 1.4;
                 if (Math.abs(camera.fov - targetFov) > 0.01) {
                     camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-6.0 * dt));
                     camera.updateProjectionMatrix();
@@ -6580,17 +6587,17 @@
                 // Pulse rooftop aviation warning light alerts
                 aviationBeacons.forEach(b => {
                     const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.5 + b.phase);
-                    b.halo.scale.setScalar(0.75 + pulse * 1.15);
-                    b.halo.material.opacity = 0.15 + pulse * 0.55;
+                    b.halo.scale.setScalar(0.7 + pulse * 0.85);
+                    b.halo.material.opacity = 0.1 + pulse * 0.38;
                 });
 
-                moveLestari(elapsed);
+                moveLestari(elapsed, elapsed * carRate / sceneryRate);
 
                 // Move SimCity avenue traffic
                 vehicles.forEach(v => {
                     const s = v.spec;
                     if (s.axis === 'x') {
-                        v.mesh.position.x += dt * s.speed * s.dir;
+                        v.mesh.position.x += carStep * s.speed * s.dir;
                         const onHighway = s.lane < -14;
                         const limit = onHighway ? 100 : 29.6;
                         if (v.mesh.position.x > limit) v.mesh.position.x = -limit;
@@ -6602,7 +6609,7 @@
                             v.mesh.rotation.y = -Math.atan2(highwayCenter(x + 1) - highwayCenter(x - 1), 2);
                         }
                     } else {
-                        v.mesh.position.z += dt * s.speed * s.dir;
+                        v.mesh.position.z += carStep * s.speed * s.dir;
                         if (v.mesh.position.z > 29.6) v.mesh.position.z = -29.6;
                         if (v.mesh.position.z < -29.6) v.mesh.position.z = 29.6;
                     }
@@ -6610,12 +6617,12 @@
 
                 // Drift clouds across sky
                 clouds.forEach(cl => {
-                    cl.group.position.x += dt * cl.speed;
+                    cl.group.position.x += sceneryStep * cl.speed;
                     if (cl.group.position.x > 55) cl.group.position.x = -55;
                 });
 
                 // Subtle Klang River water shimmer
-                riverWaterMat.emissiveIntensity = 0.16 + 0.05 * Math.sin(elapsed * 2.2);
+                riverWaterMat.emissiveIntensity = 0.11 + 0.035 * Math.sin(elapsed * 2.2);
 
                 // Animate soaring birds circling the skyline
                 birds.forEach(bd => {

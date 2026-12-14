@@ -254,9 +254,9 @@ function buildLestari(city, lots, menara, lights, beacon) {
             light(new V(x,h+.02,z+side*.39),0xffa757,1.52);
         }
     }
-    for(let i=0;i<108;i++){
+    for(let i=0;i<72;i++){
         for(const s of [-1,1]){
-            const p=rail(i/108,.55*s,.19);
+            const p=rail(i/72,.55*s,.19);
             light(p,i%7===0?0xffcc6b:0x35dcff,.75);
         }
     }
@@ -356,12 +356,12 @@ function buildLestari(city, lots, menara, lights, beacon) {
         vertexShader:`attribute vec3 tint; attribute float radius;
             varying vec3 v; void main(){
                 vec4 p=modelViewMatrix*vec4(position,1.);v=tint;
-                gl_Position=projectionMatrix*p;gl_PointSize=clamp(radius*910./max(1.,-p.z),3.,92.);
+                gl_Position=projectionMatrix*p;gl_PointSize=clamp(radius*760./max(1.,-p.z),3.,92.);
             }`,
         fragmentShader:`uniform float brightness; varying vec3 v;
             void main(){float d=length(gl_PointCoord-.5)*2.;
                 float a=(exp(-6.*d*d)*.54+exp(-75.*d*d)*.85)*(1.-smoothstep(.76,1.,d));
-                gl_FragColor=vec4(v,a*smoothstep(.09,.9,brightness));}`
+                gl_FragColor=vec4(v,a*.55*smoothstep(.09,.9,brightness));}`
     });
     city.add(new T.Points(sparks,haloMat));
 
@@ -409,7 +409,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
         }
         car.scale.setScalar(i===0?.77:.58); city.add(car); return car;
     });
-    function traffic(seconds){
+    function traffic(seconds,flightSeconds=seconds){
         train.forEach((car,i)=>{
             const u=(seconds*5.5-i*3.04+10)/length;
             car.position.copy(rail(u,0,1));
@@ -417,7 +417,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
             car.rotation.y=-Math.atan2(dir.z,dir.x);
         });
         flyers.forEach((car,i)=>{
-            const u=(seconds*(3.3+.22*i)/length+i*.21+.08)%1;
+            const u=(flightSeconds*(3.3+.22*i)/length+i*.21+.08)%1;
             const dir=route.getTangentAt(u), a=u*tau;
             car.position.copy(rail(u,.5*sin(a),5.45+i*2.04+.45*sin(3*a)));
             car.rotation.set(-.13,-Math.atan2(dir.z,dir.x),.075*cos(3*a),'YZX');
@@ -469,12 +469,12 @@ function skylineGlass(windows,kind) {
                 vec2 edge=min(f,1.-f);
                 vec2 borders=smoothstep(vec2(.021,.04)-.5*aa,vec2(.046,.084)+.5*aa,edge);
                 float panel=borders.x*borders.y;
-                float lit=step(.76+.095*sin(cell.y*.7+kind),hash(vec2(floor(cell.x/2.),cell.y+kind)));
+                float lit=step(.846+.078*sin(cell.y*.7+kind),hash(vec2(floor(cell.x/2.),cell.y+kind)));
                 col*=1.-(kind>2.5?.54:.67)*shade;
                 float curtain=.5+.5*sin(R.x*5.+R.z*4.+bay.y*.038);
                 col+=vec3(.04,.085,.12)*curtain*curtain;
                 if(kind>2.5 && kind<3.5)col+=vec3(.22,.21,.18)*(1.-.79*shade)*(1.-smoothstep(.08,.34,f.y));
-                col+=lit*shade*mix(vec3(.33,.72,.94),vec3(1.,.68,.31),step(.48,hash(cell)))*.86*panel;
+                col+=lit*shade*mix(vec3(.33,.72,.94),vec3(1.,.68,.31),step(.48,hash(cell)))*.62*panel;
                 col*=.79+.21*borders.x;
                 col=mix(col,kind<.5?vec3(.72,.78,.81)*(1.-.72*shade):col*.67,.68*(1.-borders.y));
                 gl_FragColor=vec4(col,1.);
@@ -490,7 +490,7 @@ function skylineLab(parent,windows,design,span=0){
     const glass=skylineGlass(windows,design==='klcc'?3:design==='trx'?4:5);
     const second=skylineGlass(windows,design==='trx'?6:design==='merdeka'?7:5);
     function finish(color,emissive=0,metalness=.16){
-        const m=new T.MeshStandardMaterial({color,emissive,metalness,roughness:.34,side:T.DoubleSide,emissiveIntensity:getActiveSkyPreset().emissiveBoost});
+        const m=new T.MeshStandardMaterial({color,emissive,metalness,roughness:.34,side:T.DoubleSide,emissiveIntensity:.63*getActiveSkyPreset().emissiveBoost});
         if(emissive)windows.push(m);
         return m;
     }
