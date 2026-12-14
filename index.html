@@ -20,6 +20,10 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
     <style>
+        @media (max-width: 767.98px) {
+            :root { --glass-blur: 8px; }
+        }
+
         :root {
             --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-editorial: 'Newsreader', Georgia, serif;
@@ -91,8 +95,8 @@
 
         .hud-dossier-card {
             background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(18px) saturate(150%);
-            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(150%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(150%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             box-shadow: 0 22px 48px -14px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.06);
             transition: opacity 0.28s ease, transform 0.28s ease;
@@ -144,8 +148,8 @@
 
         .me-id-card {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
             border: 1.5px solid rgba(255, 255, 255, 0.98);
             border-radius: 24px;
             box-shadow: 0 24px 52px -14px rgba(15, 23, 42, 0.25), 0 4px 14px rgba(15, 23, 42, 0.08);
@@ -161,8 +165,8 @@
 
         .glance-main-card {
             background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 24px;
             box-shadow: 0 24px 55px -16px rgba(15, 23, 42, 0.20), 0 6px 18px rgba(15, 23, 42, 0.06);
@@ -389,8 +393,8 @@
 
         .cred-outer-panel {
             background: rgba(249, 245, 238, 0.94);
-            backdrop-filter: blur(18px) saturate(140%);
-            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 26px;
             box-shadow: 0 26px 60px -16px rgba(15, 23, 42, 0.24), 0 6px 20px rgba(15, 23, 42, 0.06);
@@ -484,8 +488,8 @@
 
         .act-outer-panel {
             background: rgba(244, 242, 248, 0.93);
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
             border: 1px solid rgba(255, 255, 255, 0.96);
             border-radius: 26px;
             box-shadow: 0 26px 60px -16px rgba(15, 23, 42, 0.24), 0 6px 20px rgba(15, 23, 42, 0.06);
@@ -527,8 +531,8 @@
 
         .notes-outer-panel {
             background: rgba(244, 243, 249, 0.92);
-            backdrop-filter: blur(18px) saturate(145%);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(145%);
             border: 1px solid rgba(255, 255, 255, 0.96);
             border-radius: 26px;
             box-shadow: 0 26px 60px -16px rgba(15, 23, 42, 0.24), 0 6px 20px rgba(15, 23, 42, 0.06);
@@ -675,8 +679,8 @@
 
         #contactShowcaseStage {
             background: radial-gradient(circle at 82% 24%, rgba(56, 78, 168, 0.28) 0%, rgba(26, 25, 66, 0.96) 52%, rgba(20, 19, 54, 0.98) 100%);
-            backdrop-filter: blur(18px) saturate(140%);
-            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
+            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
         }
 
         /* ======================================================================
@@ -6745,7 +6749,7 @@
             let boundaryDelta = 0;
             let boundaryResetTimer = null;
             let lastTransitionAt = 0;
-            const TRANSITION_COOLDOWN_MS = 1750;
+            const TRANSITION_COOLDOWN_MS = 1000;
             const BOUNDARY_THRESHOLD = 190;
 
             window.addEventListener('wheel', (e) => {
