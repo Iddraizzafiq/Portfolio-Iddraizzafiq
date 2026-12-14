@@ -6494,8 +6494,8 @@
             if (THREE.GLTFLoader) {
                 new THREE.GLTFLoader().load('assets/klcc.glb', (gltf) => {
                     const model = gltf.scene;
-                    const buildings = model.getObjectByName('klcc.osm_buildings');
-                    const towers = model.getObjectByName('Menara Berkembar Petronas');
+                    const buildings = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName('klcc.osm_buildings'));
+                    const towers = model.getObjectByName(THREE.PropertyBinding.sanitizeNodeName('Menara Berkembar Petronas'));
                     if (!buildings || !towers) return;
                     model.updateMatrixWorld(true);
                     const towerBox = new THREE.Box3().setFromObject(towers);
