@@ -390,7 +390,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
         city.add(car); return car;
     });
     const scarlet=finish(0xe32236,0x6b0c10);
-    const flyers=sample(5,(_,i)=>{
+    const flyers=sample(3,(_,i)=>{
         const car=new T.Group(), paint=[scarlet,pearl,blue,scarlet,pearl][i];
         pod(car,paint,0,0,0,1.68,.36,.77);
         pod(car,ink,0,-.16,0,1.51,.26,.68);

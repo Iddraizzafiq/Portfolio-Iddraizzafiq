@@ -15,7 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="assets/lestari.js?v=portal"></script>
+    <script src="assets/lestari.js?v=space"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
@@ -990,6 +990,23 @@
         }
         @media(max-height:550px) and (max-width:740px) { .gate-head { display:none; } }
         @media(prefers-reduced-motion:reduce) { .gate-enter { transition:none; } }
+
+        #klPortalIntro { background:#030812; }
+        .gate-land { mask-image:none; -webkit-mask-image:none; background-color:#030812;
+          background-image:radial-gradient(1px 1px at 12% 21%,#fff 90%,transparent),radial-gradient(1px 1px at 75% 34%,#e2edff 90%,transparent),radial-gradient(1px 1px at 38% 65%,#fff 90%,transparent),radial-gradient(1px 1px at 65% 75%,#b7d9fa 90%,transparent),radial-gradient(ellipse at 50% 80%,#142b46,#030812 70%);
+          background-size:173px 163px,233px 217px,127px 137px,307px 251px,100% 100%; }
+        .planet { position:absolute; width:140vw; height:140vw; left:-20vw; top:67%; border-radius:50%;
+          background:radial-gradient(ellipse at 50% 0%,#b8e3f5 0%,#4d84a4 5%,#24506a 19%,#112b45 40%,#030b19 70%);
+          border-top:2px solid #b4e8ff; box-shadow:0 -8px 36px #8bcaff88,inset 0 22px 55px #b8e4f655; }
+        .gate-rim,.gate-hit { display:none; }
+        .gate-copy h1 { bottom:auto; top:27%; font:800 clamp(42px,8vw,95px)/1 var(--font-display); letter-spacing:.12em; }
+        .gate-copy h1 em { font-style:normal; color:#eef6ff; }
+        .space-subtitle { position:absolute; top:42%; width:100%; color:#9cabc1; letter-spacing:.19em; font:600 10px var(--font-code); }
+        .gate-actions { top:54%; }
+        .gate-enter { background:#493e30; color:white; border:2px solid #edc978; letter-spacing:.12em; text-transform:uppercase; box-shadow:0 0 26px #edc97844; }
+        .gate-enter:hover { background:#695739; }
+        .gate-hint { color:#a3b1c5; }
+        @media(max-width:640px) { .gate-copy h1 { top:31%; bottom:auto; font-size:clamp(31px,9vw,58px); letter-spacing:.05em; } .space-subtitle { top:42%; } .gate-actions { top:52%; } .planet { width:230vw;height:230vw;left:-65vw;top:70%; } }
         .gate-land { z-index:4; }
         .gate-rim { z-index:5; }
         .gate-rim.gate-shaft { z-index:3; }
@@ -2306,7 +2323,7 @@
         function renderPortalIntro() {
             const portal = document.getElementById('klPortalIntro');
             portal.innerHTML = `
-                <div class="gate-land" aria-hidden="true">${surfaceContours()}</div>
+                <div class="gate-land" aria-hidden="true"><div class="planet"></div></div>
                 <div class="gate-rim" aria-hidden="true"></div>
                 <div class="gate-rim gate-shaft" aria-hidden="true"></div>
                 <div class="gate-rim gate-lip" aria-hidden="true"></div>
@@ -2321,7 +2338,7 @@
                         </span>
                         <span class="gate-time">${getMalaysiaTimeState().formattedTime}</span>
                     </div>
-                    <h1>Lestari <em>2050</em></h1>
+                    <h1>LESTARI <em>2050</em></h1><p class="space-subtitle">MUHAMMAD I D D R A &nbsp; · &nbsp; PORTFOLIO</p>
                     <div class="gate-actions">
                         <button type="button" onclick="enterKlPortal()" class="gate-enter">
                             Enter the city
@@ -5799,7 +5816,7 @@
             const highwayAsphalt = new THREE.MeshStandardMaterial({ color: 0x4b535b, roughness: 0.93, side: THREE.DoubleSide });
             const highwayWhite = new THREE.MeshBasicMaterial({ color: 0xd8dee1 });
             const highwayYellow = new THREE.MeshBasicMaterial({ color: 0xd8bc77 });
-            const highwayHalfLength = 128, highwayStep = 2;
+            const highwayHalfLength = 42, highwayStep = 2;
             function highwayCenter(x) {
                 const bend = Math.max(0, Math.abs(x) - 45);
                 return -18 + bend * bend * 0.0035;
@@ -5861,7 +5878,7 @@
                 }
                 salomaHighway.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 128, 0.12, 4, false), highwayConcrete));
             });
-            for (let x = -112; x <= 112; x += 16) {
+            for (let x = -32; x <= 32; x += 16) {
                 const z = highwayCenter(x), groundY = valleyHeight(x, z);
                 const height = Math.max(0.3, highwayHeight(x) - groundY - 0.15);
                 const pier = new THREE.Mesh(new THREE.BoxGeometry(0.65, height, 0.7), highwayConcrete);
@@ -6392,7 +6409,7 @@
             ];
             // Warm headlamps and small electric taxis for the lower streets.
             for(const [lane,dir,color] of [[15.3,1,0xffb731],[16.34,-1,0x23c3d8],[-2.88,1,0xf04a47],[-2.09,-1,0xf7faff]]){
-                for(let i=0;i<4;i++)vehicleSpecs.push({axis:'x',lane,dir,color,speed:lane>0?5.2:dir>0?6.8:5.9,pos:-25+14*i+(dir<0?4:0)});
+                for(let i=0;i<3;i++)vehicleSpecs.push({axis:'x',lane,dir,color,speed:lane>0?5.2:dir>0?6.8:5.9,pos:-25+14*i+(dir<0?4:0)});
             }
             const sedanGlass = new THREE.MeshStandardMaterial({color:0x142e46,roughness:.17});
             const headlights = new THREE.MeshBasicMaterial({color:0xffedba});
@@ -6532,7 +6549,7 @@
             const clock = new THREE.Clock();
             // Simulate one continuous timeline across all the city animations.
             // Cap the step after resuming a hidden tab to avoid sudden jumps.
-            const sceneryRate = .75, carRate = .65;
+            const sceneryRate = .48, carRate = .32;
             let elapsed = 0;
 
 
@@ -6596,7 +6613,7 @@
                     if (s.axis === 'x') {
                         v.mesh.position.x += carStep * s.speed * s.dir;
                         const onHighway = s.lane < -14;
-                        const limit = onHighway ? 100 : 29.6;
+                        const limit = onHighway ? 40 : 29.6;
                         if (v.mesh.position.x > limit) v.mesh.position.x = -limit;
                         if (v.mesh.position.x < -limit) v.mesh.position.x = limit;
                         if (onHighway) {
