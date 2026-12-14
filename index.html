@@ -2067,14 +2067,14 @@
                 name: "DUSK",
                 top: "#263159",
                 upper: "#5c4d7d",
-                mid: "#b56576",
-                bot: "#eaac8b",
+                mid: "#bf6972",
+                bot: "#ffb780",
                 fog: "#8d6b86",
                 sunColor: 0xff9e7d,
                 sunIntensity: 0.85,
                 hemiSky: 0xc4b5fd,
                 hemiGround: 0x334155,
-                emissiveBoost: 0.68,
+                emissiveBoost: 0.72,
                 dot: "#ec4899"
             },
             NIGHT: {
@@ -2093,7 +2093,7 @@
             }
         };
 
-        const SKY_MODE_ORDER = ['AUTO', 'DAY', 'GOLDEN', 'NIGHT'];
+        const SKY_MODE_ORDER = ['AUTO', 'DAY', 'GOLDEN', 'NIGHT', 'DUSK'];
         let currentSkyModeIdx = 0;
 
         function getMalaysiaTimeState() {
@@ -2403,7 +2403,7 @@
             { theta: 0.32, phi: 1.17, radius: 48, target: [-12, 13, -10], duration: 12 },
             { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
             { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
-            { theta: 2.50, phi: 0.90, radius: 78, target: [0, 15, 0], duration: 13 }
+            { theta: 3.433, phi: 1.30, radius: 67, target: [0, 19, -1], duration: 13 }
         ];
         function restartCityFinale() {
             finaleStartedAt = performance.now();
@@ -5293,116 +5293,6 @@
             return tex;
         }
 
-        function createMerdekaFacetedTowerGeometry(rings, diagonalModes) {
-            const geo = new THREE.BufferGeometry();
-            const positions = [];
-            const normals = [];
-            const uvs = [];
-            const creaseEdges = [];
-
-            const vA = new THREE.Vector3();
-            const vB = new THREE.Vector3();
-            const vC = new THREE.Vector3();
-            const e1 = new THREE.Vector3();
-            const e2 = new THREE.Vector3();
-            const nVec = new THREE.Vector3();
-            const centroid = new THREE.Vector3();
-            const outDir = new THREE.Vector3();
-
-            function pushFacetTriangle(p0, p1, p2, forceUpNormal) {
-                vA.set(p0[0], p0[1], p0[2]);
-                vB.set(p1[0], p1[1], p1[2]);
-                vC.set(p2[0], p2[1], p2[2]);
-
-                e1.subVectors(vB, vA);
-                e2.subVectors(vC, vA);
-                nVec.crossVectors(e1, e2);
-
-                if (forceUpNormal) {
-                    if (nVec.y < 0) {
-                        const tmp = vB.clone();
-                        vB.copy(vC);
-                        vC.copy(tmp);
-                        nVec.negate();
-                    }
-                } else {
-                    centroid.copy(vA).add(vB).add(vC).multiplyScalar(1 / 3);
-                    outDir.set(centroid.x, 0, centroid.z);
-                    if (nVec.dot(outDir) < 0) {
-                        const tmp = vB.clone();
-                        vB.copy(vC);
-                        vC.copy(tmp);
-                        nVec.negate();
-                    }
-                }
-
-                nVec.normalize();
-
-                // Project planar UVs along each facet's horizontal width & height to avoid distortion
-                const uScale = 4.1;
-                const vScale = 4.2;
-                const verts = [vA, vB, vC];
-                verts.forEach((v) => {
-                    positions.push(v.x, v.y, v.z);
-                    normals.push(nVec.x, nVec.y, nVec.z);
-                    const uCoord = (Math.abs(nVec.x) > Math.abs(nVec.z) ? v.z : v.x) * uScale;
-                    uvs.push(uCoord, v.y * vScale);
-                });
-            }
-
-            let sideVertexCount = 0;
-            const ringCount = rings.length;
-            const sides = rings[0].length;
-
-            for (let r = 0; r < ringCount - 1; r++) {
-                const lower = rings[r];
-                const upper = rings[r + 1];
-                const diagPattern = diagonalModes[r] || [];
-
-                for (let i = 0; i < sides; i++) {
-                    const next = (i + 1) % sides;
-                    const b0 = lower[i];
-                    const b1 = lower[next];
-                    const t0 = upper[i];
-                    const t1 = upper[next];
-
-                    const flipDiag = diagPattern[i] !== undefined ? diagPattern[i] : ((r + i) % 2 === 0);
-                    if (flipDiag) {
-                        pushFacetTriangle(b0, b1, t1, false);
-                        pushFacetTriangle(b0, t1, t0, false);
-                        creaseEdges.push([b0, t1]);
-                    } else {
-                        pushFacetTriangle(b0, b1, t0, false);
-                        pushFacetTriangle(b1, t1, t0, false);
-                        creaseEdges.push([b1, t0]);
-                    }
-                    sideVertexCount += 6;
-
-                    // Record vertical spine & horizontal ring fold creases
-                    creaseEdges.push([b0, t0]);
-                    if (r > 0) creaseEdges.push([b0, b1]);
-                }
-            }
-
-            // Asymmetric beveled crystalline roof cap
-            const topRing = rings[ringCount - 1];
-            let capVertexCount = 0;
-            for (let i = 1; i < sides - 1; i++) {
-                pushFacetTriangle(topRing[0], topRing[i], topRing[i + 1], true);
-                capVertexCount += 3;
-            }
-            for (let i = 0; i < sides; i++) {
-                creaseEdges.push([topRing[i], topRing[(i + 1) % sides]]);
-            }
-
-            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-            geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-            geo.addGroup(0, sideVertexCount, 0);
-            geo.addGroup(sideVertexCount, capVertexCount, 1);
-            return { geometry: geo, creaseEdges };
-        }
-
         function createTrxCrownTexture() {
             const c = document.createElement('canvas');
             c.width = 256;
@@ -6202,164 +6092,8 @@
             merdekaGroup.position.set(0.5, 0.14, 2.62);
 
             merdekaGroup.name = "Merdeka 118";
-            const merdekaGlassMat = skylineGlass(windowMaterials, 2);
-            const merdekaRoofMat = new THREE.MeshStandardMaterial({
-                color: 0x1e3a5f,
-                roughness: 0.28,
-                metalness: 0.62,
-                flatShading: true
-            });
-            const merdekaSteelMat = new THREE.MeshStandardMaterial({
-                color: 0xcbd5e1,
-                roughness: 0.28,
-                metalness: 0.72
-            });
-            const merdekaDarkSteelMat = new THREE.MeshStandardMaterial({
-                color: 0x7f939f,
-                roughness: 0.34,
-                metalness: 0.68
-            });
-            const merdekaMaterials = [merdekaGlassMat, merdekaRoofMat];
-
-            // The tower sits on its own landscaped base, built in buildLestari.
-
-            // 6 sculptural cross-section rings (each vertex is [x, y, z])
-            // Vertex 0 & 1 form the razor-straight vertical spire spine (+X, -Z),
-            // while vertices 2..5 alternate gently in/out to form Merdeka 118's signature crystalline folds.
-            const merdekaRings = [
-                // Ring 0: Ground tower footprint (y = 0.85)
-                [
-                    [ 1.35,  0.85, -1.25],
-                    [ 1.78,  0.85,  0.55],
-                    [ 0.35,  0.85,  2.10],
-                    [-1.65,  0.85,  1.65],
-                    [-2.05,  0.85, -0.35],
-                    [-0.45,  0.85, -1.85]
-                ],
-                // Ring 1: Lower-mid waist pinch (y = 8.4)
-                [
-                    [ 1.24,  8.40, -1.10],
-                    [ 1.56,  8.40,  0.42],
-                    [ 0.20,  8.40,  1.62],
-                    [-1.28,  8.40,  1.28],
-                    [-1.58,  8.40, -0.32],
-                    [-0.38,  8.40, -1.52]
-                ],
-                // Ring 2: Mid-height crystalline diamond flare on left silhouette (y = 14.8)
-                [
-                    [ 1.18, 14.80, -1.02],
-                    [ 1.44, 14.80,  0.34],
-                    [ 0.32, 14.80,  1.68],
-                    [-1.44, 14.80,  1.38],
-                    [-1.36, 14.80, -0.22],
-                    [-0.30, 14.80, -1.36]
-                ],
-                // Ring 3: Upper-mid inward facet fold (y = 20.6)
-                [
-                    [ 1.12, 20.60, -0.94],
-                    [ 1.30, 20.60,  0.26],
-                    [ 0.14, 20.60,  1.32],
-                    [-1.18, 20.60,  1.06],
-                    [-1.34, 20.60, -0.18],
-                    [-0.26, 20.60, -1.18]
-                ],
-                // Ring 4: Upper observation deck shoulder (y = 25.4)
-                [
-                    [ 1.06, 25.40, -0.88],
-                    [ 1.22, 25.40,  0.20],
-                    [ 0.18, 25.40,  1.16],
-                    [-1.08, 25.40,  0.94],
-                    [-1.12, 25.40, -0.14],
-                    [-0.20, 25.40, -1.06]
-                ],
-                // Ring 5: Asymmetric beveled crystalline crown (highest at spine, sloped down toward left)
-                [
-                    [ 1.02, 27.95, -0.82],
-                    [ 1.14, 27.65,  0.14],
-                    [ 0.12, 26.85,  0.96],
-                    [-0.98, 26.55,  0.78],
-                    [-0.96, 26.95, -0.12],
-                    [-0.14, 27.45, -0.94]
-                ]
-            ];
-
-            // Diagonal crease orientations per tier to recreate the tall bold diamond triangles in the photo
-            const merdekaDiagModes = [
-                [false, true,  false, true,  false, true],
-                [true,  false, true,  false, true,  false],
-                [false, true,  true,  false, true,  false],
-                [true,  false, false, true,  false, true],
-                [false, true,  false, true,  false, true]
-            ];
-
-            const merdekaBuild = createMerdekaFacetedTowerGeometry(merdekaRings, merdekaDiagModes);
-            const merdekaTowerMesh = new THREE.Mesh(merdekaBuild.geometry, merdekaMaterials);
-            merdekaTowerMesh.castShadow = true;
-            merdekaTowerMesh.receiveShadow = true;
-            merdekaGroup.add(merdekaTowerMesh);
-
-            // Crisp architectural metallic crease lines emphasizing the origami facets
-            const creaseMat = new THREE.LineBasicMaterial({
-                color: 0xdbeafe,
-                transparent: true,
-                opacity: 0.19
-            });
-            const creasePts = [];
-            merdekaBuild.creaseEdges.forEach(([a, b]) => {
-                creasePts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
-            });
-            const creaseGeo = new THREE.BufferGeometry();
-            creaseGeo.setAttribute('position', new THREE.Float32BufferAttribute(creasePts, 3));
-            merdekaGroup.add(new THREE.LineSegments(creaseGeo, creaseMat));
-
-            // Satin edge folded along the slanted crown into the off-centre spire.
-            const shoulder = merdekaRings[5].map(p => new THREE.Vector3(...p));
-            const edgeBeam = (a,b,r) => {
-                const d=b.clone().sub(a);
-                const beam=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),merdekaSteelMat);
-                beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
-                beam.position.lerpVectors(a,b,.5);
-                merdekaGroup.add(beam);
-            };
-            shoulder.forEach((a,i)=>edgeBeam(a,shoulder[(i+1)%shoulder.length],.042));
-            for(const i of [0,2,4])for(let j=1;j<merdekaRings.length;j++){
-                edgeBeam(new THREE.Vector3(...merdekaRings[j-1][i]),new THREE.Vector3(...merdekaRings[j][i]),.031);
-            }
-            // Signature Offset Needle Spire rising straight from the tall vertical spine (+X, -Z)
-            const spireX = 0.78;
-            const spireZ = -0.34;
-
-            // Spire base collar & faceted transition sleeve
-            const spireBaseSleeve = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.24, 0.42, 2.2, 6),
-                merdekaDarkSteelMat
-            );
-            spireBaseSleeve.position.set(spireX, 28.45, spireZ);
-            spireBaseSleeve.castShadow = true;
-            merdekaGroup.add(spireBaseSleeve);
-
-            // Mid tapered graphite-steel spire mast
-            const spireMid = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.11, 0.24, 4.4, 8),
-                merdekaDarkSteelMat
-            );
-            spireMid.position.set(spireX, 31.75, spireZ);
-            spireMid.castShadow = true;
-            merdekaGroup.add(spireMid);
-
-            // Upper slender silver needle tip
-            const spireTip = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.025, 0.11, 3.85, 8),
-                merdekaSteelMat
-            );
-            spireTip.position.set(spireX, 35.85, spireZ);
-            merdekaGroup.add(spireTip);
-
-            // Aviation warning beacons along the offset needle spire
-            registerAviationBeacon(merdekaGroup, spireX, 30.8, spireZ, 0.0);
-            registerAviationBeacon(merdekaGroup, spireX, 34.4, spireZ, 0.6);
-            registerAviationBeacon(merdekaGroup, spireX, 37.85, spireZ, 1.2);
-
+            skylineLab(merdekaGroup,windowMaterials,'merdeka');
+            registerAviationBeacon(merdekaGroup,.78,37.85,-.34,1.2);
             cityGroup.add(merdekaGroup);
 
             // ======================================================================
@@ -6391,7 +6125,7 @@
             const defaultSpan = 5.931;
             frame.position.copy(klccGroup.position);
             frame.rotation.y = .70968;
-            skylineLab(frame, windowMaterials, false, defaultSpan);
+            skylineLab(frame, windowMaterials, 'klcc', defaultSpan);
             [-.5,.5].forEach((side,i) => registerAviationBeacon(frame, side * defaultSpan, 25.11, 0, i * .8));
             cityGroup.add(frame);
 
@@ -6458,7 +6192,7 @@
             const trxGroup = new THREE.Group();
             trxGroup.position.set(12.8, 0.14, -10.2);
 
-            skylineLab(trxGroup,windowMaterials,true);
+            skylineLab(trxGroup,windowMaterials,'trx');
             registerAviationBeacon(trxGroup,0,22.16,0,1.5);
             cityGroup.add(trxGroup);
 
@@ -6636,6 +6370,15 @@
                 { axis: 'z', lane: -5.5,  dir: 1,  speed: 5.6, color: 0xfacc15, pos: -20 },
                 { axis: 'z', lane: 6.5,   dir: -1, speed: 6.1, color: 0x38bdf8, pos: 22 }
             ];
+            // Warm headlamps and small electric taxis for the lower streets.
+            for(const [lane,dir,color] of [[15.3,1,0xffb731],[16.34,-1,0x23c3d8],[-2.88,1,0xf04a47],[-2.09,-1,0xf7faff]]){
+                for(let i=0;i<4;i++)vehicleSpecs.push({axis:'x',lane,dir,color,speed:lane>0?5.2:dir>0?6.8:5.9,pos:-25+14*i+(dir<0?4:0)});
+            }
+            const sedanGlass = new THREE.MeshStandardMaterial({color:0x142e46,roughness:.17});
+            const headlights = new THREE.MeshBasicMaterial({color:0xffedba});
+            const taillights = new THREE.MeshBasicMaterial({color:0xff4730});
+            const cabinGeometry = new THREE.BoxGeometry(.74,.21,.56);
+            const lampGeometry = new THREE.BoxGeometry(.05,.095,.44);
             vehicleSpecs.forEach(vs => {
                 const vMesh = new THREE.Mesh(
                     vs.axis === 'x' ? new THREE.BoxGeometry(1.35, 0.45, 0.68) : new THREE.BoxGeometry(0.68, 0.45, 1.35),
@@ -6646,6 +6389,16 @@
                     vs.axis === 'x' && vs.lane < -14 ? 1.125 : 0.38,
                     vs.axis === 'x' ? vs.lane : vs.pos
                 );
+                const detail=new THREE.Group();
+                if(vs.axis==='z')detail.rotation.y=-Math.PI/2;
+                const cabin=new THREE.Mesh(cabinGeometry,sedanGlass);
+                cabin.position.y=.23;detail.add(cabin);
+                for(const end of [-1,1]){
+                    const lamp=new THREE.Mesh(lampGeometry,end===vs.dir?headlights:taillights);
+                    lamp.position.set(end*.68,.07,0);
+                    detail.add(lamp);
+                }
+                vMesh.add(detail);
                 cityGroup.add(vMesh);
                 vehicles.push({ mesh: vMesh, spec: vs });
             });
