@@ -75,26 +75,10 @@
             background: #102033 url('assets/lestari-dusk.jpg?v=island') center / cover no-repeat;
         }
 
-        /* Custom Thin Scrollbars for Editorial Cards */
-        .daylight-scroll {
-            user-select: text;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(30, 58, 138, 0.28) transparent;
-        }
-
-        .daylight-scroll::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-
-        .daylight-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .daylight-scroll::-webkit-scrollbar-thumb {
-            background: rgba(30, 58, 138, 0.28);
-            border-radius: 9999px;
-        }
+        /* Keep all content scrollable without showing scrollbar tracks or thumbs. */
+        * { scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        .daylight-scroll { user-select: text; }
 
         /* Top & Bottom Frosted Glass HUD Bars */
         .hud-glass-bar {
