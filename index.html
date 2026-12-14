@@ -5286,59 +5286,6 @@
             return tex;
         }
 
-        function createMerdekaDiamondTexture() {
-            const c = document.createElement('canvas');
-            c.width = 256;
-            c.height = 256;
-            const ctx = c.getContext('2d');
-
-            // Deep reflective sapphire-steel glass gradient matching Merdeka 118's curtain wall
-            const grad = ctx.createLinearGradient(0, 0, 180, 256);
-            grad.addColorStop(0, '#0c2344');
-            grad.addColorStop(0.38, '#174278');
-            grad.addColorStop(0.72, '#1f5a96');
-            grad.addColorStop(1, '#0d2647');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 256, 256);
-
-            // Subtle sky sheen streaks across glass panes
-            const sheen = ctx.createLinearGradient(0, 0, 256, 128);
-            sheen.addColorStop(0, 'rgba(186, 230, 253, 0.04)');
-            sheen.addColorStop(0.45, 'rgba(186, 230, 253, 0.22)');
-            sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0.05)');
-            sheen.addColorStop(1, 'rgba(147, 197, 253, 0.14)');
-            ctx.fillStyle = sheen;
-            ctx.fillRect(0, 0, 256, 256);
-
-            // Fine horizontal floor spandrels
-            for (let y = 0; y < 256; y += 12) {
-                ctx.fillStyle = y % 24 === 0 ? 'rgba(15, 23, 42, 0.36)' : 'rgba(148, 197, 253, 0.14)';
-                ctx.fillRect(0, y, 256, 2.2);
-            }
-
-            // Crisp triangular / Songket diamond curtain-wall mullions
-            ctx.strokeStyle = 'rgba(203, 225, 245, 0.32)';
-            ctx.lineWidth = 1.4;
-            for (let i = -256; i <= 512; i += 32) {
-                ctx.beginPath();
-                ctx.moveTo(i, 0);
-                ctx.lineTo(i + 256, 256);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(i, 0);
-                ctx.lineTo(i - 256, 256);
-                ctx.stroke();
-            }
-
-            const tex = new THREE.CanvasTexture(c);
-            tex.wrapS = THREE.RepeatWrapping;
-            tex.wrapT = THREE.RepeatWrapping;
-            return tex;
-        }
-        // Faceted Crystalline Tower Geometry for Merdeka 118
-        // Builds flat-shaded interlocking triangular glass facets with guaranteed outward normals
-        // and clean per-triangle planar UVs so light glints sharply across each sculptural fold.
         function createMerdekaFacetedTowerGeometry(rings, diagonalModes) {
             const geo = new THREE.BufferGeometry();
             const positions = [];
@@ -5385,8 +5332,8 @@
                 nVec.normalize();
 
                 // Project planar UVs along each facet's horizontal width & height to avoid distortion
-                const uScale = 0.34;
-                const vScale = 0.14;
+                const uScale = 4.1;
+                const vScale = 4.2;
                 const verts = [vA, vB, vC];
                 verts.forEach((v) => {
                     positions.push(v.x, v.y, v.z);
@@ -6195,14 +6142,14 @@
 
             function registerAviationBeacon(parentObj, x, y, z, phaseOffset) {
                 const bulb = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.11, 10, 10),
+                    new THREE.SphereGeometry(0.08, 10, 10),
                     new THREE.MeshBasicMaterial({ color: 0xff2a2a })
                 );
                 bulb.position.set(x, y, z);
                 parentObj.add(bulb);
 
                 const halo = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.32, 12, 12),
+                    new THREE.SphereGeometry(0.205, 12, 12),
                     new THREE.MeshBasicMaterial({
                         color: 0xff4d4d,
                         transparent: true,
@@ -6222,19 +6169,8 @@
             const merdekaGroup = new THREE.Group();
             merdekaGroup.position.set(0.5, 0.14, 3.2);
 
-            const merdekaDiamondTex = createMerdekaDiamondTexture();
-            const merdekaEmit = createSimCityEmissiveTexture(41);
-            const merdekaGlassMat = new THREE.MeshStandardMaterial({
-                map: merdekaDiamondTex,
-                emissiveMap: merdekaEmit,
-                emissive: new THREE.Color(0x93c5fd),
-                emissiveIntensity: 0.24,
-                roughness: 0.14,
-                metalness: 0.58,
-                flatShading: true
-            });
-            windowMaterials.push(merdekaGlassMat);
-
+            merdekaGroup.name = "Merdeka 118";
+            const merdekaGlassMat = skylineGlass(windowMaterials, 2);
             const merdekaRoofMat = new THREE.MeshStandardMaterial({
                 color: 0x1e3a5f,
                 roughness: 0.28,
@@ -6247,7 +6183,7 @@
                 metalness: 0.72
             });
             const merdekaDarkSteelMat = new THREE.MeshStandardMaterial({
-                color: 0x1e293b,
+                color: 0x7f939f,
                 roughness: 0.34,
                 metalness: 0.68
             });
@@ -6342,7 +6278,7 @@
             const creaseMat = new THREE.LineBasicMaterial({
                 color: 0xdbeafe,
                 transparent: true,
-                opacity: 0.42
+                opacity: 0.19
             });
             const creasePts = [];
             merdekaBuild.creaseEdges.forEach(([a, b]) => {
@@ -6352,21 +6288,19 @@
             creaseGeo.setAttribute('position', new THREE.Float32BufferAttribute(creasePts, 3));
             merdekaGroup.add(new THREE.LineSegments(creaseGeo, creaseMat));
 
-            // Glowing upper observation deck ribbon near the slanted crown (118 Skydeck)
-            const skydeckBand = new THREE.Mesh(
-                new THREE.CylinderGeometry(1.18, 1.24, 0.34, 6),
-                new THREE.MeshStandardMaterial({
-                    color: 0xe0f2fe,
-                    emissive: 0xbae6fd,
-                    emissiveIntensity: 0.55,
-                    roughness: 0.18,
-                    metalness: 0.5
-                })
-            );
-            skydeckBand.position.set(0.04, 25.55, -0.02);
-            skydeckBand.rotation.y = Math.PI / 6;
-            merdekaGroup.add(skydeckBand);
-
+            // Satin edge folded along the slanted crown into the off-centre spire.
+            const shoulder = merdekaRings[5].map(p => new THREE.Vector3(...p));
+            const edgeBeam = (a,b,r) => {
+                const d=b.clone().sub(a);
+                const beam=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),merdekaSteelMat);
+                beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+                beam.position.lerpVectors(a,b,.5);
+                merdekaGroup.add(beam);
+            };
+            shoulder.forEach((a,i)=>edgeBeam(a,shoulder[(i+1)%shoulder.length],.042));
+            for(const i of [0,2,4])for(let j=1;j<merdekaRings.length;j++){
+                edgeBeam(new THREE.Vector3(...merdekaRings[j-1][i]),new THREE.Vector3(...merdekaRings[j][i]),.031);
+            }
             // Signature Offset Needle Spire rising straight from the tall vertical spine (+X, -Z)
             const spireX = 0.78;
             const spireZ = -0.34;

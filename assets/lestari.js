@@ -8,10 +8,10 @@ function buildLestari(city, lots, menara, lights, beacon) {
         return m;
     }
     const pearl = finish(0xfff9e9), ink = finish(0x172441), gold = finish(0xffb538, 0xb14b08);
-    const neon = finish(0x80fcff,0x1edbff), pink = finish(0xff79ce,0xe827a1);
-    const blue = finish(0x0657b8,0x001b55), violet = finish(0x65117f,0x540565);
+    const neon = finish(0xa6ccda,0x296d85), pink = finish(0xae94a5,0x5a2e40);
+    const blue = finish(0x0657b8,0x001b55);
     const foliage = [0x13814b,0x48bb49,0x9dd635,0x046046].map(c=>finish(c));
-    const glass = [0x0794bb,0x1358ac,0x169992,0x2c387d].map(c=>finish(c,0x031639));
+    const glass = [0x36798b,0x416888,0x407c79,0x48597b].map(c=>finish(c,0x031639));
     // Combine static surfaces per material, including all small metal ribs.
     function add(geo, mat, x=0,y=0,z=0, sx=1,sy=1,sz=1) {
         if (!batches.has(mat)) batches.set(mat,{p:[],n:[],i:[]});
@@ -83,7 +83,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
         tube(rim(1),.065,neon,true,40);
         disk(x,h+.39,z,r*.59,.38,foliage[3]);
         sample(18,(u,i)=>shrub(new V(x+r*.44*cos(tau*u),h+.57,z+r*.44*sin(tau*u)),.37+.17*cos(7*i),i+id));
-        if(h>17) {
+        if(h>19) {
             disk(x,h+1.53,z,.064,2,pearl,.022);
             beacon(city,x,h+2.58,z,id);
         }
@@ -99,6 +99,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
     for(const z of [-22.12,-4.48,14.4,22.6]){
         for(let j=0;j<115;j++){
             const x=-36+j*.63;
+            if(z===14.4 && Math.abs(x-.5)<2.6)continue;
             if([-20,-5.5,6.5,21].some(v=>Math.abs(x-v)<1.6))continue;
             shrub(new V(x,.34,z),.35+.095*sin(j*17),j);
         }
@@ -134,6 +135,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
     }
     for(let i=0;i<19;i++){
         const u=i/19, p=rail(u,0,0);
+        if(p.z>12 && Math.abs(p.x-.5)<6.25)continue;
         if(Math.abs(p.z+2.5)<1 && [-5.5,6.5].some(x=>Math.abs(x-p.x)<1.6))continue;
         const edge=p.z<0? -1.65 : p.z>11 ? .85 : 0;
         const base=rail(u,edge,-5.1);
@@ -141,45 +143,113 @@ function buildLestari(city, lots, menara, lights, beacon) {
         tube([base,base.clone().add(new V(0,2.5,0)),rail(u,0,-.35)],.205,pearl);
         disk(base.x,.38,base.z,.43,.5,ink,.26);
     }
-    // Faceted orchid conservatory and scalloped blue station roof.
-    const dx=-1.35,dz=9.55, orchid=finish(0xa027a1,0x731752);
-    disk(dx,.83,dz,3.16,1.4,pearl,3.45);
-    disk(dx,1.65,dz,3.5,.36,ink);
-    disk(dx,1.84,dz,3.5,.08,pink);
-    const dome=(a,t)=>new V(dx+3.44*cos(t*PI/2)*cos(a),1.88+7.2*sin(t*PI/2),dz+3.44*cos(t*PI/2)*sin(a));
-    for(let k=0;k<6;k++){
-        const ring=j=>sample(16,u=>dome(tau*(u+j/32),j/6));
-        surface([ring(k),ring(k+1)],k%2?violet:orchid);
-        tube(ring(k),.042,ink,true,16);
-        for(let j=0;j<16;j++)for(const s of [-1,1]){
-            const a=(j+k/2)*tau/16;
-            tube([dome(a,k/6),dome(a+s*PI/16,(k+1)/6)],.039,s<0?pink:ink,false,1);
+    // One cross-axis runs from Merdeka's lobby through the atrium to the train.
+    const dx=.5, dz=8.5, trackZ=13.1, platformY=5.25;
+    const satin=finish(0xb6c7ce), slate=finish(0x294254,0x06101e);
+    const glazing=finish(0x446778,0x254251), roofGlass=finish(0x49768e,0x16364b);
+    const lilac=finish(0x6a7290,0x2b263e), skylit=finish(0x8095ac,0x272b44);
+    const block=(x,y,z,w,h,d,m)=>add(new T.BoxGeometry(w,h,d),m,x,y,z);
+    // Ground level lobby, entrance canopy and a continuous upper deck.
+    block(dx,.37,8.85,6.65,.46,6.28,satin);
+    block(dx,2.72,8.8,5.67,4.28,5.42,glazing);
+    for(const y of [1.06,2.62,4.78])block(dx,y,8.8,5.84,.125,5.6,satin);
+    for(const s of [-1,1]){
+        for(let k=0;k<8;k++)block(dx+s*2.856,2.76,6.1+.77*k,.075,4.3,.069,satin);
+        block(dx+s*3.1,2.25,8.76,.78,.13,4.9,pearl);
+        for(let i=0;i<3;i++)block(dx+s*(3.36+.23*i),.51-.15*i,8.75,.29,.18,2.8,satin);
+    }
+    // Street entrance below the station, with a recessed glazed vestibule.
+    const door=finish(0x21394b,0x143043), warm=finish(0xe4ded1,0xffce8f);
+    const front=11.55;
+    block(dx,.156,14.14,4.58,.032,3.05,satin);
+    for(let j=-4;j<=4;j++)block(dx+.651*j,3.61,front,.045,2.38,.08,satin);
+    for(const side of [-1,1]){
+        block(dx+side*1.83,1.57,front,1.48,1.94,.08,roofGlass);
+        block(dx+side*1.84,1.59,front+.05,.048,1.97,.065,satin);
+        block(dx+side*.52,1.55,front+.07,1.03,1.9,.11,door);
+        block(dx+side*.52,1.65,front+.136,.91,1.56,.04,glazing);
+        block(dx+side*.12,1.41,front+.175,.038,.37,.06,satin);
+        block(dx+side*1.08,1.58,front+.17,.11,2.0,.47,pearl);
+        for(const k of [-1,1])block(dx+side*4.18+.21*k,1.26,14.28,.36,2.22,.068,slate);
+        block(dx+side*4.18,2.48,14.31,.7,.083,.06,warm);
+    }
+    block(dx,2.69,front+.29,5.7,.15,1.11,satin);
+    block(dx,2.598,front+.78,4.97,.04,.06,warm);
+    for(let i=0;i<3;i++)block(dx,.52-i*.15,12.07+i*.28,4.58,.17,.32,satin);
+    function stationSign(x,y,z,w,h){
+        const canvas=document.createElement('canvas');
+        canvas.width=768;canvas.height=100;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#19303c';ctx.fillRect(0,0,768,100);
+        ctx.fillStyle='#91c7c7';ctx.fillRect(14,16,74,68);
+        ctx.fillStyle='#19303c';ctx.font='bold 46px Arial';ctx.fillText('M',32,66);
+        ctx.fillStyle='#ecf2f5';ctx.font='bold 50px Arial';ctx.fillText('MERDEKA 118',120,68);
+        ctx.fillStyle='#9bc1ca';ctx.font='38px Arial';ctx.fillText('STESEN',559,65);
+        const sign=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas)}));
+        sign.position.set(x,y,z);city.add(sign);
+    }
+    stationSign(dx,3.24,11.71,4.1,.535);
+    stationSign(dx,6.83,14.91,3.8,.495);
+    // A level glazed gallery joins the tower, central skylight and platform.
+    const start=4.16,end=12.13;
+    block(dx,platformY-.18,(start+end)/2,4.25,.36,end-start,pearl);
+    for(const s of [-1,1]){
+        for(const z of [5.29,11.13])block(dx+s*1.91,6.12,z,.08,1.74,2.11,glazing);
+        for(let j=0;j<=10;j++)block(dx+s*1.99,6.11,4.28+j*.768,.085,1.8,.072,satin);
+        block(dx+s*1.99,5.43,8.12,.12,.18,7.78,slate);
+    }
+    block(dx,7.02,8.04,4.3,.18,8.04,satin);
+    block(dx,7.135,8.04,3.55,.07,7.95,roofGlass);
+    for(let i=0;i<10;i++)block(dx,7.18,4.4+i*.8,3.6,.05,.06,satin);
+    // A low glazed dome stands on the shared concourse, clear of the track.
+    disk(dx,5.04,dz,3.16,.42,satin);
+    // Leave open portals on both ends of the passenger route.
+    for(const a of [0,PI]){
+        const wall=y=>sample(17,(_,k)=>new V(dx+2.9*cos(a+(k-8)*PI/24),y,dz+2.9*sin(a+(k-8)*PI/24)));
+        surface([wall(5.25),wall(6.92)],glazing,false);
+    }
+    disk(dx,6.96,dz,3.02,.16,slate);
+    disk(dx,7.09,dz,3.08,.15,pearl);
+    for(let k=0;k<24;k++) {
+        const a=k*tau/24;
+        if(Math.abs(cos(a))<.49)continue;
+        disk(dx+2.9*cos(a),6.1,dz+2.9*sin(a),.045,1.75,satin);
+    }
+    const dome=(a,t)=>new V(dx+2.95*cos(t*PI/2)*cos(a),7.16+2.53*sin(t*PI/2),dz+2.95*cos(t*PI/2)*sin(a));
+    for(let k=0;k<4;k++){
+        const ring=j=>sample(24,u=>dome(tau*(u+j/48),j/4));
+        surface([ring(k),ring(k+1)],k%2?skylit:lilac);
+        tube(ring(k),.035,slate,true,24);
+        for(let j=0;j<24;j++)for(const s of [-1,1]){
+            const a=(j+k/2)*tau/24;
+            tube([dome(a,k/4),dome(a+s*PI/24,(k+1)/4)],.026,slate,false,1);
         }
     }
-
-    add(new T.BoxGeometry(12,.34,3.15),pearl,4,5.08,13.1);
-    add(new T.BoxGeometry(12,.065,3.2),gold,4,4.95,13.1);
-    for(let k=0;k<5;k++){
-        const arch=t=>sample(21,(_,i)=>{
-            const a=i*PI/20, r=1.57+.43*sin(t*PI);
-            return new V(-2+2.4*(k+t)+.41*sin(a)*sin(t*PI),5.23+1.52*r*sin(a),13.1+r*cos(a));
-        });
-        surface(sample(9,(_,i)=>arch(i/8)),k%2?blue:glass[1],false);
-        tube(arch(0),.084,ink); tube(arch(.09),.046,neon); tube(arch(.48),.035,pearl);
-        if(k===4)tube(arch(1),.075,gold);
-    }
-    // The station concourse and its hanging gardens sit below the rail.
-    for (const x of [-1.4,3.4,9.4]) {
-        disk(x,2.53,13.1,.56,4.8,pearl,.29);
-        disk(x,4.53,13.1,.3,.76,pearl,1.18);
-    }
-    for (const s of [-1,1]){
-        add(new T.BoxGeometry(12,.28,.22),ink,4,4.89,13.1+s*1.53);
-        for(let j=0;j<53;j++){
-            const x=-1.86+j*.225;
-            for(let k=0;k<2+2*sin(j*8);k++)
-                shrub(new V(x,4.77-k*.15,13.1+s*1.58),.155,j+k);
+    // The long edge facing the atrium is open at the centre. The canopy runs
+    // into the gallery roof and the walkable deck stays outside the train path.
+    block(dx,5.04,trackZ,12.5,.42,3.56,pearl);
+    block(dx,4.86,trackZ,12.54,.12,3.6,slate);
+    for(const s of [-1,1]){
+        block(dx,5.235,trackZ+s*1.24,12.46,.04,.98,satin);
+        block(dx,5.265,trackZ+s*.79,12.46,.03,.055,pearl);
+        for(let k=0;k<=8;k++){
+            if(s<0&&Math.abs(k-4)<2)continue;
+            block(dx+(k-4)*1.53,6.16,trackZ+s*1.65,.09,1.82,.10,slate);
         }
+        block(dx,6.98,trackZ+s*1.65,12.5,.14,.18,satin);
+        block(dx,4.93,trackZ+s*1.78,12.5,.17,.1,slate);
+        for(let j=0;j<45;j++)shrub(new V(dx-6.05+j*.275,4.75,trackZ+s*1.74),.14+.032*sin(j),j);
+    }
+    const arch=u=>sample(25,(_,i)=>{
+        const a=i*PI/24;
+        return new V(dx+12.5*(u-.5),7.03+(1.04+.09*cos(u*tau*4))*sin(a),trackZ+1.84*cos(a));
+    });
+    surface(sample(49,(_,i)=>arch(i/48)),roofGlass,false);
+    for(let k=0;k<=8;k++)tube(arch(k/8),k%2?.025:.064,satin);
+    for(const s of [-1,1]){
+        block(dx+s*4.18,2.49,trackZ,1.02,4.7,2.33,glazing);
+        block(dx+s*4.18,4.62,trackZ,1.66,.38,2.8,satin);
+        for(const side of [-1,1])block(dx+s*4.18+side*.49,2.49,trackZ,.13,4.65,2.42,satin);
     }
     // A distant second belt keeps the city continuous beyond the central blocks.
     for(let j=0;j<86;j++){
@@ -214,8 +284,8 @@ function buildLestari(city, lots, menara, lights, beacon) {
         for(const x of [-.88,0,.88]) pod(car,pearl,x,.18,0,.055,.39,.62*Math.sqrt(1-x*x/2.5));
         city.add(car); return car;
     });
-    const scarlet=finish(0xe41830,0x420209);
-    const flyers=sample(5,(_,i)=>{
+    const scarlet=finish(0xaa4342,0x220805);
+    const flyers=sample(3,(_,i)=>{
         const car=new T.Group(), paint=[scarlet,pearl,blue,scarlet,pearl][i];
         pod(car,paint,0,0,0,1.48,.42,.78);
         pod(car,ink,-.12,.26,0,1.06,.52,.69);
@@ -229,7 +299,7 @@ function buildLestari(city, lots, menara, lights, beacon) {
                 pod(car,neon,x,-.22,s*.78,.31,.045,.31);
             }
         }
-        car.scale.setScalar(.78); city.add(car); return car;
+        car.scale.setScalar(.54); city.add(car); return car;
     });
     function traffic(seconds){
         train.forEach((car,i)=>{
@@ -250,15 +320,12 @@ function buildLestari(city, lots, menara, lights, beacon) {
 }
 
 // Architectural skins follow the tower profiles. UVs count floors and glazing bays.
-function skylineLab(parent, windows, isTrx, span=0) {
-    const T=THREE,V=T.Vector3,{PI,cos,sin,pow}=Math, tau=2*PI;
-    const root=new T.Group();
-    root.name=isTrx?'Prism Exchange':'Petronas Lotus';
-    parent.add(root);
+function skylineGlass(windows,kind) {
+    const T=THREE;
     const night={value:getActiveSkyPreset().emissiveBoost};
     windows.push({set emissiveIntensity(v){night.value=v;}});
     const glass=new T.ShaderMaterial({
-        side:T.DoubleSide,extensions:{derivatives:true},uniforms:{night,prism:{value:isTrx?1:0}},
+        side:T.DoubleSide,extensions:{derivatives:true},uniforms:{night,kind:{value:kind}},
         vertexShader:`
             varying vec2 bay; varying vec3 n; varying vec3 eye;
             void main(){
@@ -270,39 +337,42 @@ function skylineLab(parent, windows, isTrx, span=0) {
             }`,
         fragmentShader:`
             varying vec2 bay; varying vec3 n; varying vec3 eye;
-            uniform float night,prism;
+            uniform float night,kind;
             float hash(vec2 p){return fract(sin(dot(p,vec2(13.413,72.57)))*4375.21);}
             void main(){
                 vec3 N=normalize(n), R=reflect(-normalize(eye),N);
                 float shade=smoothstep(.16,.94,night);
-                float sky=smoothstep(-.7,.45,R.y+.26*sin(R.x*6.));
-                vec3 base=mix(vec3(.028,.15,.32),vec3(.14,.04,.29),prism);
-                vec3 light=mix(vec3(.16,.87,1.),vec3(.68,.42,1.),prism);
-                float streak=pow(abs(sin(R.x*4.+R.z*3.2+bay.y*.014)),9.);
+                float sky=smoothstep(-.65,.54,R.y+.18*sin(R.x*5.));
+                vec3 base=kind<.5?vec3(.21,.37,.45):(kind<1.5?vec3(.13,.27,.32):vec3(.12,.24,.34));
+                vec3 light=kind<.5?vec3(.83,.89,.91):(kind<1.5?vec3(.54,.73,.76):vec3(.51,.68,.80));
                 float fresnel=pow(1.-clamp(abs(dot(N,normalize(eye))),0.,1.),3.);
-                vec3 col=mix(base,light,.22+.61*sky+.16*sin(R.x*11.));
-                col+=vec3(.4,.49,.55)*fresnel;
-                float cloud=smoothstep(.65,.92,.5+.32*cos(R.x*9.+R.y*4.)+.24*sin(R.y*18.-R.z*6.));
-                col+=vec3(.34,.33,.29)*cloud;
-                col+=vec3(.48,.69,.8)*streak*.66;
+                vec3 col=mix(base,light,.13+.66*sky+.12*cos(R.x*6.+R.z*4.));
+                col+=vec3(.12,.13,.13)*fresnel;
+                col+=vec3(.10,.12,.13)*pow(abs(sin(R.x*3.1+R.z*2.+bay.y*.006)),10.);
                 vec2 cell=floor(bay), f=fract(bay), aa=min(fwidth(bay),vec2(.44));
-                col*=.76+.24*hash(vec2(cell.x,0.));
+                col*=.94+.06*hash(vec2(cell.x,0.));
                 vec2 edge=min(f,1.-f);
-                vec2 borders=smoothstep(vec2(.026,.054)-.45*aa,vec2(.045,.083)+.45*aa,edge);
+                vec2 borders=smoothstep(vec2(.021,.04)-.5*aa,vec2(.046,.084)+.5*aa,edge);
                 float panel=borders.x*borders.y;
-                col+=light*.16*(1.-f.y);
-                float lit=step(.73,hash(vec2(floor(cell.x/2.),cell.y)));
-                col*=1.-.79*shade;
-                col+=lit*shade*mix(vec3(.23,.85,1.),vec3(1.,.72,.38),step(.6,hash(cell)))*.84;
-                col=mix(mix(base*.72,col,.21),col,panel);
-                col+=.32*light*(1.-smoothstep(.01,.04+aa.y,abs(f.y-.06)))*(1.-step(1.,mod(cell.y,5.)));
+                float lit=step(.79,hash(vec2(floor(cell.x/2.),cell.y)));
+                col*=1.-.71*shade;
+                col+=lit*shade*mix(vec3(.47,.66,.76),vec3(.91,.76,.52),step(.48,hash(cell)))*.71*panel;
+                col*=.79+.21*borders.x;
+                col=mix(col,kind<.5?vec3(.72,.78,.81)*(1.-.72*shade):col*.67,.68*(1.-borders.y));
                 gl_FragColor=vec4(col,1.);
             }`
     });
-    const metal=new T.MeshStandardMaterial({color:isTrx?0xffcf87:0xddeefb,metalness:.31,roughness:.24,side:T.DoubleSide});
-    const dark=new T.MeshStandardMaterial({color:0x102144,roughness:.25,side:T.DoubleSide});
-    const led=new T.MeshBasicMaterial({color:isTrx?0xffbf51:0x62ffff,side:T.DoubleSide});
-    const ice=new T.MeshBasicMaterial({color:isTrx?0xff7cfa:0xe1ffff,side:T.DoubleSide});
+    return glass;
+}
+function skylineLab(parent,windows,isTrx,span=0){
+    const T=THREE,V=T.Vector3,{PI,cos,sin,pow}=Math,tau=2*PI;
+    const root=new T.Group();
+    root.name=isTrx?'The Exchange 106':'Petronas Twin Towers';
+    parent.add(root);
+    const glass=skylineGlass(windows,isTrx?1:0);
+    const metal=new T.MeshStandardMaterial({color:0xb5c5cf,metalness:.24,roughness:.4,side:T.DoubleSide});
+    const lantern=new T.MeshStandardMaterial({color:0x769295,roughness:.44,emissive:0x8bacae,emissiveIntensity:getActiveSkyPreset().emissiveBoost,side:T.DoubleSide});
+    if(isTrx)windows.push(lantern);
     function put(g,m){
         const obj=new T.Mesh(g,m);
         obj.castShadow=m===glass||m===metal;
@@ -327,7 +397,7 @@ function skylineLab(parent, windows, isTrx, span=0) {
         for(const obj of [...root.children]){
             if(!obj.isMesh||obj.material===undefined)continue;
             const m=obj.material;
-            if(![metal,dark,glass,ice,led].includes(m))continue;
+            if(![metal,glass,lantern].includes(m))continue;
             if(!grouped.has(m))grouped.set(m,{p:[],n:[],uv:[],indices:[]});
             const {p,n,uv,indices}=grouped.get(m), offset=p.length/3;
             obj.updateMatrix();
@@ -351,72 +421,52 @@ function skylineLab(parent, windows, isTrx, span=0) {
     if(!isTrx){
         for(const sign of [-1,1]){
             const cx=sign*span/2;
-            const lotus=(a,y,r)=>new V(cx+r*cos(a),y,r*sin(a));
-            const radius=t=>1.64-.57*t+.24*cos(t*PI*2.6)-.26*t*t*t;
-            const shell=(a,t,off=0)=>lotus(a+sign*t*.56,21.3*t,(radius(t)+off)*(1+.084*cos(8*a)));
-            skin((u,t)=>shell(tau*u,t),96,64,glass,48,88);
-            for(let i=0;i<8;i++){
-                const a=tau*i/8;
-                const blade=(u,t)=>{
-                    const wave=sin(PI*t),y=t*(i%2?22.4:24.55),h=Math.min(1,y/21.3);
-                    const r=(radius(h)*1.08+.12+.51*pow(sin(t*PI*1.68),2)+.14*sin(PI*u))*Math.min(1,(1-t)*7);
-                    return lotus(a+sign*(h*.56+.19*sin(t*tau))+(u-.5)*(.1+.27*wave),y,r);
-                };
-                skin(blade,6,64,metal);
-                line(t=>blade(.5,t),.038,i%2?led:ice);
-                line(t=>blade(0,t),.037,dark);
+            // Eight softly fluted bays with small setbacks, following the Petronas profile.
+            const ring=(u,y,r)=>{
+                const a=tau*u, radius=r*(1+.047*cos(8*a));
+                return new V(cx+radius*cos(a),y,radius*sin(a));
+            };
+            const bands=[[0,1.76],[8.6,1.65],[14.85,1.47],[18.55,1.27],[20.58,1.03],[21.9,.76],[22.62,.49]];
+            for(let j=1;j<bands.length;j++){
+                const [y,r]=bands[j-1], [end,next]=bands[j],h=end-y;
+                const e=r-.058;
+                skin((u,t)=>ring(u,y+t*h,r+(e-r)*t),96,2,glass,48,Math.round(h*3.65));
+                skin((u,t)=>ring(u,end-.12+t*.15,e+.025),96,1,metal);
+                skin((u,t)=>ring(u,end+.03,(e+.025)*(1-t)+next*t),96,1,metal);
+                for(let k=0;k<8;k++)line(t=>ring(k/8,y+h*t,r+(e-r)*t+.012),.022,metal,2);
             }
-            for(const t of [.105,.46,.67,.87]){
-                skin((u,v)=>shell(u*tau,t+.014*v,.085),80,1,metal);
-                line(u=>shell(u*tau,t+.014,.11),.038,led,80);
-            }
-            const mast=put(new T.CylinderGeometry(.035,.86,4.15,16),metal);
-            mast.position.set(cx,22.92,0);
-            for(let i=0;i<5;i++)line(u=>lotus(tau*u,21.38+i*.54,.82-i*.108),.046,led);
+            const mast=put(new T.CylinderGeometry(.09,.49,1.03,16),metal);
+            mast.position.set(cx,23.12,0);
+            const tip=put(new T.CylinderGeometry(.024,.095,1.41,12),metal);
+            tip.position.set(cx,24.325,0);
         }
-        // Lens-shaped twin deck with diverging structural arches.
-        skin((u,t)=>new V((t-.5)*span,10.11+.53*cos(tau*u),.64*sin(tau*u)),32,12,glass,9,21);
-        for(const s of [-1,1]){
-            for(const k of [-1,1]){
-                const arch=t=>new V((t-.5)*span,10.12+k*(.54+1.61*pow(2*t-1,2)),s*(.54+.24*sin(t*PI)));
-                line(arch,.14,metal);line(t=>arch(t).add(new V(0,0,.13*s)),.049,led);
-            }
-            line(t=>new V((t-.5)*span,10.12,s*.66),.043,ice);
+        const deck=(width,height,depth,y,m)=>put(new T.BoxGeometry(width,height,depth),m).position.y=y;
+        skin((u,t)=>new V((u-.5)*span,10.45+.42*cos(tau*t),.47*sin(tau*t)),1,16,glass,22,4);
+        for(const y of [10.02,10.89])deck(span,.095,1.03,y,metal);
+        for(const side of [-1,1]){
+            line(t=>new V((t-.5)*span,10.45,side*.476),.025,metal,2);
+            for(const s of [-1,1])line(t=>new V(s*(.08+t*(span/2-1.34)),10.01-2.04*t,side*.395),.079,metal,2);
         }
         return batch();
     }
-    // A rotated, chamfered square waist expands into the open jewel crown.
-    const prism=(a,y,r)=>new V(cos(a)*r,y,sin(a)*r);
-    const face=(u,t,off=0)=>{
-        const a=tau*u, ang=a+1.05*t-.33;
-        const r=(2.84-.95*sin(PI*t)+.22*sin(2*PI*t)+off)/pow(pow(Math.abs(cos(a)),6)+pow(Math.abs(sin(a)),6),1/6);
-        return prism(ang,t*17.4,r);
+    // The Exchange keeps its broad square plan, softened corners and a satin lantern.
+    const face=(u,y,extra=0)=>{
+        const a=u*tau, c=cos(a),s=sin(a);
+        const r=(2.29-.019*y+extra)/pow(pow(Math.abs(c),9)+pow(Math.abs(s),9),1/9);
+        return new V(r*c,y,r*s);
     };
-    skin((u,t)=>face(u,t),80,50,glass,64,76);
-    for(let i=0;i<4;i++){
-        const at=i*.25+.125;
-        for(const s of [-1,1]){
-            const edge=(t,f=0)=>face(at+s*(.098*pow(sin(t*PI),2)+.008+f),t,.085);
-            skin((u,t)=>edge(t,u*.012),3,50,metal);
-            line(t=>edge(t),.056,led);
-            line(t=>edge(t,.012),.042,dark);
-        }
-        const peak=(u,t)=>{
-            const a=tau*at+.72+(u-.5)*1.54*(1-t);
-            return prism(a,17.4+t*4.6,2.7+.48*sin(PI*t)-.65*t);
-        };
-        skin(peak,12,16,glass,13,17);
-        for(const u of [0,1]){line(t=>peak(u,t),.096,metal);line(t=>peak(u,t).multiply(new V(1.03,1,1.03)),.036,led);}
-        line(t=>peak(.5,t),.04,ice);
+    skin((u,t)=>face(u,19.55*t),128,4,glass,64,78);
+    for(let k=0;k<4;k++)for(const s of [-1,1]){
+        line(t=>face(k*.25+.125+s*.018,t*19.55,.008),.027,metal,4);
     }
-    for(const t of [.055,.51,.985]){
-        skin((u,v)=>face(u,t+.015*v,.1),80,2,metal);
-        line(u=>face(u,t,.15),.044,ice,80);
+    for(const y of [.95,9.64,19.48]){
+        skin((u,t)=>face(u,y+.115*t,.025),104,1,metal);
     }
+    skin((u,t)=>face(u,19.58+2.32*t,-.05-.07*t),96,2,lantern);
+    // A shallow etched diamond screen, confined to the lantern.
+    for(let j=0;j<20;j++)for(const s of [-1,1])
+        line(t=>face((j+s*t)/20,19.59+2.3*t,-.025-.07*t),.024,metal,16);
+    skin((u,t)=>face(u,21.89+.10*t,-.08),96,1,metal);
+    skin((u,t)=>face(u,21.99,-.08).multiply(new V(1-t,1,1-t)),96,1,metal);
     batch();
-    const jewel=put(new T.OctahedronGeometry(1.39),new T.MeshStandardMaterial({color:0xf6caff,emissive:0xaa36ef,flatShading:true}));
-    jewel.position.y=19.97;jewel.scale.y=1.5;
-    root.add(new T.LineSegments(new T.EdgesGeometry(jewel.geometry),new T.LineBasicMaterial({color:0xffffff})));
-    const edges=root.children[root.children.length-1];
-    edges.position.copy(jewel.position);edges.scale.copy(jewel.scale);
 }
