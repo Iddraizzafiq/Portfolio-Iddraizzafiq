@@ -1007,6 +1007,70 @@
         .gate-enter:hover { background:#695739; }
         .gate-hint { color:#a3b1c5; }
         @media(max-width:640px) { .gate-copy h1 { top:31%; bottom:auto; font-size:clamp(31px,9vw,58px); letter-spacing:.05em; } .space-subtitle { top:42%; } .gate-actions { top:52%; } .planet { width:230vw;height:230vw;left:-65vw;top:70%; } }
+
+        /* A soft atmospheric glow accompanies the descent. */
+        #klPortalIntro::after {
+            content:''; position:absolute; inset:0; pointer-events:none; z-index:5;
+            background:radial-gradient(ellipse at 50% 65%, rgba(155,222,244,.13), transparent 55%, rgba(66,154,206,.22));
+            opacity:var(--flight-glow,0);
+        }
+        /* Space entrance inspired by an orbital view. */
+        #klPortalIntro { background:transparent; }
+        .gate-land {
+            background: #030712 url('assets/planet-earth.jpg') center center / cover no-repeat;
+            mask-image:none; -webkit-mask-image:none;
+            transform-origin:50% 68%; will-change:transform, opacity;
+        }
+        .gate-head {
+            top:18px; left:24px; right:24px;
+            font:600 10px/1.5 var(--font-code); color:#a8b3c5; letter-spacing:.12em;
+        }
+        .gate-id svg { display:none; }
+        .gate-time { position:fixed; top:auto; bottom:22px; left:25px; color:#b8c3d2; font-size:10px; }
+        .gate-time::before { display:none; }
+        .gate-ready { color:#e2e8f3; }
+        .gate-brand { position:absolute; top:23%; width:100%; color:#f5f6fa; }
+        .gate-brand svg { width:58px; height:39px; }
+        .gate-copy h1 {
+            top:32%; bottom:auto; margin:0; color:#f5f7fb;
+            font:800 clamp(35px,5vw,74px)/1 var(--font-display);
+            letter-spacing:.13em; text-align:center; white-space:nowrap;
+        }
+        .gate-copy h1 em { color:inherit; font-style:normal; }
+        .space-subtitle { top:42%; color:#a6afc0; letter-spacing:.15em; font:600 10px/1.5 var(--font-code); padding:0 12px; }
+        .gate-actions { top:54%; gap:17px; }
+        .gate-enter {
+            min-width:245px; height:65px; padding:0 34px; justify-content:center; gap:25px;
+            color:#fff; background:rgba(92,75,51,.68); border:1px solid #e6bf6e;
+            outline:2px solid #dfba70; outline-offset:5px;
+            box-shadow:0 0 32px rgba(226,185,104,.23), inset 0 0 25px rgba(231,198,136,.1);
+            font:700 19px/1 var(--font-display); letter-spacing:.14em;
+        }
+        .gate-enter:hover { background:rgba(129,103,66,.86); }
+        .gate-enter:focus-visible { outline:3px solid #ffe3a5; outline-offset:6px; }
+        .gate-hint { font-size:9px; letter-spacing:.17em; color:#a7b4c6; }
+        .gate-head::before, .gate-head::after { content:''; position:absolute; top:-7px; width:16px; height:16px; border-top:1px solid #c9aa6c; }
+        .gate-head::before { left:-10px; border-left:1px solid #c9aa6c; }
+        .gate-head::after { right:-10px; border-right:1px solid #c9aa6c; }
+        @media(max-width:640px) {
+            .gate-head { top:18px; left:20px; right:20px; font-size:8px; }
+            .gate-id { max-width:76%; text-align:left; }
+            .gate-brand { top:25%; }
+            .gate-brand svg { width:48px; }
+            .gate-copy h1 { top:34%; bottom:auto; font-size:clamp(30px,8vw,48px); letter-spacing:.065em; }
+            .space-subtitle { top:42%; font-size:8px; letter-spacing:.08em; }
+            .gate-actions { top:53%; }
+            .gate-enter { min-width:200px; height:54px; font-size:15px; }
+        }
+        @media(max-height:550px) {
+            .gate-brand { top:15%; }
+            .gate-brand svg { height:30px; }
+            .gate-copy h1 { top:27%; bottom:auto; font-size:clamp(28px,7vh,54px); }
+            .space-subtitle { top:42%; }
+            .gate-actions { top:54%; }
+            .gate-enter { height:45px; font-size:14px; }
+        }
+
         .gate-land { z-index:4; }
         .gate-rim { z-index:5; }
         .gate-rim.gate-shaft { z-index:3; }
@@ -1017,7 +1081,7 @@
             z-index:61 !important; background:transparent !important; color:#879da8 !important; font-size:10px !important;
         }
         body.portal-intro-active.no-3d #cityCanvas {
-            background-size: auto min(53.2vh,76.95vw);
+            background-size: cover;
             background-repeat:no-repeat;
         }
 
@@ -2323,7 +2387,7 @@
         function renderPortalIntro() {
             const portal = document.getElementById('klPortalIntro');
             portal.innerHTML = `
-                <div class="gate-land" aria-hidden="true"><div class="planet"></div></div>
+                <div class="gate-land" aria-hidden="true"></div>
                 <div class="gate-rim" aria-hidden="true"></div>
                 <div class="gate-rim gate-shaft" aria-hidden="true"></div>
                 <div class="gate-rim gate-lip" aria-hidden="true"></div>
@@ -2334,19 +2398,22 @@
                             <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
                                 <path d="M2 22V4L12 15 22 4V22M28 2V22"/>
                             </svg>
-                            ${escapeHtml(portfolioData.displayName)}
+                            [ ${escapeHtml(portfolioData.displayName.toUpperCase())} ]
                         </span>
                         <span class="gate-time">${getMalaysiaTimeState().formattedTime}</span>
+                        <span class="gate-ready">[ READY ]</span>
                     </div>
-                    <h1>LESTARI <em>2050</em></h1><p class="space-subtitle">MUHAMMAD I D D R A &nbsp; · &nbsp; PORTFOLIO</p>
+                    <div class="gate-brand" aria-hidden="true"><svg viewBox="0 0 64 40" fill="none"><path d="M5 35V5l16 17L37 5v30M48 5v30" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></div>
+                    <h1>LESTARI <em>2050</em></h1>
+                    <p class="space-subtitle">[ ${escapeHtml(portfolioData.displayName.toUpperCase())} &nbsp; · &nbsp; PORTFOLIO ]</p>
                     <div class="gate-actions">
                         <button type="button" onclick="enterKlPortal()" class="gate-enter">
-                            Enter the city
+                            ENTER
                             <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                                <path d="M10 2v15m-7-7 7 7 7-7"/>
+                                <path d="M3 10h14m-7-7 7 7-7 7"/>
                             </svg>
                         </button>
-                        <p class="gate-hint"><span class="gate-scroll">or scroll down</span><span class="gate-swipe">or swipe up</span></p>
+                        <p class="gate-hint"><span class="gate-scroll">SCROLL TO EXPLORE</span><span class="gate-swipe">SWIPE UP TO EXPLORE</span></p>
                     </div>
                 </div>`;
         }
@@ -2382,16 +2449,16 @@
             const copy = portal.querySelector('.gate-copy');
             const layers = portal.querySelectorAll('.gate-land,.gate-rim');
             const end = CHAPTERS[0].cam;
-            const start = {theta:cameraState.theta, phi:cameraState.phi, radius:cameraState.radius, target:cameraState.target.clone()};
+            const start = {theta:cameraState.theta, phi:0.52, radius:Math.max(cameraState.radius, 130), target:new THREE.Vector3(0, 10, 0)};
             const destination = new THREE.Vector3(...end.target);
             const aim = new THREE.Vector3();
             const smooth = t => t*t*(3-2*t);
             const mix = (a,b,k) => a+(b-a)*k;
-            const backdrop = document.body.classList.contains('no-3d') && document.getElementById('cityCanvas');
+
             const started = performance.now();
-            // Keep the camera and tunnel on one clock, including on low frame rate devices.
+            // Keep the camera and the entrance transition on one clock.
             function dive(now) {
-                const t = reduceFlight.matches ? 1 : Math.max(0,Math.min(1,(now-started)/2700));
+                const t = reduceFlight.matches ? 1 : Math.max(0,Math.min(1,(now-started)/3600));
                 const k = smooth(t);
                 const tilt = smooth(Math.max(0,(t-.14)/.86));
                 aim.lerpVectors(start.target,destination,tilt);
@@ -2399,27 +2466,15 @@
                 if (t<1) {
                     copy.style.opacity = 1-smooth(Math.min(1,t/.21));
                     copy.style.transform = 'scale('+(1+k*.7)+')';
-                    // Project three depths of the shaft. Each ring passes the viewer in turn.
-                    const descent = t*t*2.16;
-                    const distances = [1,1,1.18,1.4];
-                    layers.forEach((layer,i) => {
-                        const z = 1-descent/distances[i];
-                        const scale = 1/Math.max(.11,z);
-                        if (z>.11) layer.style.transform = 'scale('+scale+')';
-                        layer.style.opacity = Math.min(1,Math.max(0,(z-.11)/.12));
-                    });
-                    if (backdrop) {
-                        const initialHeight=Math.min(innerHeight*.532,innerWidth*.7695);
-                        const fillHeight=Math.max(innerHeight,innerWidth/1.6);
-                        // Keep the still wider than the opening until it fills the viewport.
-                        const zoom = smooth(Math.min(1,t/.64));
-                        const scale = Math.min(fillHeight/initialHeight,Math.max(mix(1,fillHeight/initialHeight,zoom),1/Math.max(.05,1-descent/1.4)));
-                        backdrop.style.transform='scale('+scale+')';
-                    }
+                    // Zoom towards the horizon while the city gradually comes into view.
+                    const earth = layers[0];
+                    earth.style.transform = 'scale(' + (1 + 2.3 * smooth(t)) + ')';
+                    earth.style.opacity = String(1 - smooth(Math.max(0, Math.min(1, (t - .32) / .48))));
+                    portal.style.setProperty('--flight-glow', String(Math.sin(Math.PI * t) * .65));
                     requestAnimationFrame(dive);
                     return;
                 }
-                if (backdrop) backdrop.style.transform='';
+                portal.style.removeProperty('--flight-glow');
                 portal.classList.add('portal-hidden');
                 isPortalIntroActive = false;
                 portalEntering = false;
@@ -5810,13 +5865,13 @@
                 cityGroup.add(road);
             });
 
-            // A continuous divided highway follows the valley beyond the city.
+            // The divided highway stays within the city boundary.
             const salomaHighway = new THREE.Group();
             salomaHighway.name = 'Saloma highway';
             const highwayAsphalt = new THREE.MeshStandardMaterial({ color: 0x4b535b, roughness: 0.93, side: THREE.DoubleSide });
             const highwayWhite = new THREE.MeshBasicMaterial({ color: 0xd8dee1 });
             const highwayYellow = new THREE.MeshBasicMaterial({ color: 0xd8bc77 });
-            const highwayHalfLength = 42, highwayStep = 2;
+            const highwayHalfLength = 30, highwayStep = 2;
             function highwayCenter(x) {
                 const bend = Math.max(0, Math.abs(x) - 45);
                 return -18 + bend * bend * 0.0035;
@@ -5878,7 +5933,7 @@
                 }
                 salomaHighway.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 128, 0.12, 4, false), highwayConcrete));
             });
-            for (let x = -32; x <= 32; x += 16) {
+            for (let x = -24; x <= 24; x += 16) {
                 const z = highwayCenter(x), groundY = valleyHeight(x, z);
                 const height = Math.max(0.3, highwayHeight(x) - groundY - 0.15);
                 const pier = new THREE.Mesh(new THREE.BoxGeometry(0.65, height, 0.7), highwayConcrete);
@@ -6613,7 +6668,7 @@
                     if (s.axis === 'x') {
                         v.mesh.position.x += carStep * s.speed * s.dir;
                         const onHighway = s.lane < -14;
-                        const limit = onHighway ? 40 : 29.6;
+                        const limit = onHighway ? 29 : 29.6;
                         if (v.mesh.position.x > limit) v.mesh.position.x = -limit;
                         if (v.mesh.position.x < -limit) v.mesh.position.x = limit;
                         if (onHighway) {
