@@ -84,14 +84,8 @@
         #coastalStill { width:100%; height:100%; object-fit:cover; }
         #coastalFallback { overflow: hidden; }
         #coastalStill { transition: transform .16s ease-out; }
-        #wideIsland {
-            position:absolute; width:min(98vw,111vh); height:auto; left:55%; top:49%;
-            transform:translate(-50%,-57%); opacity:0; transition:opacity .45s ease;
-        }
-        body.finale-view #wideIsland { opacity:1; }
-        @media(max-aspect-ratio: 6/5) {
-            #wideIsland { left:50%; top:44%; width:min(103vw,94vh); }
-        }
+        #flightCanvas { position:absolute; inset:0; width:100%; height:100%; display:none; }
+        body.finale-view #flightCanvas { display:block; }
 
         /* Keep all content scrollable without showing scrollbar tracks or thumbs. */
         * { scrollbar-width: none; -ms-overflow-style: none; }
@@ -127,24 +121,14 @@
         }
 
 
-        /* An unobstructed final view with a soft, film-like grade. */
-        body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector { display: none; }
-
-        #cityFinaleStage { pointer-events: none; color: white; }
-        #cityFinaleStage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,18,35,.32), transparent 30%, transparent 52%, rgba(16,19,35,.66)), radial-gradient(ellipse at center, transparent 40%, rgba(22,18,32,.22)); }
-        .finale-copy { position: absolute; left: clamp(22px, 4vw, 78px); bottom: clamp(18px, 5vh, 64px); max-width: 440px; text-shadow: 0 2px 24px rgba(0,0,0,.38); }
-        .finale-eyebrow { font: 700 10px/1.5 monospace; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
-        .finale-title { font-family: Georgia, serif; font-size: clamp(32px, 4vw, 54px); line-height: 1.04; letter-spacing: -.04em; margin: 12px 0; }
-        .finale-caption { font-size: 14px; line-height: 1.6; opacity: .9; }
-        .finale-actions { display: flex; gap: 10px; margin-top: 20px; pointer-events: auto; flex-wrap: wrap; }
-        .finale-actions button { color: white; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; padding: 10px 16px; background: rgba(19,24,43,.38); font-size: 12px; font-weight: 700; backdrop-filter: blur(12px); cursor: pointer; }
-        .finale-actions button:hover, .finale-actions button:focus-visible { background: rgba(255,255,255,.22); outline: 2px solid white; outline-offset: 2px; }
-        body.no-3d .replay-flight { display: none; }
-        @media (max-width: 640px), (max-height:570px) {
-            .finale-copy { bottom: 16px; right: 12px; }
-            .finale-title { font-size: 30px; margin: 6px 0; }
-            .finale-caption { display:none; }
-            .finale-actions { margin-top:10px; }
+        /* Leave the flight unobstructed. Navigation and playback live in the footer. */
+        body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector,
+        body.finale-view #verticalScrollRail, body.finale-view #bottomDotStrip,
+        body.finale-view #prevChapterButton, #flightToggle { display:none; }
+        body.finale-view #flightToggle { display:inline-flex; }
+        #cityFinaleStage { pointer-events:none; }
+        @media(max-width:480px) {
+            body.finale-view #footerDistrictName, body.finale-view #footerChapterIndex { display:none; }
         }
 
         /* 0: "Me" Editorial Hero + Floating Portfolio ID Card */
@@ -751,7 +735,7 @@
             overscroll-behavior-y: contain;
             scroll-padding-block: 12px;
         }
-        /* Each preview occupies its own stretch of the native scroll stream. */
+        /* Selected Work is the only scenic interlude in the scroll stream. */
         .city-preview {
             display:flex; height:72%; min-height:154px; align-items:center;
             padding-inline:clamp(18px,3.8vw,82px); pointer-events:none;
@@ -791,7 +775,7 @@
         }
         @media(max-height:430px) { #previewTime { display:none; } }
         @media(prefers-reduced-motion:reduce) {
-            #coastalStill, #wideIsland, .city-preview button { transition:none; }
+            #coastalStill, .city-preview button { transition:none; }
             .city-preview button:hover { transform:none; }
         }
         #chapterStream > section {
@@ -1138,7 +1122,7 @@
     <canvas id="cityCanvas"></canvas>
     <div id="coastalFallback" aria-hidden="true">
         <canvas id="coastalStill" width="1440" height="900"></canvas>
-        <canvas id="wideIsland" width="1200" height="1200"></canvas>
+        <canvas id="flightCanvas"></canvas>
     </div>
     <div id="modelControls">
         <nav class="model-nav" aria-label="Model views">
@@ -1231,6 +1215,13 @@
     <!-- ========================================================================
          STAGE 2: "WORK" CENTERED PROJECTS WITH OUTCOMES SHOWCASE
          ======================================================================== -->
+    <div class="city-preview">
+        <button type="button" aria-label="Go to Selected work" onclick="scrollToChapter(2)">
+            <small>Selected work</small>
+            <strong>Built from real problems</strong>
+            <span>E-Kueh KL · IT helpdesk</span>
+        </button>
+    </div>
     <section id="workShowcaseStage" aria-label="Selected Work Projects"
         class="flex-col justify-start px-3 sm:px-6 lg:px-10 pointer-events-none">
         <div id="workShowcaseMount" class="daylight-scroll w-full max-w-[920px] mx-auto max-h-full overflow-y-auto py-1 sm:py-2 pr-1 sm:pr-3 pointer-events-auto">
@@ -1311,17 +1302,7 @@
         </button>
     </section>
 
-    <section id="cityFinaleStage" aria-label="Cinematic city flyover">
-        <div class="finale-copy">
-            <div class="finale-eyebrow">Lestari 2050 · A final look</div>
-            <h2 class="finale-title">Until next time.</h2>
-            <p class="finale-caption">Thanks for exploring my city.</p>
-            <div class="finale-actions">
-                <button type="button" class="replay-flight" onclick="restartCityFinale()">Replay orbit</button>
-                <button type="button" onclick="scrollToChapter(9)">Back to contact</button>
-            </div>
-        </div>
-    </section>
+    <section id="cityFinaleStage" aria-label="First-person flight through Lestari 2050"></section>
     </main>
     <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
 
@@ -1364,7 +1345,9 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="prevChapter()" aria-label="Previous Chapter"
+            <button id="flightToggle" type="button" onclick="toggleFlight()"
+                class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 font-code text-xs font-bold text-slate-800">Pause flight</button>
+            <button id="prevChapterButton" onclick="prevChapter()" aria-label="Previous Chapter"
                 class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 font-code text-xs font-bold text-slate-800 shadow-xs transition-colors">
                 ‹ PREV
             </button>
@@ -2345,9 +2328,9 @@
                 cam: { theta: 0.62, phi: 1.12, radius: 56, target: [0.5, 14.0, 2.0] }
             },
             {
-                navLabel: "City film", landmarkId: "merdeka", color: "#a86555",
+                navLabel: "Drone POV", landmarkId: "merdeka", color: "#a86555",
                 mapXY: [130, 66], isCityView: false,
-                cam: { theta: 0.78, phi: 1.03, radius: 182, target: [0, 5, 0] }
+                cam: { theta: .273, phi: 1.29, radius: 21.62, target: [1, 11, -4] }
             }
         ];
 
@@ -2525,34 +2508,10 @@
         const chapterStages = STAGE_IDS.map(id => document.getElementById(id));
         const previewTime = document.getElementById('previewTime');
         const coastalStill = document.getElementById('coastalStill');
-        const previews = [
-            ['At a glance', 'The 30-second version', 'UiTM Raub · KDEB'],
-            ['Selected work', 'Built from real problems', 'E-Kueh KL · IT helpdesk'],
-            ['Experience', 'From campus to KDEB', 'Industrial training · IT support'],
-            ['Skills', 'How I build a system', 'Java · PHP · MySQL'],
-            ['Credentials', 'My CV and credentials', 'Cisco · Credly · LinkedIn'],
-            ['Education', 'Four semesters at UiTM', 'Computer Science · Raub'],
-            ['Activity', 'What I’m building now', 'GitHub · Recent projects'],
-            ['Notes', 'What I learned along the way', 'Databases · 3D graphics'],
-            ['Contact', 'Let’s talk', 'Email · LinkedIn']
-        ];
-
-        function installPreviews() {
-            previews.forEach(([label,title,detail], i) => {
-                const preview = document.createElement('div');
-                preview.className = 'city-preview';
-                preview.innerHTML = `<button type="button" aria-label="Go to ${label}">
-                    <small>${label}</small><strong>${title}</strong><span>${detail}</span>
-                </button>`;
-                preview.firstElementChild.addEventListener('click', () => scrollToChapter(i + 1));
-                chapterStages[i + 1].before(preview);
-            });
-        }
         const flightEntry = document.getElementById('flightEntry');
         const contactStage = chapterStages[chapterStages.length - 2];
         let flightPull = 0, pullTimer, lastWheelAt = -Infinity, acceptingPull = false;
         let crossedContact = false;
-        let finaleStartedAt = 0;
 
         function resetPull() {
             clearTimeout(pullTimer);
@@ -2601,22 +2560,71 @@
             else pullTimer = setTimeout(resetPull, 550);
             return true;
         }
+        // World-space camera positions and separate gaze points. The route winds
+        // through the two north-south avenues and bends above the riverside rail.
+        const flightPath = [
+            [  6.6,17, 16,   1,11, -4],
+            [  6.4,15,  3,   5,10,-14],
+            [  6.2,16, -9,  -6,10,-19],
+            [   -1,18,-18, -13,13,-13],
+            [  -13,19,-20, -17,12, -5],
+            [  -21,17,-11, -12,10,  4],
+            [  -20,15,  2,  -4, 9, 10],
+            [  -12,15, 12,   3,10,  7],
+            [    1,16, 16,  14,11,  4],
+            [   15,17, 14,  17,11, -5],
+            [   22,19,  3,  12,13,-12],
+            [   22,22,-10,   4,15,-14],
+            [   14,26,-20,  -5,17, -9],
+            [    1,27,-19,  -8,16, -3],
+            [   -6,25, -8,  -2,15,  8],
+            [   -7,22,  5,  -6,10, 22],
+            [  -10,19, 17,   2, 9, 25],
+            [   -4,18, 26,  10,10, 17],
+            [    4,18, 25,   4,12,  5]
+        ];
+        const segmentSeconds = 2.65;
+        const flightButton = document.getElementById('flightToggle');
+        let flightPaused = false, flightSeconds = 0, lastFlightFrame = 0;
+        function flightPose(seconds) {
+            const count = flightPath.length;
+            const u = (seconds/segmentSeconds) % count, i = Math.floor(u), t = u-i;
+            const a = flightPath[(i+count-1)%count], b = flightPath[i];
+            const c = flightPath[(i+1)%count], d = flightPath[(i+2)%count];
+            const pose = b.map((v,k) => v + .5*t*((c[k]-a[k]) + t*((2*a[k]-5*v+4*c[k]-d[k])
+                + t*(3*(v-c[k])+d[k]-a[k]))));
+            const bank = p => {
+                const prev=flightPath[(p+count-1)%count], now=flightPath[p%count], next=flightPath[(p+1)%count];
+                const dx=now[0]-prev[0], dz=now[2]-prev[2], ex=next[0]-now[0], ez=next[2]-now[2];
+                return -.095*(dx*ez-dz*ex)/(Math.hypot(dx,dz)*Math.hypot(ex,ez));
+            };
+            const k=t*t*(3-2*t);
+            pose.push(bank(i)*(1-k)+bank(i+1)*k);
+            return pose;
+        }
+        function inFlight() {
+            return activeChapterIdx === CHAPTERS.length-1 && !isPortalIntroActive &&
+                !document.body.classList.contains('clean-view');
+        }
+        function updateFlightButton() {
+            flightButton.textContent = flightPaused ? 'Play flight' : 'Pause flight';
+        }
+        function toggleFlight() {
+            flightPaused = !flightPaused;
+            lastFlightFrame = performance.now();
+            updateFlightButton();
+            if (!threeCtx) startCanvasFlight();
+        }
         function restartCityFinale() {
-            finaleStartedAt = performance.now();
+            flightSeconds = 0;
+            flightPaused = reduceFlight.matches;
+            lastFlightFrame = performance.now();
+            updateFlightButton();
         }
-        function wholeCityRadius() {
-            // Keep the 96-unit island inside the narrower axis, including portrait screens.
-            const usable = Math.max(.35, 1 - 124 / innerHeight);
-            return Math.max(182, 55 + 124 / usable, 196 * innerHeight / innerWidth);
-        }
-        function updateCityFinale(now) {
-            if (activeChapterIdx !== CHAPTERS.length - 1 || isPortalIntroActive ||
-                cameraState.userInteracting || document.body.classList.contains('clean-view')) return;
-            const orbit = reduceFlight.matches ? 0 : (now-finaleStartedAt)*Math.PI*2/38000;
-            cameraState.goalTheta = .78 + orbit % (Math.PI*2);
-            cameraState.goalPhi = 1.03 + .10*Math.sin(orbit*2);
-            cameraState.goalRadius = wholeCityRadius() * (1 + .04*Math.sin(orbit*2)**2);
-            cameraState.goalTarget.set(0,5,0);
+        function readFlight(now) {
+            if (!flightPaused) flightSeconds += Math.min(.1,Math.max(0,now-lastFlightFrame)/1000);
+            lastFlightFrame = now;
+            return flightPose(flightSeconds);
         }
 
         function scrollToChapter(idx) {
@@ -2641,7 +2649,7 @@
             return v*v*(3-2*v);
         }
         function framePreview(from,to,progress,span,height) {
-            const between = from !== to && to < CHAPTERS.length-1 && progress > 0 && progress < 1;
+            const between = from === 1 && to === 2 && progress > 0 && progress < 1;
             if (!between || reduceFlight.matches) {
                 if (visiblePair.length) resetPreview();
                 return;
@@ -2657,7 +2665,7 @@
             previewTime.style.opacity = smoothUnit((.24 - Math.abs(progress-.5))/.14);
             if (!threeCtx) {
                 const amount = Math.sin(Math.PI * progress) ** 2;
-                const pan = (to % 2 ? -1 : 1) * (progress - .5) * 21 * amount;
+                const pan = (progress - .5) * 21 * amount;
                 coastalStill.style.transform = `translate3d(${pan}%,0,0) scale(${1+.23*amount})`;
             }
         }
@@ -2684,7 +2692,7 @@
             const span = height + Math.max(0, nextTop - currentEnd);
             const progress = from === to ? 0 : Math.max(0, Math.min(1, 1 - (nextTop - y) / span));
             framePreview(from,to,progress,span,height);
-            const index = progress >= (to === CHAPTERS.length-1 ? .5 : .63) ? to : from;
+            const index = progress >= (to === 2 ? .63 : .5) ? to : from;
             if (index !== activeChapterIdx) {
                 activeChapterIdx = index;
                 if (index === CHAPTERS.length - 1) restartCityFinale();
@@ -2693,12 +2701,11 @@
             if (cameraState.userInteracting) return;
             const a = CHAPTERS[from].cam, b = CHAPTERS[to].cam;
             const t = reduceFlight.matches ? Number(progress >= .5) : smoothUnit(progress);
-            const overview = to < CHAPTERS.length - 1 ? 4*t*(1-t) : 0;
+            const overview = from === 1 && to === 2 ? 4*t*(1-t) : 0;
             const turn = b.theta - a.theta;
             cameraState.goalTheta = a.theta + Math.atan2(Math.sin(turn), Math.cos(turn)) * t;
             const pitch = a.phi + (b.phi - a.phi)*t;
-            const destination = to === CHAPTERS.length-1 ? wholeCityRadius() : b.radius;
-            const radius = a.radius + (destination - a.radius)*t;
+            const radius = a.radius + (b.radius - a.radius)*t;
             cameraState.goalPhi = pitch + (1.31-pitch)*overview;
             cameraState.goalRadius = radius + (Math.max(64, Math.min(95, 53*innerHeight/innerWidth))-radius)*overview;
             const centre = [0, 15, 0];
@@ -2771,6 +2778,7 @@
         function returnToPortfolio(){
             document.body.classList.remove('clean-view','model-wide');
             followChapterScroll();
+            if (!threeCtx && inFlight()) startCanvasFlight();
             applyCurrentSky(false);
             document.getElementById('openModel').focus({preventScroll:true,focusVisible:false});
         }
@@ -2811,7 +2819,7 @@
                     if (activeChapterIdx === 7) fetchGitHubActivityLive();
                 }, 360);
             }
-            if (!threeCtx && activeChapterIdx === 9) prepareIslandLayer();
+            if (!threeCtx && inFlight()) startCanvasFlight();
 
             const next = document.getElementById('nextChapterButton');
             next.textContent = activeChapterIdx === 9 ? 'DRONE ↗' : activeChapterIdx === 10 ? '‹ BACK' : 'NEXT ›';
@@ -5812,14 +5820,14 @@
 
         // Paint once per lighting change. The WebGL dome wraps this panorama;
         // the fallback uses a narrower view behind the existing city render.
-        function coastalPanorama(sky, wrap, wide = false) {
+        function coastalPanorama(sky, wrap) {
             const canvas = document.createElement('canvas');
             const w = canvas.width = wrap ? 3072 : 1440, h = canvas.height = wrap ? 768 : 900;
             const ctx = canvas.getContext('2d');
-            const horizon = Math.round(h * (wrap ? .48 : wide ? .285 : .44));
+            const horizon = Math.round(h * (wrap ? .48 : .44));
             const night = sky.name === 'NIGHT';
             const warm = ['DAWN','DUSK','GOLDEN HOUR'].includes(sky.name);
-            const sunX = w * (wrap ? .553 : wide ? .79 : .748), sunY = horizon - h * (wide ? .15 : night ? .29 : warm ? .17 : .30);
+            const sunX = w * (wrap ? .553 : .748), sunY = horizon - h * (night ? .29 : warm ? .17 : .30);
             let seed = 1683;
             const random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
             const air = ctx.createLinearGradient(0,0,0,horizon);
@@ -5891,51 +5899,11 @@
             return canvas;
         }
 
-        // A full-island still for devices without WebGL. The source image is a
-        // square model on cream paper. Keep its skyline and soften the lagoon rim.
-        let islandLayer;
-        function prepareIslandLayer() {
-            if (islandLayer) return islandLayer;
-            const img = new Image();
-            img.src = 'assets/views/island-night.webp';
-            islandLayer = img.decode().then(() => {
-                const ctx = document.getElementById('wideIsland').getContext('2d');
-                ctx.drawImage(img,0,0,1200,1200);
-                const frame = ctx.getImageData(0,0,1200,1200);
-                const px = frame.data;
-                for (let y=0; y<1200; y++) {
-                    for (let x=0; x<1200; x++) {
-                        const i=4*(1200*y+x);
-                        const paper = smoothUnit((235-Math.min(px[i],px[i+1],px[i+2]))/82);
-                        const shore = Math.min(615+.772*(x-40), 600+.873*(1150-x))-y;
-                        const rear = y - Math.max(615-(x-40)*.454,600-(1150-x)*.419);
-                        const side = smoothUnit((Math.abs(x-600)-314)/82);
-                        const edge = Math.min(x-39,1152-x,shore, (1-side)*90+side*rear);
-                        px[i+3] = 255*paper*smoothUnit((edge-5)/63);
-                    }
-                }
-                ctx.putImageData(frame,0,0);
-                return true;
-            }).catch(() => false);
-            return islandLayer;
-        }
-        let stillSky = null, stillWide = false;
+        let stillSky = null;
         const coastalImages = new Map();
         function paintFallback(sky) {
-            const wide = activeChapterIdx === CHAPTERS.length - 1;
-            if (stillSky === sky && wide === stillWide) return;
+            if (stillSky === sky || inFlight()) return;
             stillSky = sky;
-            stillWide = wide;
-            if (wide) {
-                prepareIslandLayer().then(ready => {
-                    if (!stillWide) return;
-                    if (!ready) {
-                        stillWide = false;
-                        return;
-                    }
-                    coastalStill.getContext('2d').drawImage(coastalPanorama(sky,false,true),0,0);
-                });
-            }
             const light = sky.name === 'NIGHT' ? 'night' :
                 ['GOLDEN HOUR','DUSK','DAWN'].includes(sky.name) ? 'dusk' : 'day';
             if (!coastalImages.has(light)) {
@@ -5980,12 +5948,202 @@
                 }));
             }
             coastalImages.get(light).then(layer=>{
-                if (stillSky !== sky || stillWide) return;
+                if (stillSky !== sky) return;
                 const canvas=document.getElementById('coastalStill');
                 const ctx=canvas.getContext('2d');
                 ctx.drawImage(coastalPanorama(sky,false),0,0);
                 ctx.drawImage(layer,0,0,canvas.width,canvas.height);
             }).catch(()=>{ if(stillSky===sky) stillSky=null; });
+        }
+
+        const rciBuildings = [
+                [-27,-26,3.65,12,5,1],[-23.1,-27.2,3,8,3.5,0],
+                [-16.35,-26.9,3.7,15,4.4,0],[-12.1,-25.7,3.35,10.5,4,1],[-8.31,-27.1,2.7,17,4.1,2],
+                [2.38,-26,4.2,13,5.7,1],[9.6,-25.4,3,9,4.3,0],[13.6,-26.7,3.6,15,4.7,2],[17.72,-26.2,2.95,8,4.5,0],
+                [24.17,-26,2.9,16,4.6,1],[27.85,-25.7,3.1,10,4.9,0],
+                [-26.9,-11.1,4,13,4.6,1],[-23.1,-10.1,2.82,8,5.9,0],[-25.8,-6.3,5.5,4.8,3.5,2],
+                [-17.62,-11.68,1.68,6.3,3.9,2],[2.5,-10.6,4.35,10.6,5.1,1],[1,-6.2,6.7,3.24,2.5,0],
+                [18.1,-10.3,2.6,7.3,6.55,0],[24.28,-10.55,2.98,9,5.8,2],[28.04,-10.9,2.85,14,5.15,1],[26,-6,6.6,3.4,2.5,0],
+                [-26.84,1.6,4.2,10.7,4.5,2],[-23.15,2.75,2.69,6,6,0],[-26,6.62,5.7,4.2,3.35,0],
+                [-17.48,3.42,2.17,6.5,6.7,2],[-16.39,9.8,4.3,3.5,3.8,0],
+                [8.94,3.5,1.97,4,6.7,0],[17.6,3.6,3.12,8,6.9,1],[14.21,10.6,6.9,3.9,2.32,0],
+                [24.27,2.94,2.85,8.15,6.7,2],[28.01,2.4,2.91,12.4,5.1,1],[26.76,6.98,4.45,3.7,2.6,0],
+                [-27.6,25.9,3.19,8.2,5.4,1],[-23.66,26.42,3.54,5.3,4.62,0],
+                [-16.56,26.22,3.35,9,5.5,2],[-12.31,25.41,3.37,4.4,3.5,0],[-8.55,26.49,2.47,5.74,4.5,1],
+                [-2.13,26.87,3.52,3.5,4.63,0],[2.49,26.2,4.31,4.71,5.05,1],
+                [10,26.2,3.46,5.1,4.42,1],[14.12,25.91,3.21,8.4,5.3,0],[17.89,26.87,2.81,4.1,4.39,2],
+                [24.06,25.99,2.96,5.74,4.6,0],[27.83,26.41,3.04,9,5.1,1]
+            ];
+
+        // On devices without WebGL, project a low-detail version of the same
+        // district with Canvas 2D. Both renderers use the same camera and clock.
+        let canvasFrame = 0, flightScene;
+        function startCanvasFlight() {
+            if (canvasFrame || threeCtx || !inFlight()) return;
+            canvasFrame = requestAnimationFrame(function draw(now) {
+                canvasFrame = 0;
+                if (threeCtx || !inFlight()) return;
+                const sky = getActiveSkyPreset();
+                if (flightScene?.sky !== sky) flightScene = buildFlightScene(sky);
+                flightScene.render(readFlight(now));
+                if (!flightPaused) canvasFrame = requestAnimationFrame(draw);
+            });
+        }
+        window.addEventListener('resize', startCanvasFlight);
+
+        function buildFlightScene(sky) {
+            const canvas = document.getElementById('flightCanvas');
+            const ctx = canvas.getContext('2d',{alpha:false});
+            const panorama = coastalPanorama(sky,true);
+            const dark = ['NIGHT','DUSK'].includes(sky.name);
+            const glass = dark ? ['#153352','#23527b','#214269','#18264a'] :
+                ['#4285a9','#86c4dd','#68a7cb','#365e88'];
+            const steel = dark ? ['#45698c','#8caccc','#6186a6','#335478'] :
+                ['#abc9db','#f4f8fa','#cbdfee','#7399b2'];
+            const light = dark ? '#8af6ff' : '#d4f8ff';
+            const ground=[], blocks=[];
+            function slab(x,z,w,d,color) {
+                ground.push({color,points:[[x,0,z],[x+w,0,z],[x+w,0,z+d],[x,0,z+d]]});
+            }
+            slab(-34,-34,68,68,dark?'#48707b':'#ffdfae');
+            slab(-32,-32,64,64,dark?'#193947':'#68a88c');
+            for (const axis of [-30,-20,-5,6,21,30]) {
+                for (const [width,color] of [[2.65,'#88a7b4'],[2.4,dark?'#182440':'#485d74'],[.045,'#ffe2a5']]) {
+                    slab(axis-width/2,-31,width,62,color);
+                    slab(-31,axis-width/2,62,width,color);
+                }
+                for(let i=-30;i<31;i+=2) {
+                    slab(axis+.6,i,.12,.36,'#ffb88a');
+                    slab(i,axis-.6,.38,.12,'#ffeaba');
+                }
+            }
+            function block(x,z,w,d,base,top,palette=glass,sides=4,taper=1,windows=true) {
+                const ring=(y,r)=>Array.from({length:sides},(_,i)=>{
+                    const a=(i+.5)*2*Math.PI/sides, k=r*.5/Math.cos(Math.PI/sides);
+                    return [x+w*k*Math.cos(a),y,z+d*k*Math.sin(a)];
+                });
+                const bottom=ring(base,1), roof=ring(top,taper);
+                const faces=bottom.map((a,i)=>{
+                    const j=(i+1)%sides, b=bottom[j];
+                    return {a,b,points:[a,b,roof[j],roof[i]],color:palette[Math.floor(4*i/sides)%palette.length],
+                        cols:Math.max(1,Math.floor(Math.hypot(a[0]-b[0],a[2]-b[2])/.36))};
+                });
+                blocks.push({x,z,base,top,faces,roof,windows,palette,rows:Math.max(1,Math.round((top-base)/.49))});
+            }
+            const band=(x,z,w,d,y,color,sides=4,h=.1)=>block(x,z,w,d,y,y+h,[color],sides,1,false);
+            for(const [x,z,w,h,d,style] of rciBuildings) {
+                const sides=[4,4,8][style];
+                block(x,z,w,d,0,h,style===1?steel:glass,sides);
+                band(x,z,w+.06,d+.06,h,style===2?'#ffd7a3':light,sides);
+                block(x,z,w*.57,d*.6,h+.1,h+.62,steel,sides,1,false);
+            }
+            // Merdeka, Exchange 106, KL Tower and the two stepped stainless steel spires.
+            block(.5,2.62,5,3.4,0,30,glass,6,.63);
+            block(.5,2.62,3.15,2.14,30,34,steel,6,.2,false);
+            block(.5,2.62,.36,.36,34,38,steel,6,.15,false);
+            block(12.8,-10.2,4.4,4.4,0,20,glass,8,.86);
+            block(12.8,-10.2,3.9,3.9,20,22,steel,8,.91);
+            for(let i=0;i<6;i++) band(12.8,-10.2,4-i*.065,4-i*.065,20+i*.38,light,8);
+            block(12.8,5.5,1.3,1.3,0,14,steel,10,.5,false);
+            block(12.8,5.5,1,1,14,16,steel,12,3.6,false);
+            block(12.8,5.5,3.6,3.6,16,18,glass,12,.68);
+            band(12.8,5.5,3.65,3.65,16,'#ffcd8f',12,.23);
+            block(12.8,5.5,.6,.6,18,22,steel,8,.16,false);
+            for(const x of [-14.3,-9.7]){
+                for(const [base,top,w] of [[0,13,3.8],[13,17,3.3],[17,20,2.8],[20,22,2.2],[22,23.5,1.5]]){
+                    block(x,-10.5,w,w,base,top,steel,12);
+                    band(x,-10.5,w+.08,w+.08,top,light,12);
+                }
+                block(x,-10.5,.85,.85,23.5,26,steel,8,.08,false);
+            }
+            block(-12,-10.5,3,.7,10.2,11.35,steel);
+            for (let i=-19;i<=20;i+=3){
+                for(const z of [13.1,-2.5]) {
+                    block(i,z,.25,.25,0,5.2,steel,4,1,false);
+                    band(i,z,3.02,.75,5.2,light,4,.27);
+                }
+            }
+            block(.5,9.28,6,6,0,6,glass,12);
+            block(.5,9.28,6,6,6,8.8,steel,12,.1,false);
+            block(0,13.1,8,2,5.5,7.4,steel);
+            for(let i=0;i<52;i++) {
+                const a=i*2.4;
+                block(29*Math.sin(a),29*Math.cos(a),1.3,1.3,0,1.2+i%3*.48,
+                    ['#136d64','#46aa84','#278474','#15545a'],6,.05,false);
+            }
+            function render([x,y,z,tx,ty,tz,roll]){
+                const scale=Math.min(1,1440/innerWidth,1024/innerHeight);
+                const w=Math.round(innerWidth*scale), h=Math.round(innerHeight*scale);
+                if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+                const f=h/(2*Math.tan(32*Math.PI/180)), dx=tx-x,dz=tz-z;
+                const len=Math.hypot(dx,dz), ux=dx/len,uz=dz/len;
+                const pitch=Math.atan2(ty-y,len), c=Math.cos(pitch), s=Math.sin(pitch);
+                ctx.setTransform(1,0,0,1,w/2,h/2);
+                ctx.rotate(roll);
+                const tileW=2*Math.PI*f, tileH=Math.max(2*h,w*.64);
+                const shift=-Math.atan2(ux,-uz)*f;
+                for(let i=-Math.ceil(w/tileW);i<=Math.ceil(w/tileW);i++)
+                    ctx.drawImage(panorama,shift+(i-.5)*tileW,f*s/c-.48*tileH,tileW+1,tileH);
+                function project(points) {
+                    const view=points.map(([X,Y,Z])=>{
+                        X-=x;Y-=y;Z-=z;
+                        const ahead=ux*X+uz*Z;
+                        return [f*(ux*Z-uz*X),f*(ahead*s-Y*c),ahead*c+Y*s];
+                    });
+                    const p=[];
+                    let a=view[view.length-1];
+                    for(const b of view){
+                        if((a[2]<.35)!==(b[2]<.35)){
+                            const k=(.35-a[2])/(b[2]-a[2]);
+                            p.push([(a[0]+(b[0]-a[0])*k)/.35,(a[1]+(b[1]-a[1])*k)/.35]);
+                        }
+                        if(b[2]>=.35) p.push([b[0]/b[2],b[1]/b[2]]);
+                        a=b;
+                    }
+                    if(p.length<3 || p.every(q=>q[0]<-w*.6)||p.every(q=>q[0]>w*.6)||
+                        p.every(q=>q[1]<-h*.65)||p.every(q=>q[1]>h*.65)) return;
+                    return p;
+                }
+                function fill(p,color) {
+                    if(!p) return;
+                    ctx.fillStyle=color;
+                    ctx.beginPath();
+                    for(const q of p)ctx.lineTo(q[0],q[1]);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                for(const g of ground) fill(project(g.points),g.color);
+                const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+                for(const b of blocks) b.dist=(b.x-x)**2+(b.z-z)**2;
+                blocks.sort((a,b)=>b.dist-a.dist || Math.abs(b.base-y)-Math.abs(a.base-y));
+                for(const b of blocks){
+                    for(const face of b.faces){
+                        const {a,b:end,cols,color}=face;
+                        if((end[0]-a[0])*(z-a[2])-(end[2]-a[2])*(x-a[0])>=0) continue;
+                        const p=project(face.points);
+                        if(!p)continue;
+                        fill(p,color);
+                        if(!b.windows || p.length!==4)continue;
+                        const [bl,br,tr,tl]=p;
+                        for(let row=0;row<b.rows;row++){
+                            const lo=(row+.16)/b.rows,hi=(row+.81)/b.rows;
+                            const l=mix(bl,tl,lo),r=mix(br,tr,lo),u=mix(bl,tl,hi),v=mix(br,tr,hi);
+                            if(Math.min(l[1],r[1])>h*.7 || Math.max(u[1],v[1])< -h*.7)continue;
+                            fill([l,r,v,u],dark?'#06173c99':'#17365a44');
+                            if(!dark && b.dist>500)continue;
+                            for(let j=0;j<cols;j++){
+                                const seed=Math.abs(Math.floor((row*71+j*107+b.x*107)*183.73))%47;
+                                if(seed>(dark?14:6))continue;
+                                const start=(j+.09)/cols,stop=(j+.88)/cols;
+                                fill([mix(l,r,start),mix(l,r,stop),mix(u,v,stop),mix(u,v,start)],
+                                    dark?(seed<6?'#ffda95':'#b2efff'):'#ceeaff99');
+                            }
+                        }
+                    }
+                    if(y>b.top) fill(project(b.roof),b.palette[1]||b.palette[0]);
+                }
+            }
+            return {sky,render};
         }
 
         function initThreeKLSimCity() {
@@ -6724,25 +6882,6 @@
             // ======================================================================
             // Lestari 2050 skyline lots
             // Keep both Saloma landings and the avenue crossings clear.
-            const rciBuildings = [
-                [-27,-26,3.65,12,5,1],[-23.1,-27.2,3,8,3.5,0],
-                [-16.35,-26.9,3.7,15,4.4,0],[-12.1,-25.7,3.35,10.5,4,1],[-8.31,-27.1,2.7,17,4.1,2],
-                [2.38,-26,4.2,13,5.7,1],[9.6,-25.4,3,9,4.3,0],[13.6,-26.7,3.6,15,4.7,2],[17.72,-26.2,2.95,8,4.5,0],
-                [24.17,-26,2.9,16,4.6,1],[27.85,-25.7,3.1,10,4.9,0],
-                [-26.9,-11.1,4,13,4.6,1],[-23.1,-10.1,2.82,8,5.9,0],[-25.8,-6.3,5.5,4.8,3.5,2],
-                [-17.62,-11.68,1.68,6.3,3.9,2],[2.5,-10.6,4.35,10.6,5.1,1],[1,-6.2,6.7,3.24,2.5,0],
-                [18.1,-10.3,2.6,7.3,6.55,0],[24.28,-10.55,2.98,9,5.8,2],[28.04,-10.9,2.85,14,5.15,1],[26,-6,6.6,3.4,2.5,0],
-                [-26.84,1.6,4.2,10.7,4.5,2],[-23.15,2.75,2.69,6,6,0],[-26,6.62,5.7,4.2,3.35,0],
-                [-17.48,3.42,2.17,6.5,6.7,2],[-16.39,9.8,4.3,3.5,3.8,0],
-                [8.94,3.5,1.97,4,6.7,0],[17.6,3.6,3.12,8,6.9,1],[14.21,10.6,6.9,3.9,2.32,0],
-                [24.27,2.94,2.85,8.15,6.7,2],[28.01,2.4,2.91,12.4,5.1,1],[26.76,6.98,4.45,3.7,2.6,0],
-                [-27.6,25.9,3.19,8.2,5.4,1],[-23.66,26.42,3.54,5.3,4.62,0],
-                [-16.56,26.22,3.35,9,5.5,2],[-12.31,25.41,3.37,4.4,3.5,0],[-8.55,26.49,2.47,5.74,4.5,1],
-                [-2.13,26.87,3.52,3.5,4.63,0],[2.49,26.2,4.31,4.71,5.05,1],
-                [10,26.2,3.46,5.1,4.42,1],[14.12,25.91,3.21,8.4,5.3,0],[17.89,26.87,2.81,4.1,4.39,2],
-                [24.06,25.99,2.96,5.74,4.6,0],[27.83,26.41,3.04,9,5.1,1]
-            ];
-
             const moveLestari = buildLestari(cityGroup, rciBuildings, menaraGroup, windowMaterials, registerAviationBeacon);
 
             // ======================================================================
@@ -6882,7 +7021,7 @@
 
             // Empty city areas still allow mouse dragging, leaving vertical touch to the stream.
             window.addEventListener('pointerdown', (e) => {
-                if (e.target !== canvas && (e.target !== chapterStream || e.pointerType === 'touch')) return;
+                if (inFlight() || (e.target !== canvas && (e.target !== chapterStream || e.pointerType === 'touch'))) return;
                 isDragging = true;
                 cameraState.userInteracting = true;
                 lastX = e.clientX;
@@ -6941,6 +7080,9 @@
 
             let qualitySeconds = 0, qualityFrames = 0, smoothQualitySamples = 0;
 
+            const entryPosition = new THREE.Vector3();
+            const entryRotation = new THREE.Quaternion();
+            let flying = false;
             function animate() {
                 requestAnimationFrame(animate);
                 const now=performance.now();
@@ -6977,8 +7119,7 @@
                 const carStep = dt * carRate;
                 elapsed += sceneryStep;
 
-                // Fly between landmark viewpoints only while the finale is visible.
-                updateCityFinale(performance.now());
+                const flight = inFlight() ? readFlight(now) : null;
     
 
                 const tour = !isPortalIntroActive && !document.body.classList.contains('clean-view');
@@ -7017,8 +7158,14 @@
                     hemiLight.color.setHex(sky.hemiSky).lerp(skyLight.setHex(day.hemiSky),cover);
                     hemiLight.groundColor.setHex(sky.hemiGround).lerp(groundLight.setHex(day.hemiGround),cover);
                 }
-                const targetFov=42-12*cover;
-                if(lastCover!==cover || (cover>0 && (camera.view?.fullWidth!==innerWidth || camera.view?.fullHeight!==innerHeight))){
+                if (flight && !flying) {
+                    entryPosition.copy(camera.position);
+                    entryRotation.copy(camera.quaternion);
+                }
+                flying = !!flight;
+                const entry = reduceFlight.matches ? 1 : smoothUnit(flightSeconds/1.15);
+                const targetFov=flight ? 42+22*entry : 42-12*cover;
+                if(camera.fov!==targetFov || lastCover!==cover || (cover>0 && (camera.view?.fullWidth!==innerWidth || camera.view?.fullHeight!==innerHeight))){
                     lastCover=cover;
                     const frame=islandFrame();
                     camera.fov=targetFov;
@@ -7044,7 +7191,18 @@
                         camera.position.copy(center).add(offset.setLength(safeDistance));
                     }
                 }
-                camera.lookAt(cameraState.target);
+                if (flight) {
+                    const [x,y,z,tx,ty,tz,bank] = flight;
+                    camera.position.set(x,y,z);
+                    camera.lookAt(tx,ty,tz);
+                    camera.rotateZ(bank);
+                    if (entry < 1) {
+                        camera.position.lerp(entryPosition,1-entry);
+                        camera.quaternion.slerp(entryRotation,1-entry);
+                    }
+                } else {
+                    camera.lookAt(cameraState.target);
+                }
                 skyDome.position.copy(camera.position);
                 skyUniforms.time.value=elapsed;
                 skyUniforms.brightness.value=1-.48*(threeCtx.shade||0)*(1-cover);
@@ -7146,7 +7304,6 @@
         }
 
         function setupChapterScrollNavigation() {
-            installPreviews();
             renderChapterStream();
             chapterStream.addEventListener('scroll', followChapterScroll, { passive: true });
             window.addEventListener('resize', followChapterScroll);
@@ -7213,6 +7370,10 @@
                     document.querySelector('#modelControls [aria-pressed=true]').focus({preventScroll:true});
                 }
                 return;
+            }
+            if (inFlight() && !chapterModalOpen()) {
+                if (e.key === 'Escape') { scrollToChapter(9); return; }
+                if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); toggleFlight(); return; }
             }
             if (e.key === 'Escape') {
                 closeOwnerLogin();
