@@ -976,6 +976,65 @@
         .scroll-cue-arrow {
             animation: subtleFloatDown 1.8s ease-in-out infinite;
         }
+        .gate-actions { display:flex;align-items:center;gap:clamp(16px,2vw,34px);margin-top:clamp(20px,4.1vh,46px);white-space:nowrap }
+        .gate-actions .gate-enter {margin:0}
+        .gate-view {display:inline-flex;align-items:center;gap:8px;font:600 clamp(14px,1vw,17px) var(--font-display);color:#12544e;min-height:44px;cursor:pointer;border:0;background:none;padding:0}
+        .gate-view:hover {color:#007b74;text-decoration:underline;text-underline-offset:4px}
+        .gate-view svg {width:20px;height:20px}
+        @media(max-width:1010px) {
+            .gate-actions .gate-enter {gap:13px;padding-inline:18px}
+            .gate-actions {gap:14px}
+            .gate-view {gap:5px}
+        }
+        @media(max-aspect-ratio:1/1) {
+            .gate-actions {position:absolute;bottom:8%;left:0;width:100%;justify-content:center;gap:5vw}
+            .gate-actions .gate-enter {position:static;transform:none}
+        }
+        @media(max-width:365px),(max-height:520px) and (orientation:landscape) {
+            .gate-actions button {font-size:12px}
+            .gate-actions .gate-enter {padding-inline:13px;gap:9px}
+            .gate-actions {gap:13px;margin-top:12px}
+            .gate-view svg {width:16px}
+        }
+
+        #modelControls {display:none}
+        body.clean-view #modelControls { display:block;position:fixed;inset:0;pointer-events:none;z-index:38;color:#113b39 }
+        body.clean-view .hud-glass-bar,body.clean-view #verticalScrollRail,body.clean-view #cityFinaleStage,
+        body.clean-view #zoneLeftDossier,body.clean-view #zoneRightInspector {visibility:hidden!important;pointer-events:none!important}
+        .model-nav,.model-back,.model-tip {position:absolute;display:flex;align-items:center;white-space:nowrap;border-radius:40px;background:#fbfaf4f7;box-shadow:0 4px 22px #142e3326}
+        .model-nav {left:50%;transform:translateX(-50%);top:max(16px,env(safe-area-inset-top));padding:5px;gap:3px;pointer-events:auto}
+        #modelControls button {padding:11px 17px;display:flex;align-items:center;border:0;font:600 14px/1.25 var(--font-display);cursor:pointer}
+        .model-nav button {color:#16413c;background:transparent;border-radius:32px}
+        .model-nav button:hover {background:#e2eee6}
+        .model-nav button[aria-pressed=true] {color:white;background:#113b39}
+        #modelControls button:focus-visible {outline:3px solid #098983;outline-offset:2px}
+        .model-back {bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:auto;gap:18px;background:#113b39;color:white}
+        #modelControls .model-back {padding:14px 23px}
+        .model-back:hover {background:#007b74}
+        .model-tip {left:10px;bottom:7px;font:500 12px var(--font-display);padding:5px 10px}
+        .model-tip .model-touch,body.no-3d .model-tip {display:none}
+        @media(pointer:coarse){.model-tip .model-touch{display:inline}.model-tip .model-mouse{display:none}}
+        @media(max-width:620px) {
+            .model-nav {gap:0;padding:4px;top:max(10px,env(safe-area-inset-top))}
+            #modelControls .model-nav button {font-size:clamp(10px,3.1vw,13px);padding:12px 1.95vw}
+            .model-tip {font-size:10px;left:4px;bottom:3px;padding:3px 5px}
+            #modelControls .model-back {padding:12px 20px;bottom:max(39px,env(safe-area-inset-bottom))}
+        }
+        @media(max-height:520px) {
+            .model-nav {top:6px;padding:3px}
+            #modelControls button {font-size:12px;padding:9px 14px}
+            #modelControls .model-back {bottom:12px;padding:10px 16px}
+        }
+        body.no-3d.clean-view #cityCanvas {background-image:var(--model-image);cursor:default}
+        body.no-3d.clean-view:not(.model-wide) #cityCanvas {background-size:cover;background-position:center}
+        @media(min-width:850px) {
+            .model-back {top:18px;bottom:auto;left:auto;right:20px;transform:none}
+        }
+        @media(min-aspect-ratio:1/1) and (max-width:940px) and (min-height:521px) {
+            .gate-actions .gate-enter {padding-inline:14px;gap:10px}
+            .gate-actions button {font-size:13px}
+            .gate-view svg {width:16px}
+        }
     </style>
 </head>
 <body class="portal-intro-active">
@@ -984,6 +1043,21 @@
          LESTARI 2050 CITY CANVAS
          ======================================================================== -->
     <canvas id="cityCanvas"></canvas>
+    <div id="modelControls">
+        <nav class="model-nav" aria-label="Model views">
+            <button type="button" onclick="replayKlPortal()">Home</button>
+            <button type="button" data-shot="island" onclick="showModel('island')">Island</button>
+            <button type="button" data-shot="city" onclick="showModel('city')">City</button>
+            <button type="button" data-shot="station" onclick="showModel('station')">Station</button>
+            <button type="button" data-shot="bridge" onclick="showModel('bridge')">Bridge</button>
+            <button type="button" id="modelLight" onclick="cycleModelLight()">Dusk</button>
+        </nav>
+        <span class="model-tip"><span class="model-mouse">Drag to rotate · Scroll to zoom</span><span class="model-touch">Drag to rotate</span></span>
+        <button type="button" class="model-back" onclick="returnToPortfolio()">Portfolio
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+    </div>
+
 
 
     <!-- ========================================================================
@@ -1015,14 +1089,14 @@
                 <span id="skyModeLabel">MYT</span>
             </button>
 
-            <button onclick="toggleCleanView()" title="Toggle Scenic 3D City View (H)"
+            <button id="openModel" onclick="toggleCleanView()" title="Explore model (H)"
                 class="px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-slate-700 shadow-xs transition-colors">
-                CITY
+                MODEL
             </button>
 
             <button onclick="replayKlPortal()" title="Return to island"
                 class="inline-flex px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-[#1d4ed8] shadow-xs transition-colors">
-                ISLAND
+                HOME
             </button>
         </div>
     </header>
@@ -2067,6 +2141,7 @@
         }
 
         function getActiveSkyPreset() {
+            if(document.body.classList.contains('clean-view'))return SKY_PRESETS[modelLight.toUpperCase()];
             if (!isPortalIntroActive && activeChapterIdx === 10) return SKY_PRESETS.NIGHT;
             if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
@@ -2261,9 +2336,15 @@
                         <span class="island-index">Interactive portfolio</span>
                         <h1>Lestari <em>2050</em></h1>
                         <p>Explore my work in a city by the sea.</p>
+                        <div class="gate-actions">
                         <button type="button" onclick="enterKlPortal()" class="gate-enter">Enter the city
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
                         </button>
+                        <button type="button" onclick="enterKlPortal(true)" class="gate-view">
+                            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2.5 7.1v9.8L12 22l9.5-5.1V7.1L12 2ZM2.5 7.1 12 12l9.5-4.9M12 12v10"/></svg>
+                            Explore model
+                        </button>
+                        </div>
                     </div>
                     <div class="island-foot"><svg viewBox="0 0 16 22" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="14" height="20" rx="7"/><path d="M8 5v5" stroke-width="1.8"/></svg><span class="island-scroll">Scroll to enter</span><span class="island-swipe">Swipe up to enter</span></div>
                 </div>`;
@@ -2283,7 +2364,7 @@
             islandFlight = 0;
             activeChapterIdx = 0;
             cameraState.userInteracting = false;
-            document.body.classList.remove('clean-view','finale-view');
+            document.body.classList.remove('clean-view','finale-view','model-wide');
             document.body.classList.add('portal-intro-active');
             const portal = document.getElementById('klPortalIntro');
             portal.classList.remove('portal-hidden');
@@ -2293,7 +2374,7 @@
             portal.setAttribute('tabindex','-1');
             portal.focus({preventScroll:true});
         }
-        function enterKlPortal() {
+        function enterKlPortal(explore=false) {
             if (!isPortalIntroActive || portalEntering) return;
             portalEntering = true;
             playPortalChimeSound();
@@ -2321,7 +2402,8 @@
                 portalEntering=false;
                 syncActiveChapterUI();
                 document.body.classList.remove('portal-intro-active');
-                document.querySelector('#topChapterNav button')?.focus({preventScroll:true,focusVisible:false});
+                if(explore===true)showModel('city');
+                else document.querySelector('#topChapterNav button')?.focus({preventScroll:true,focusVisible:false});
             }
             requestAnimationFrame(dive);
         }
@@ -2370,7 +2452,7 @@
         }
 
         function scrollToChapter(idx) {
-            document.body.classList.remove('clean-view');
+            document.body.classList.remove('clean-view','model-wide');
             const clamped = ((idx % CHAPTERS.length) + CHAPTERS.length) % CHAPTERS.length;
             const changed = clamped !== activeChapterIdx;
             activeChapterIdx = clamped;
@@ -2411,10 +2493,7 @@
 
         function focusLandmark(landmarkId) {
             if (landmarkId === 'saloma') {
-                if (!document.body.classList.contains('clean-view')) toggleCleanView();
-                const shot = FINALE_SHOTS[0];
-                Object.assign(cameraState, {goalTheta:shot.theta, goalPhi:shot.phi, goalRadius:shot.radius});
-                cameraState.goalTarget.set(...shot.target);
+                showModel('bridge');
                 return;
             }
             const idx = CHAPTERS.findIndex(ch => ch.landmarkId === landmarkId);
@@ -2435,13 +2514,51 @@
         }
 
         function islandRadius(){ return Math.max(198,205*innerHeight/innerWidth) }
-        function toggleCleanView() {
-            document.body.classList.toggle('clean-view');
-            const isClean = document.body.classList.contains('clean-view');
-            const shot=isClean?{theta:.76,phi:.98,radius:islandRadius(),target:[0,-10,0]}:CHAPTERS[activeChapterIdx].cam;
+        let modelShot='city', modelLight='day';
+        function refreshModelLight(){
+            const next={day:'Dusk',dusk:'Night',night:'Day'}[modelLight];
+            const light=document.getElementById('modelLight');
+            light.textContent=next;
+            light.title='Switch to '+next.toLowerCase();
+            if(!threeCtx){
+                const file=modelShot==='island'&&modelLight==='day'?'island':'views/'+modelShot+'-'+modelLight;
+                document.getElementById('cityCanvas').style.setProperty('--model-image','url("assets/'+file+'.webp")');
+            }
+            applyCurrentSky(false);
+        }
+        function cycleModelLight(){
+            modelLight={day:'dusk',dusk:'night',night:'day'}[modelLight];
+            refreshModelLight();
+        }
+        function showModel(key){
+            const starting=!document.body.classList.contains('clean-view');
+            const shots={
+                island:{theta:.76,phi:.98,radius:islandRadius(),target:[0,-10,0]},
+                city:CHAPTERS[0].cam,
+                station:{theta:1.07,phi:.83,radius:24,target:[.5,5.45,9.05]},
+                bridge:FINALE_SHOTS[0]
+            };
+            const shot=shots[key];
+            modelShot=key;
+            document.body.classList.add('clean-view');
+            document.body.classList.toggle('model-wide',key==='island');
+            if(starting)modelLight='day';
+            refreshModelLight();
             Object.assign(cameraState,{goalTheta:shot.theta,goalPhi:shot.phi,goalRadius:shot.radius});
             cameraState.goalTarget.set(...shot.target);
-            showToast(isClean ? 'Select CITY again to return' : 'Back to portfolio');
+            if(reduceFlight.matches)setEntryPose(shot.theta,shot.phi,shot.radius,cameraState.goalTarget);
+            document.querySelectorAll('#modelControls [data-shot]').forEach(btn=>{
+                btn.setAttribute('aria-pressed',String(btn.dataset.shot===key));
+                if(starting&&btn.dataset.shot===key)btn.focus({preventScroll:true,focusVisible:false});
+            });
+        }
+        function returnToPortfolio(){
+            scrollToChapter(activeChapterIdx);
+            document.getElementById('openModel').focus({preventScroll:true,focusVisible:false});
+        }
+        function toggleCleanView(){
+            if(document.body.classList.contains('clean-view'))returnToPortfolio();
+            else showModel('island');
         }
 
         /**
@@ -6707,9 +6824,19 @@
         window.addEventListener('keydown', (e) => {
             if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
             if (isPortalIntroActive) {
+                if(e.target.closest('button')&&(e.key==='Enter'||e.key===' '))return;
                 if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
                     e.preventDefault();
                     enterKlPortal();
+                }
+                return;
+            }
+            if(document.body.classList.contains('clean-view')){
+                if(e.key==='Escape'||e.key.toLowerCase()==='h')returnToPortfolio();
+                if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+                    const keys=['island','city','station','bridge'];
+                    showModel(keys[(keys.indexOf(modelShot)+(e.key==='ArrowRight'?1:3))%4]);
+                    document.querySelector('#modelControls [aria-pressed=true]').focus({preventScroll:true});
                 }
                 return;
             }
@@ -6827,6 +6954,7 @@
                     if (SKY_MODE_ORDER[currentSkyModeIdx] === 'AUTO') {
                         applyCurrentSky(false);
                     }
+                    if(document.body.classList.contains('clean-view'))return;
                     if (isPortalIntroActive) {
                         const clock = document.querySelector('.gate-time');
                         if (clock) clock.textContent = getMalaysiaTimeState().formattedTime;
