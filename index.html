@@ -79,6 +79,25 @@
             background: #102033 url('assets/lestari-dusk.jpg?v=island') center / cover no-repeat;
         }
 
+        #coastalFallback { display:none; position:fixed; inset:0; z-index:1; pointer-events:none; }
+        body.no-3d:not(.clean-view) #coastalFallback { display:block; }
+        #coastalStill { width:100%; height:100%; object-fit:cover; }
+        #coastalFallback > div { position:absolute; inset:0; background:center/cover no-repeat; opacity:0; }
+        @keyframes coastalShot {
+            0%,26%,64%,100% { opacity:0; }
+            33%,57% { opacity:1; }
+        }
+        @media (prefers-reduced-motion:no-preference) {
+            body.no-3d.finale-view #coastalFallback .flight-station {
+                background-image:url('assets/views/station-night.webp');
+                animation:coastalShot 24s linear infinite;
+            }
+            body.no-3d.finale-view #coastalFallback .flight-bridge {
+                background-image:url('assets/views/bridge-night.webp');
+                animation:coastalShot 24s linear 7.5s infinite;
+            }
+        }
+
         /* Keep all content scrollable without showing scrollbar tracks or thumbs. */
         * { scrollbar-width: none; -ms-overflow-style: none; }
         *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -745,7 +764,24 @@
         }
         #chapterStream > #educationShowcaseStage > .daylight-scroll { overflow-x: clip; }
         #chapterStream > #contactShowcaseStage { padding-block: 0; }
-        #chapterStream > #cityFinaleStage { display: block; }
+        #chapterStream > #cityFinaleStage { display: none; }
+        #chapterStream.flight-open > #cityFinaleStage { display: block; }
+        #flightEntry {
+            align-self: center; flex: none; position: relative; overflow: hidden;
+            margin: 0 auto 20px; padding: 10px 18px; color: #f1f5ff;
+            border-radius: 30px; border: 1px solid #ffffff50; background: #11193266;
+            font: 600 11px/1.5 var(--font-code); letter-spacing: .04em;
+        }
+        #flightEntry::after {
+            content: ''; position: absolute; inset: auto 0 0; height: 3px;
+            background: #81e6ff; transform: scaleX(var(--pull,0)); transform-origin: left;
+            transition: transform .12s ease-out;
+        }
+        #flightEntry:hover { background: #354876; }
+        @media (pointer:coarse) {
+            #flightEntry .wheel-hint { display: none; }
+            #flightEntry::before { content: 'Swipe up firmly or tap'; }
+        }
         body.clean-view #chapterStream,
         body.portal-intro-active #chapterStream { visibility: hidden; pointer-events: none; }
 
@@ -1057,6 +1093,10 @@
          LESTARI 2050 CITY CANVAS
          ======================================================================== -->
     <canvas id="cityCanvas"></canvas>
+    <div id="coastalFallback" aria-hidden="true">
+        <canvas id="coastalStill" width="1440" height="900"></canvas>
+        <div class="flight-station"></div><div class="flight-bridge"></div>
+    </div>
     <div id="modelControls">
         <nav class="model-nav" aria-label="Model views">
             <button type="button" onclick="replayKlPortal()">Home</button>
@@ -1222,6 +1262,9 @@
         <div id="contactShowcaseMount" class="daylight-scroll w-full max-w-[1100px] mx-auto max-h-full overflow-y-auto py-4 sm:py-6 pr-1 sm:pr-3">
             <!-- Populated dynamically by renderContactShowcase() -->
         </div>
+        <button id="flightEntry" type="button" onclick="openFlight()" aria-label="Open drone view">
+            <span class="wheel-hint">Scroll further or click</span> ↓ Drone view
+        </button>
     </section>
 
     <section id="cityFinaleStage" aria-label="Cinematic city flyover">
@@ -1229,7 +1272,7 @@
             <div class="finale-eyebrow">Lestari 2050 · A final look</div>
             <h2 class="finale-title">Until next time.</h2>
             <p class="finale-caption">A quiet flight over the city. Thanks for being here.</p>
-            <p class="finale-caption finale-unavailable">The 3D city is unavailable in this browser.</p>
+            <p class="finale-caption finale-unavailable">Showing still views of the island.</p>
             <div class="finale-actions">
                 <button type="button" onclick="restartCityFinale()">Replay flyover</button>
                 <button type="button" onclick="scrollToChapter(9)">Back to contact</button>
@@ -1282,7 +1325,7 @@
                 class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 font-code text-xs font-bold text-slate-800 shadow-xs transition-colors">
                 ‹ PREV
             </button>
-            <button onclick="nextChapter()" aria-label="Next Chapter"
+            <button id="nextChapterButton" onclick="nextChapter()" aria-label="Next Chapter"
                 class="px-3 py-1.5 rounded-lg bg-[#13264d] hover:bg-[#1d4ed8] text-white font-code text-xs font-bold shadow-xs transition-colors">
                 NEXT ›
             </button>
@@ -2379,6 +2422,7 @@
             portalEntering = false;
             islandFlight = 0;
             activeChapterIdx = 0;
+            closeFlight();
             chapterStream.scrollTop = 0;
             cameraState.userInteracting = false;
             document.body.classList.remove('clean-view','finale-view','model-wide');
@@ -2435,7 +2479,59 @@
 
         const chapterStream = document.getElementById('chapterStream');
         const chapterStages = STAGE_IDS.map(id => document.getElementById(id));
+        const flightEntry = document.getElementById('flightEntry');
+        const contactStage = chapterStages[chapterStages.length - 2];
+        let flightPull = 0, pullTimer, lastWheelAt = -Infinity, acceptingPull = false;
+        let crossedContact = false;
         let finaleStartedAt = 0;
+
+        function resetPull() {
+            clearTimeout(pullTimer);
+            flightPull = 0;
+            flightEntry.style.removeProperty('--pull');
+        }
+
+        function atContactEnd() {
+            return activeChapterIdx === CHAPTERS.length - 2 &&
+                !chapterStream.classList.contains('flight-open') &&
+                chapterStream.scrollHeight - chapterStream.clientHeight - chapterStream.scrollTop <= 2;
+        }
+
+        function openFlight() {
+            resetPull();
+            acceptingPull = false;
+            crossedContact = false;
+            chapterStream.classList.add('flight-open');
+            scrollToChapter(CHAPTERS.length - 1);
+        }
+
+        function closeFlight() {
+            resetPull();
+            acceptingPull = false;
+            chapterStream.classList.remove('flight-open');
+        }
+
+        // Ignore momentum from the gesture that landed on Contact. A fresh,
+        // sustained wheel gesture fills the indicator before revealing the film.
+        function pullForFlight(e) {
+            const now = performance.now();
+            const fresh = now - lastWheelAt > 220;
+            lastWheelAt = now;
+            if (e.deltaY <= 0 || !atContactEnd()) {
+                acceptingPull = false;
+                if (flightPull) resetPull();
+                return false;
+            }
+            if (fresh) acceptingPull = true;
+            if (!acceptingPull) return true;
+            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? chapterStream.clientHeight : 1;
+            flightPull += e.deltaY * unit;
+            flightEntry.style.setProperty('--pull', Math.min(1, flightPull / 420));
+            clearTimeout(pullTimer);
+            if (flightPull >= 420) openFlight();
+            else pullTimer = setTimeout(resetPull, 550);
+            return true;
+        }
         const FINALE_SHOTS = [
             { theta: 1.88, phi: 1.05, radius: 20, target: [-2.35, 3.55, -18], duration: 8 },
             { theta: 1.35, phi: 0.85, radius: 22, target: [-2.35, 4.1, -18], duration: 9 },
@@ -2446,6 +2542,9 @@
         ];
         function restartCityFinale() {
             finaleStartedAt = performance.now();
+            if (!threeCtx) document.querySelectorAll('#coastalFallback > div').forEach(view => {
+                view.getAnimations().forEach(animation => { animation.currentTime = 0; });
+            });
         }
         function updateCityFinale(now) {
             if (activeChapterIdx !== 10 || isPortalIntroActive || cameraState.userInteracting || document.body.classList.contains('clean-view') ||
@@ -2482,9 +2581,17 @@
             const y = Math.max(0, chapterStream.scrollTop);
             const height = chapterStream.clientHeight;
             if (!height) return;
+            const flightOpen = chapterStream.classList.contains('flight-open');
+            const last = chapterStages.length - (flightOpen ? 1 : 2);
+            if (flightOpen && y + height > contactStage.offsetTop + contactStage.offsetHeight + 1) {
+                crossedContact = true;
+            } else if (flightOpen && crossedContact) {
+                closeFlight();
+                return followChapterScroll();
+            }
             let from = 0;
-            while (from + 1 < chapterStages.length && chapterStages[from + 1].offsetTop <= y) from++;
-            const to = Math.min(from + 1, chapterStages.length - 1);
+            while (from < last && chapterStages[from + 1].offsetTop <= y) from++;
+            const to = Math.min(from + 1, last);
             const progress = Math.max(0, Math.min(1, 1 - (chapterStages[to].offsetTop - y) / height));
             const index = progress >= .5 ? to : from;
             if (index !== activeChapterIdx) {
@@ -2507,7 +2614,9 @@
         }
 
         function nextChapter() {
-            scrollToChapter(activeChapterIdx + 1);
+            if (activeChapterIdx === CHAPTERS.length - 2) openFlight();
+            else if (activeChapterIdx === CHAPTERS.length - 1) prevChapter();
+            else scrollToChapter(activeChapterIdx + 1);
         }
 
         function focusLandmark(landmarkId) {
@@ -2596,6 +2705,11 @@
             // Keep both visible sections mounted when crossing a chapter boundary.
             refreshChapterClocks();
             if (activeChapterIdx === 7 && !activityFeedState.fetched) fetchGitHubActivityLive();
+
+            const next = document.getElementById('nextChapterButton');
+            next.textContent = activeChapterIdx === 9 ? 'DRONE ↗' : activeChapterIdx === 10 ? '‹ BACK' : 'NEXT ›';
+            next.setAttribute('aria-label', activeChapterIdx === 9 ? 'Open drone view' :
+                activeChapterIdx === 10 ? 'Back to Contact' : 'Next Chapter');
 
             // Update bottom chapter scrubber telemetry
             const idxEl = document.getElementById('footerChapterIndex');
@@ -5552,12 +5666,15 @@
             if (labelEl) labelEl.textContent = mode === 'AUTO' ? 'MYT' : sky.name;
             if (dotEl) dotEl.style.backgroundColor = sky.dot;
 
-            if (!threeCtx) return;
-
-            threeCtx.skyUniforms.topColor.value.set(sky.top);
-            threeCtx.skyUniforms.upperColor.value.set(sky.upper);
-            threeCtx.skyUniforms.midColor.value.set(sky.mid);
-            threeCtx.skyUniforms.botColor.value.set(sky.bot);
+            if (!threeCtx) {
+                if (!isPortalIntroActive && !document.body.classList.contains('clean-view')) paintFallback(sky);
+                return;
+            }
+            if (threeCtx.lighting !== sky) {
+                const map = threeCtx.skyUniforms.coast.value;
+                map.image = coastalPanorama(sky,true);
+                map.needsUpdate = true;
+            }
             threeCtx.scene.fog.color.set(sky.fog);
             threeCtx.lighting=sky;
             threeCtx.shade=sky.name==='NIGHT'?1:sky.name==='DUSK'?.47:0;
@@ -5586,6 +5703,134 @@
             }
         }
 
+        // Paint once per lighting change. The WebGL dome wraps this panorama;
+        // the fallback uses a narrower view behind the existing city render.
+        function coastalPanorama(sky, wrap) {
+            const canvas = document.createElement('canvas');
+            const w = canvas.width = wrap ? 3072 : 1440, h = canvas.height = wrap ? 768 : 900;
+            const ctx = canvas.getContext('2d');
+            const horizon = Math.round(h * (wrap ? .48 : .44));
+            const night = sky.name === 'NIGHT';
+            const warm = ['DAWN','DUSK','GOLDEN HOUR'].includes(sky.name);
+            const sunX = w * (wrap ? .553 : .748), sunY = horizon - h * (night ? .29 : warm ? .17 : .30);
+            let seed = 1683;
+            const random = () => (seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296;
+            const air = ctx.createLinearGradient(0,0,0,horizon);
+            [sky.top,sky.upper,sky.mid,sky.bot].forEach((col,i) => air.addColorStop([0,.36,.74,1][i],col));
+            ctx.fillStyle = air;
+            ctx.fillRect(0,0,w,h);
+            if (night) {
+                for (let i=0; i<w*.48; i++) {
+                    const x=random()*w, y=random()*horizon*.9, size=.5+1.8*random()**4;
+                    ctx.fillStyle = 'rgba(223,240,255,' + (.18+random()*.7) + ')';
+                    ctx.fillRect(x,y,size,size);
+                }
+            }
+            const glow = ctx.createRadialGradient(sunX,sunY,2,sunX,sunY,h*.33);
+            glow.addColorStop(0,night?'#bacfff9c':'#fff8dfe0');
+            glow.addColorStop(1,night?'#799bff00':'#ffdeb000');
+            ctx.fillStyle=glow;
+            ctx.fillRect(0,0,w,horizon);
+            ctx.beginPath();
+            ctx.arc(sunX,sunY,h*(night?.024:.035),0,Math.PI*2);
+            ctx.fillStyle=night?'#dfedff':'#fffadb';
+            ctx.fill();
+
+            // Wind-stretched high clouds above three hazy, overlapping ridgelines.
+            for(let i=0;i<w/65;i++) {
+                const x=random()*w, y=horizon*(.12+random()*.68);
+                const width=45+random()*110;
+                ctx.fillStyle=night?'#918fd00a':'#fff4df1a';
+                for(let k=0;k<6;k++){
+                    ctx.beginPath();
+                    ctx.ellipse(x+(random()-.5)*width,y+random()*12,width*(.18+random()*.5),1+random()*5,-.035,0,Math.PI*2);
+                    ctx.fill();
+                }
+            }
+            const ridges = night ? ['#303967','#202e52','#121f3c'] :
+                warm ? ['#aa7b89','#796688','#484f71'] : ['#90acbd','#658fa4','#3d7087'];
+            for (let layer=0;layer<3;layer++){
+                ctx.beginPath();
+                ctx.moveTo(0,horizon);
+                for(let x=0;x<=w;x+=2){
+                    const a=x/w*Math.PI*2, p=layer*2.15;
+                    const hills=.55+.18*Math.sin(5*a+p)+.14*Math.cos(11*a-p)+.08*Math.sin(21*a+2*p)
+                        +.04*Math.cos(39*a+p)+.018*Math.sin(117*a-p)+.009*Math.cos(275*a);
+                    ctx.lineTo(x,horizon-h*Math.max(0,hills*(.19-layer*.045)-layer*.018));
+                }
+                ctx.lineTo(w,horizon);
+                ctx.fillStyle=ridges[layer];
+                ctx.globalAlpha=.58+layer*.11;
+                ctx.fill();
+            }
+            ctx.globalAlpha=1;
+            const water=ctx.createLinearGradient(0,horizon,0,h);
+            water.addColorStop(0,night?'#475887':warm?'#f8b68e':'#b4dfea');
+            water.addColorStop(.21,night?'#243e6a':warm?'#867e9e':'#559ebe');
+            water.addColorStop(.62,night?'#10325a':'#176fa2');
+            water.addColorStop(1,night?'#092947':'#0877b0');
+            ctx.fillStyle=water;
+            ctx.fillRect(0,horizon,w,h-horizon);
+            for(let i=0;i<w*3;i++){
+                const t=random()**1.8, x=random()*w;
+                ctx.fillStyle=i%2?'#c6e9ff26':'#142c5b18';
+                ctx.fillRect(x,horizon+t*(h-horizon),random()*(12+t*35),.5+t*1.5);
+            }
+            for(let i=0;i<560;i++){
+                const t=random()**2;
+                ctx.fillStyle=night?'#c4e2ff55':'#fff8cd77';
+                ctx.fillRect(sunX+(random()+random()-1)*(30+180*t),horizon+t*h*.41,2+random()*18,1+random()*1.7);
+            }
+            return canvas;
+        }
+
+        let stillSky = null;
+        const coastalImages = new Map();
+        function paintFallback(sky) {
+            if (stillSky === sky) return;
+            stillSky = sky;
+            const light = sky.name === 'NIGHT' ? 'night' :
+                ['GOLDEN HOUR','DUSK','DAWN'].includes(sky.name) ? 'dusk' : 'day';
+            if (!coastalImages.has(light)) {
+                const img = new Image();
+                img.src = 'assets/views/city-' + light + '.webp';
+                coastalImages.set(light,img.decode().then(() => {
+                    const layer=document.createElement('canvas');
+                    const w=layer.width=img.naturalWidth, h=layer.height=img.naturalHeight;
+                    const ctx=layer.getContext('2d');
+                    ctx.drawImage(img,0,0);
+                    // These three same-origin views have a uniform backdrop below the cloud line.
+                    const frame=ctx.getImageData(0,0,w,h), pixels=frame.data;
+                    const ref=4*(w*Math.floor(h*.34)+4);
+                    for(let y=0;y<h*.84;y++) {
+                        for(let x=0;x<w;x++){
+                            const u=x/w,v=y/h;
+                            const i=4*(y*w+x);
+                            if (v<.145 || (v<.30 && (u<.28 || u>.615)) ||
+                                (v<.21 && Math.abs(u-.51)>.01)) {
+                                pixels[i+3]=0;
+                                continue;
+                            }
+                            // Preserve similarly coloured details inside the buildings.
+                            if(v>.48 && u>.13 && u<.88) continue;
+                            const d=Math.max(Math.abs(pixels[i]-pixels[ref]),Math.abs(pixels[i+1]-pixels[ref+1]),
+                                Math.abs(pixels[i+2]-pixels[ref+2]));
+                            pixels[i+3]=255*Math.min(1,Math.max(0,(d-8)/24));
+                        }
+                    }
+                    ctx.putImageData(frame,0,0);
+                    return layer;
+                }));
+            }
+            coastalImages.get(light).then(layer=>{
+                if (stillSky !== sky) return;
+                const canvas=document.getElementById('coastalStill');
+                const ctx=canvas.getContext('2d');
+                ctx.drawImage(coastalPanorama(sky,false),0,0);
+                ctx.drawImage(layer,0,0,canvas.width,canvas.height);
+            }).catch(()=>{ if(stillSky===sky) stillSky=null; });
+        }
+
         function initThreeKLSimCity() {
             const canvas = document.getElementById('cityCanvas');
             if (!canvas || typeof THREE === 'undefined') return;
@@ -5605,49 +5850,54 @@
 
             const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 2000);
 
-            // 4-Stop Atmospheric Sky Gradient Dome
+            // Camera-centred panorama with a sea continuing beyond the 96-unit lagoon.
+            const coastMap = new THREE.CanvasTexture();
+            coastMap.wrapS = THREE.RepeatWrapping;
             const skyUniforms = {
-                topColor: { value: new THREE.Color('#2563eb') },
-                upperColor: { value: new THREE.Color('#60a5fa') },
-                midColor: { value: new THREE.Color('#bae6fd') },
-                botColor: { value: new THREE.Color('#f0f9ff') }
+                coast: { value: coastMap }, approach: { value: 0 },
+                time: { value: 0 }, brightness: { value: 1 }
             };
-
             const skyDome = new THREE.Mesh(
-                new THREE.SphereGeometry(280, 32, 24),
+                new THREE.SphereGeometry(600, 48, 32),
                 new THREE.ShaderMaterial({
-                    side: THREE.BackSide,
-                    depthWrite: false,
+                    side: THREE.BackSide, depthWrite: false, transparent: true,
                     uniforms: skyUniforms,
                     vertexShader: `
-                        varying vec3 vWorldPos;
+                        varying vec3 ray;
                         void main() {
-                            vec4 wp = modelMatrix * vec4(position, 1.0);
-                            vWorldPos = wp.xyz;
-                            gl_Position = projectionMatrix * viewMatrix * wp;
+                            ray = position;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
                         }
                     `,
                     fragmentShader: `
-                        uniform vec3 topColor;
-                        uniform vec3 upperColor;
-                        uniform vec3 midColor;
-                        uniform vec3 botColor;
-                        uniform float approach;
-                        varying vec3 vWorldPos;
+                        uniform sampler2D coast;
+                        uniform float approach, time, brightness;
+                        varying vec3 ray;
                         void main() {
-                            float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
-                            vec3 col = mix(botColor, midColor, smoothstep(0.0, 0.16, h));
-                            col = mix(col, upperColor, smoothstep(0.16, 0.48, h));
-                            col = mix(col, topColor, smoothstep(0.48, 0.92, h));
-                            gl_FragColor = vec4(col, approach);
+                            vec3 dir=normalize(ray);
+                            float u=.5+atan(-dir.x,-dir.z)/6.2831853;
+                            float h=clamp(.52+(dir.y+.135)*1.14,0.,1.);
+                            vec3 col=texture2D(coast,vec2(u,h)).rgb;
+                            // Intersect the lagoon surface in world space to continue
+                            // its wave pattern across the island's original square edge.
+                            if(dir.y < -.001) {
+                                vec2 p=cameraPosition.xz-dir.xz*(cameraPosition.y+1.18)/dir.y;
+                                float edge=max(abs(p.x),abs(p.y));
+                                float blend=smoothstep(48.,max(120.,(cameraPosition.y+1.18)*6.),edge);
+                                if(blend<1.) {
+                                    vec2 r=p+vec2(.67*sin(p.y*.57+time*.22),.62*cos(.76*p.x-.19*time));
+                                    float f=sin(2.6*r.x+1.4*sin(r.y*2.+time)+time)+sin(3.*r.y-r.x+time)+sin(4.7*r.x+4.2*r.y-1.7*time);
+                                    vec3 sea=vec3(.025,.46,.71)+(.032*f+.04*sin(p.x+sin(p.y*.53))+.68*smoothstep(2.4,3.,f))*(1.-blend);
+                                    col=mix(sea*brightness,col,blend);
+                                }
+                            }
+                            gl_FragColor=vec4(col,approach);
                         }
                     `
                 })
             );
             scene.background=new THREE.Color(0xf7f4eb);
             scene.add(skyDome);
-            skyDome.material.transparent=true;
-            skyUniforms.approach={value:0};
 
             // Lighting
             const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x5d8c5a, 0.85);
@@ -6634,6 +6884,9 @@
                     }
                 }
                 camera.lookAt(cameraState.target);
+                skyDome.position.copy(camera.position);
+                skyUniforms.time.value=elapsed;
+                skyUniforms.brightness.value=1-.48*(threeCtx.shade||0)*(1-cover);
 
                 // Pulse rooftop aviation warning light alerts
                 aviationBeacons.forEach(b => {
@@ -6742,6 +6995,8 @@
                 } else if (document.body.classList.contains('clean-view') || e.ctrlKey || e.metaKey) {
                     e.preventDefault();
                     cameraState.goalRadius = Math.max(14, Math.min(Math.max(220,212*innerHeight/innerWidth), cameraState.goalRadius + e.deltaY * 0.055));
+                } else if (pullForFlight(e)) {
+                    e.preventDefault();
                 } else if (!chapterStream.contains(e.target) && e.deltaY && !e.defaultPrevented) {
                     // Continue scrolling when the pointer passes over the fixed navigation.
                     e.preventDefault();
@@ -6749,6 +7004,19 @@
                     chapterStream.scrollTop += e.deltaY * unit;
                 }
             }, { passive: false });
+
+            let endTouch = null;
+            chapterStream.addEventListener('touchstart', e => {
+                endTouch = atContactEnd() && e.touches.length === 1 ? e.touches[0] : null;
+            }, { passive: true });
+            chapterStream.addEventListener('touchend', e => {
+                if (!endTouch) return;
+                const finger = e.changedTouches[0];
+                const dy = endTouch.clientY - finger.clientY;
+                const dx = endTouch.clientX - finger.clientX;
+                endTouch = null;
+                if (atContactEnd() && dy > Math.min(150, innerHeight * .18) && dy > Math.abs(dx) * 1.4) openFlight();
+            }, { passive: true });
 
             const portal = document.getElementById('klPortalIntro');
             let startY = null;
