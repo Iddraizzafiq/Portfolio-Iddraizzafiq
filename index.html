@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Muhammad Iddra Izzafiq — Kuala Lumpur 3D Portfolio</title>
+    <title>Muhammad Iddra Izzafiq — Lestari 2050 · 3D Portfolio</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="assets/lestari.js"></script>
+    <script src="assets/lestari.js?v=portal"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
@@ -72,7 +72,7 @@
         }
 
         body.no-3d #cityCanvas {
-            background: linear-gradient(160deg, #a4b7d0, #d6d1e2 55%, #f1d5bf);
+            background: #102033 url('assets/lestari-dusk.jpg') center / cover no-repeat;
         }
 
         /* Custom Thin Scrollbars for Editorial Cards */
@@ -127,7 +127,7 @@
 
         /* An unobstructed final view with a soft, film-like grade. */
         body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector,
-        body.finale-view .landmark-pin { opacity: 0 !important; pointer-events: none !important; }
+
         #cityFinaleStage { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; color: white; }
         body.finale-view #cityFinaleStage { display: block; }
         #cityFinaleStage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(19,18,35,.32), transparent 30%, transparent 52%, rgba(16,19,35,.66)), radial-gradient(ellipse at center, transparent 40%, rgba(22,18,32,.22)); }
@@ -881,139 +881,127 @@
         }
 
         /* ======================================================================
-           DIMENSIONAL PORTAL INTRO OVERLAY (ENTRY GATEWAY INTO 3D KL SKYLINE)
+           DIMENSIONAL PORTAL INTRO OVERLAY (ENTRY GATEWAY INTO LESTARI 2050)
            ====================================================================== */
-        body.portal-intro-active header.hud-glass-bar,
-        body.portal-intro-active footer.hud-glass-bar,
-        body.portal-intro-active #verticalScrollRail,
-        body.portal-intro-active #meShowcaseStage,
-        body.portal-intro-active #landmarkPinsLayer {
+        /* Lestari entrance. Each rim opens onto the actual city canvas. */
+        body.portal-intro-active > :not(#klPortalIntro):not(#cityCanvas):not(.map-credit) {
+            visibility: hidden !important;
             opacity: 0 !important;
             pointer-events: none !important;
-            transform: scale(0.96);
         }
-
-        header.hud-glass-bar,
-        footer.hud-glass-bar,
-        #meShowcaseStage {
-            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        header.hud-glass-bar, footer.hud-glass-bar, #meShowcaseStage {
+            transition: opacity .65s ease, transform .65s ease;
         }
-
         #klPortalIntro {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            background: radial-gradient(
-                circle at 50% 49%,
-                rgba(18, 22, 58, 0.06) 0%,
-                rgba(18, 22, 58, 0.24) 19%,
-                rgba(16, 17, 48, 0.86) 36%,
-                rgba(11, 11, 34, 0.98) 64%
-            );
-            transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-            overflow: hidden;
+            --mouth: min(56vh, 81vw);
+            position: fixed; inset: 0; z-index: 60;
+            color: #f7f4e9; text-align: center; overflow: hidden;
+            font-family: var(--font-display); touch-action: none;
         }
-
-        .portal-minimal { margin: auto; padding: 2rem; text-align: center; max-width: 42rem; color: white; }
-        .portal-minimal-label { font: 600 0.7rem/1.5 monospace; letter-spacing: .18em; color: #bae6fd; text-transform: uppercase; }
-        .portal-minimal h1 { font-family: Georgia, serif; font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 1.06; margin: 1.2rem 0; font-weight: 400; }
-        .portal-minimal h1 em { color: #a5ddff; }
-        .portal-minimal-subtitle { color: #e2e8f0; font-size: 1rem; line-height: 1.6; }
-        .portal-minimal-button { margin-top: 2rem; padding: .9rem 1.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.12); color: white; font-weight: 600; cursor: pointer; transition: background .2s; }
-        .portal-minimal-button:hover, .portal-minimal-button:focus-visible { background: rgba(255,255,255,.28); outline: 2px solid #bae6fd; outline-offset: 3px; }
-        .portal-minimal-hint { color: #cbd5e1; margin-top: 1.25rem; font-size: .75rem; }
-
-        #klPortalIntro.portal-hidden {
-            display: none;
+        #klPortalIntro.portal-hidden { display: none; }
+        .gate-land {
+            position: absolute; inset: -2px;
+            background: radial-gradient(ellipse at 50% 52%, #164656, #0a2330 46%, #05111e 86%);
+            --hole: radial-gradient(circle at center, transparent calc(var(--mouth)*.5 - 2px), black calc(var(--mouth)*.5 - 1px));
+            -webkit-mask-image: var(--hole); mask-image: var(--hole);
         }
-
-        #klPortalIntro.portal-entering {
-            opacity: 0;
-            transform: scale(1.38);
-            pointer-events: none;
+        .gate-land svg { width: 100%; height: 100%; display: block; }
+        .gate-rim {
+            position: absolute; inset: 0; margin: auto; box-sizing: border-box;
+            width: var(--mouth); height: var(--mouth); border-radius: 50%;
+            pointer-events: none; border: 1px solid #c6f7ed;
+            box-shadow: 0 0 2px #cff, 0 0 14px #5edddc55, inset 0 0 0 calc(var(--mouth)*.017) #163643,
+              inset 0 0 0 calc(var(--mouth)*.02) #698c92, inset 0 0 0 calc(var(--mouth)*.04) #061421;
         }
-
-        @keyframes portalSpinCW {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .gate-rim::before, .gate-rim::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+        .gate-rim::before {
+            background: repeating-conic-gradient(#cde6de 0deg .4deg, transparent .5deg 3deg);
+            -webkit-mask-image: radial-gradient(closest-side,transparent 97%,black 97.3%); mask-image: radial-gradient(closest-side,transparent 97%,black 97.3%);
         }
-
-        @keyframes portalSpinCCW {
-            0% { transform: rotate(360deg); }
-            100% { transform: rotate(0deg); }
+        .gate-rim::after {
+            inset: -4%; border: 1px solid #a4d4d84a;
+            background: repeating-conic-gradient(from -1deg,#f8c688 0deg 2deg,transparent 2.1deg 90deg);
+            -webkit-mask-image: radial-gradient(closest-side,transparent 95%,black 95.2%); mask-image: radial-gradient(closest-side,transparent 95%,black 95.2%);
         }
-
-        @keyframes portalPulseGlow {
-            0%, 100% {
-                box-shadow:
-                    0 0 0 1px rgba(147, 197, 253, 0.35),
-                    0 0 42px rgba(56, 189, 248, 0.34),
-                    inset 0 0 36px rgba(56, 189, 248, 0.26);
-            }
-            50% {
-                box-shadow:
-                    0 0 0 1px rgba(253, 230, 138, 0.55),
-                    0 0 68px rgba(96, 165, 250, 0.52),
-                    inset 0 0 48px rgba(253, 230, 138, 0.24);
-            }
+        .gate-shaft {
+            width: calc(var(--mouth)*.938); height: calc(var(--mouth)*.938);
+            border-color: #84bebb; box-shadow: inset 0 0 0 calc(var(--mouth)*.042) #081824, 0 0 0 100vmax #102839;
         }
-
-        .portal-ring-cw {
-            animation: portalSpinCW 34s linear infinite;
+        .gate-shaft::before {
+            background: repeating-conic-gradient(from 3deg,#193944 0deg 13deg,#294554 13.2deg 14deg,#07131b 14.2deg 15deg);
+            -webkit-mask-image: radial-gradient(closest-side,transparent 92%,black 92.5%); mask-image: radial-gradient(closest-side,transparent 92%,black 92.5%);
         }
-
-        .portal-ring-ccw {
-            animation: portalSpinCCW 24s linear infinite;
+        .gate-shaft::after { inset: 1.5%; background:none; border-color:#0a202d; }
+        .gate-lip {
+            width: calc(var(--mouth)*.87); height: calc(var(--mouth)*.87);
+            border: 2px solid #8dd7d8;
+            box-shadow: 0 0 7px #76e1df77, inset 0 0 0 3px #07121e, inset 0 0 22px 4px #00131cbc, 0 0 0 100vmax #07141f;
         }
-
-        .portal-aperture-core {
-            animation: portalPulseGlow 3.6s ease-in-out infinite;
-            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+        .gate-lip::before, .gate-lip::after { display: none; }
+        .gate-copy { position:absolute; inset:0; pointer-events:none; }
+        .gate-head {
+            position:absolute; top:clamp(17px,4.1vh,46px); left:4vw; right:4vw;
+            display:flex; justify-content:space-between; align-items:center;
+            font:500 clamp(10px,1vw,13px)/1.5 var(--font-display); letter-spacing:.025em;
         }
-
-        .portal-aperture-core:hover {
-            transform: scale(1.045);
-            border-color: rgba(253, 230, 138, 0.85);
+        .gate-id, .gate-time { display:flex; align-items:center; gap:10px; }
+        .gate-id svg { width:29px; height:23px; color:#a5e4da; }
+        .gate-time { font:500 11px/1.5 var(--font-code); color:#c6ddd9; letter-spacing:.07em; }
+        .gate-time::before { content:''; width:6px; height:6px; background:#a9f0d4; border-radius:50%; box-shadow:0 0 8px #a9f0d480; }
+        .gate-copy h1 {
+            position:absolute; width:100%; bottom:calc(50% + var(--mouth)*.58);
+            margin:0; color:#fff9e9; font:400 min(10.6vh,16vw)/1 var(--font-editorial); letter-spacing:-.055em;
         }
-
-        .portal-shockwave {
-            position: absolute;
-            inset: 0;
-            border-radius: 9999px;
-            border: 2px solid rgba(147, 197, 253, 0.85);
-            opacity: 0;
-            pointer-events: none;
+        .gate-copy h1 em { color:#a6e4da; font-weight:400; }
+        .gate-actions {
+            position:absolute; top:calc(50% + var(--mouth)*.59); width:100%;
+            display:flex; align-items:center; flex-direction:column; gap:clamp(8px,1.9vh,20px);
         }
-
-        #klPortalIntro.portal-entering .portal-shockwave {
-            animation: portalShockwaveBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        .gate-enter {
+            pointer-events:auto; background:#e2f7ea; color:#0b2730;
+            display:inline-flex; gap:26px; justify-content:space-between; align-items:center;
+            padding:0 23px 0 26px; height:clamp(44px,6.5vh,56px);
+            font:600 15px/1 var(--font-display); border:0; border-radius:40px;
+            cursor:pointer; transition:background .22s, transform .22s;
         }
-
-        @keyframes portalShockwaveBurst {
-            0% {
-                transform: scale(0.95);
-                opacity: 0.95;
-            }
-            100% {
-                transform: scale(3.8);
-                opacity: 0;
-            }
+        .gate-enter:hover { background:#a6e4da; transform:translateY(2px); }
+        .gate-enter:focus-visible { outline:2px solid #ffcf8c; outline-offset:5px; }
+        .gate-hit { position:absolute; border-radius:50%; inset:0; margin:auto; width:var(--mouth); height:var(--mouth); cursor:pointer; }
+        .gate-hint { margin:0; color:#acbfca; font:500 10px/1.5 var(--font-code); letter-spacing:.14em; text-transform:uppercase; }
+        .gate-swipe { display:none; }
+        @media (pointer:coarse) {
+            .gate-scroll { display:none; }
+            .gate-swipe { display:inline; }
         }
-
-        /* Floating 3D Landmark Pins */
-        .landmark-pin {
-            position: absolute;
-            transform: translate(-50%, -100%);
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-            pointer-events: auto;
+        @media(max-width:640px) {
+            .gate-head { left:5vw; right:5vw; font-size:11px; }
+            .gate-id, .gate-time { gap:6px; }
+            .gate-id svg { width:23px; }
+            .gate-time { font-size:10px; }
+            .gate-copy h1 { bottom:calc(50% + var(--mouth)*.66); }
+            .gate-actions { top:calc(50% + var(--mouth)*.66); }
         }
-
-        .landmark-pin:hover {
-            transform: translate(-50%, -106%) scale(1.04);
+        @media(max-height:550px) {
+            #klPortalIntro { --mouth:min(49vh,65vw); }
+            .gate-head { top:12px; }
+            .gate-hint { display:none; }
+            .gate-actions { top:calc(50% + var(--mouth)*.58); }
+            .gate-copy h1 { bottom:calc(50% + var(--mouth)*.59); }
+        }
+        @media(max-height:550px) and (max-width:740px) { .gate-head { display:none; } }
+        @media(prefers-reduced-motion:reduce) { .gate-enter { transition:none; } }
+        .gate-land { z-index:4; }
+        .gate-rim { z-index:5; }
+        .gate-rim.gate-shaft { z-index:3; }
+        .gate-rim.gate-lip { z-index:2; }
+        .gate-copy, .gate-hit { z-index:6; }
+        body.portal-intro-active > .map-credit {
+            visibility:visible !important; opacity:1 !important; pointer-events:auto !important;
+            z-index:61 !important; background:transparent !important; color:#879da8 !important; font-size:10px !important;
+        }
+        body.portal-intro-active.no-3d #cityCanvas {
+            background-size: auto min(53.2vh,76.95vw);
+            background-repeat:no-repeat;
         }
 
         /* Right-Edge Vertical Scroll Progress Rail */
@@ -1035,13 +1023,13 @@
         }
     </style>
 </head>
-<body>
+<body class="portal-intro-active">
 
     <!-- ========================================================================
-         3D SIMCITY KUALA LUMPUR CANVAS & FLOATING LANDMARK PINS LAYER
+         LESTARI 2050 CITY CANVAS
          ======================================================================== -->
     <canvas id="cityCanvas"></canvas>
-    <div id="landmarkPinsLayer" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+
 
     <!-- ========================================================================
          TOP NAVIGATION BAR
@@ -1054,7 +1042,7 @@
             </button>
             <div class="hidden sm:flex flex-col leading-none">
                 <span class="font-display font-extrabold text-xs tracking-tight text-slate-900">iddraizzafiq</span>
-                <span class="font-code text-[9.5px] font-semibold text-slate-500">KUALA LUMPUR · 3D</span>
+                <span class="font-code text-[9.5px] font-semibold text-slate-500">LESTARI 2050 · 3D</span>
             </div>
         </div>
 
@@ -1066,7 +1054,7 @@
 
         <!-- Right Controls: Live MYT Sky Switcher, Edit & Export -->
         <div class="flex items-center gap-1.5 shrink-0">
-            <button id="skyCycleBtn" onclick="cycleSkyMode()" title="Cycle Kuala Lumpur Sky (Auto MYT / Day / Golden / Night)"
+            <button id="skyCycleBtn" onclick="cycleSkyMode()" title="Cycle sky (Auto MYT / Day / Golden / Night / Dusk)"
                 class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-slate-700 shadow-xs transition-colors">
                 <span id="skyDotIndicator" class="w-2 h-2 rounded-full bg-amber-400"></span>
                 <span id="skyModeLabel">MYT</span>
@@ -1085,9 +1073,9 @@
     </header>
 
     <!-- ========================================================================
-         DIMENSIONAL PORTAL GATEWAY OVERLAY (OPENS INTO LIVE 3D KL SKYLINE)
+         DIMENSIONAL PORTAL GATEWAY OVERLAY (OPENS INTO LIVE LESTARI 2050)
          ======================================================================== -->
-    <section id="klPortalIntro" aria-label="Welcome Portal to Kuala Lumpur 3D Portfolio"
+    <section id="klPortalIntro" aria-label="Enter Lestari 2050"
         class="px-4 sm:px-8 py-6 sm:py-8 select-none">
         <!-- Populated dynamically by renderPortalIntro() -->
     </section>
@@ -1192,10 +1180,10 @@
         </div>
     </section>
 
-    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
+    <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
     <section id="cityFinaleStage" aria-label="Cinematic city flyover" aria-hidden="true">
         <div class="finale-copy">
-            <div class="finale-eyebrow">Kuala Lumpur · A final look</div>
+            <div class="finale-eyebrow">Lestari 2050 · A final look</div>
             <h2 class="finale-title">Until next time.</h2>
             <p class="finale-caption">A quiet flight over the city. Thanks for being here.</p>
             <p class="finale-caption finale-unavailable">The 3D city is unavailable in this browser.</p>
@@ -1235,8 +1223,8 @@
         <div class="flex items-center gap-2 min-w-0">
             <span id="footerChapterIndex" class="px-2 py-0.5 rounded-md bg-[#13264d] text-white font-code text-[10px] font-bold shrink-0">01/10</span>
             <div class="truncate">
-                <div id="footerTowerName" class="font-display font-extrabold text-xs text-slate-900 truncate">MERDEKA 118 &amp; KL SKYLINE</div>
-                <div id="footerDistrictName" class="font-code text-[9.5px] font-semibold text-slate-500 truncate">PRECINCT 118 · KUALA LUMPUR</div>
+                <div id="footerTowerName" class="font-display font-extrabold text-xs text-slate-900 truncate">ME</div>
+                <div id="footerDistrictName" class="font-code text-[9.5px] font-semibold text-slate-500 truncate">LESTARI 2050</div>
             </div>
         </div>
 
@@ -1411,7 +1399,7 @@
     },
     {
       "id": "kl-3d-portfolio",
-      "title": "Kuala Lumpur 3D Daylight Portfolio",
+      "title": "Lestari 2050 · 3D Portfolio",
       "badge": "Live demo",
       "meta": "WebGL & Three.js · 2026",
       "categories": [
@@ -1419,11 +1407,11 @@
         "live",
         "malaysia"
       ],
-      "tagline": "Interactive SimCity-inspired 3D Kuala Lumpur skyline synced to real-time Malaysia Time (MYT) with 10 scroll-driven portfolio chapters.",
+      "tagline": "Explore ten chapters of my portfolio in an imagined city that follows Malaysia time.",
       "outcomes": [
-        "Custom 3D Merdeka 118, KLCC, TRX 106, Menara KL and a conceptual learning pavilion",
-        "Real-time Asia/Kuala_Lumpur lighting cycle across Dawn, Day, Golden Hour & Night",
-        "Zero-dependency single-file architecture with live JSON editor & HTML export"
+        "Original 3D towers, rooftop gardens, elevated rail and a pedestrian bridge",
+        "Daylight, dusk and night lighting synced to Malaysia time",
+        "A circular entrance with a camera dive and a reduced-motion option"
       ],
       "stack": [
         "Three.js",
@@ -1431,7 +1419,7 @@
         "Tailwind CSS",
         "WebGL"
       ],
-      "story": "Engineered a complete interactive 3D architectural diorama of Kuala Lumpur paired with editorial portfolio storytelling, interactive coverflow decks, and one-click standalone HTML export.",
+      "story": "I built a fictional city where scrolling moves the camera between chapters. The trains, vehicles and changing sky keep the scene moving as you explore.",
       "repoUrl": "https://github.com/Iddraizzafiq",
       "demoLabel": "3D Skyline View",
       "adminLabel": "Editorial Dossier"
@@ -1755,7 +1743,7 @@
       "date": "FEB 2026",
       "tag": "3D GRAPHICS",
       "title": "Mapping clean UVs onto tapered crystal facets in Three.js",
-      "summary": "Avoiding diagonal texture kinks on Merdeka 118 by constructing planar hexagonal tiers with unified normals.",
+      "summary": "Avoiding diagonal texture kinks on a tapered tower by constructing planar hexagonal tiers with unified normals.",
       "body": "Standard tapered prisms shear rectangular window textures diagonally across non-orthogonal triangles. Constructing explicit planar quad faces per crystal facet with proportional U-scaling keeps every diamond curtain-wall mullion crisp from base podium to spire."
     },
     {
@@ -1963,7 +1951,7 @@
   ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; color: #334155; }
 </style>
 </head>
-<body>
+<body class="portal-intro-active">
   <h1>${escapeHtml(d.displayName)}</h1>
   <div class="sub">${escapeHtml(d.role)} · ${escapeHtml(d.location)}</div>
   <div class="bar">
@@ -2141,13 +2129,11 @@
         }
 
         /* ==========================================================================
-           4. 10-CHAPTER KUALA LUMPUR LANDMARK CAMERA TIMELINE
+           4. PORTFOLIO CAMERA TIMELINE
            ========================================================================== */
         const CHAPTERS = [
             {
                 navLabel: "Me",
-                towerName: "MERDEKA 118 & KL SKYLINE",
-                district: "PRECINCT 118",
                 landmarkId: "merdeka",
                 color: "#1d4ed8",
                 mapXY: [130, 66],
@@ -2156,8 +2142,6 @@
             },
             {
                 navLabel: "At a glance",
-                towerName: "KUALA LUMPUR PANORAMA",
-                district: "THIRTY-SECOND BRIEF",
                 landmarkId: "merdeka",
                 color: "#0284c7",
                 mapXY: [130, 68],
@@ -2166,8 +2150,6 @@
             },
             {
                 navLabel: "Work",
-                towerName: "KLCC · PETRONAS TWIN TOWERS",
-                district: "KLCC PRECINCT",
                 landmarkId: "klcc",
                 color: "#0369a1",
                 mapXY: [92, 48],
@@ -2176,8 +2158,6 @@
             },
             {
                 navLabel: "Experience",
-                towerName: "THE EXCHANGE 106 · TRX",
-                district: "CAREER & STUDY JOURNEY",
                 landmarkId: "trx",
                 color: "#b45309",
                 mapXY: [152, 56],
@@ -2186,8 +2166,6 @@
             },
             {
                 navLabel: "Skills",
-                towerName: "THE EXCHANGE 106 · TRX",
-                district: "TUN RAZAK EXCHANGE",
                 landmarkId: "trx",
                 color: "#1e40af",
                 mapXY: [164, 48],
@@ -2196,8 +2174,6 @@
             },
             {
                 navLabel: "Credentials",
-                towerName: "MENARA KUALA LUMPUR",
-                district: "BUKIT NANAS RESERVE",
                 landmarkId: "menara",
                 color: "#0f766e",
                 mapXY: [164, 72],
@@ -2206,8 +2182,6 @@
             },
             {
                 navLabel: "Education",
-                towerName: "UiTM RAUB",
-                district: "EDUCATION & LEARNING",
                 landmarkId: "education",
                 color: "#c2410c",
                 mapXY: [94, 72],
@@ -2216,8 +2190,6 @@
             },
             {
                 navLabel: "Activity",
-                towerName: "KL MONORAIL & GOLDEN TRIANGLE",
-                district: "BUKIT BINTANG CORRIDOR",
                 landmarkId: "trx",
                 color: "#2563eb",
                 mapXY: [130, 82],
@@ -2226,8 +2198,6 @@
             },
             {
                 navLabel: "Notes",
-                towerName: "KLANG RIVERFRONT & BRIDGES",
-                district: "ARCHITECTURE & ENGINEERING LOGS",
                 landmarkId: "merdeka",
                 color: "#4338ca",
                 mapXY: [128, 92],
@@ -2236,8 +2206,6 @@
             },
             {
                 navLabel: "Contact",
-                towerName: "KUALA LUMPUR FULL SKYLINE",
-                district: "INTERNSHIP & COLLABORATION DESK",
                 landmarkId: "merdeka",
                 color: "#13264d",
                 mapXY: [130, 66],
@@ -2245,8 +2213,7 @@
                 cam: { theta: 0.62, phi: 1.12, radius: 56, target: [0.5, 14.0, 2.0] }
             },
             {
-                navLabel: "City film", towerName: "KUALA LUMPUR FROM ABOVE",
-                district: "A FINAL LOOK", landmarkId: "merdeka", color: "#a86555",
+                navLabel: "City film", landmarkId: "merdeka", color: "#a86555",
                 mapXY: [130, 66], isCityView: false,
                 cam: { theta: 0.62, phi: 1.04, radius: 68, target: [0, 14, 0] }
             }
@@ -2277,10 +2244,10 @@
         let portalEntering = false;
 
         const PORTAL_STRATOSPHERE_CAM = {
-            theta: -0.38,
-            phi: 1.12,
-            radius: 82,
-            target: [0.5, 19.5, 3.2]
+            theta: -.47,
+            phi: .69,
+            radius: 92,
+            target: [0, 14, 0]
         };
 
         const cameraState = {
@@ -2322,71 +2289,132 @@
             } catch (e) {}
         }
 
+        // The contour drawing sits on the surface above the opening.
+        function surfaceContours() {
+            let lines = '';
+            for (let i=0; i<42; i++) {
+                const x=35+i*16, y=200+i*13;
+                lines += `<path d="M${x-300} -30 C${x+70} ${y-200} ${x-200} ${y} ${x-65} ${y+75} S${x+80} ${y+200} ${x-115} ${y+270} S${x-90} ${y+490} ${x+60} 970" stroke-opacity="${i%6 === 0 ? .28 : .135}"/>`;
+            }
+            return `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                <defs><g id="gateTopo" stroke="#83d7ce" stroke-width=".9">${lines}</g></defs>
+                <use href="#gateTopo"/><use href="#gateTopo" transform="translate(1440 900) rotate(180)"/>
+            </svg>`;
+        }
+
+        const reduceFlight = window.matchMedia('(prefers-reduced-motion: reduce)');
         function renderPortalIntro() {
-            const portalEl = document.getElementById('klPortalIntro');
-            if (!portalEl) return;
-            portalEl.innerHTML = `
-                <div class="portal-minimal">
-                    <p class="portal-minimal-label">${escapeHtml(portfolioData.displayName)} · PORTFOLIO</p>
-                    <h1>Welcome to <em>Kuala Lumpur</em></h1>
-                    <p class="portal-minimal-subtitle">Explore my work in an interactive 3D city.</p>
-                    <button type="button" onclick="enterKlPortal()" class="portal-minimal-button">Enter portfolio <span aria-hidden="true">↗</span></button>
-                    <p class="portal-minimal-hint">Click enter or scroll to begin</p>
-                </div>
-            `;
+            const portal = document.getElementById('klPortalIntro');
+            portal.innerHTML = `
+                <div class="gate-land" aria-hidden="true">${surfaceContours()}</div>
+                <div class="gate-rim" aria-hidden="true"></div>
+                <div class="gate-rim gate-shaft" aria-hidden="true"></div>
+                <div class="gate-rim gate-lip" aria-hidden="true"></div>
+                <div class="gate-hit" onclick="enterKlPortal()" aria-hidden="true"></div>
+                <div class="gate-copy">
+                    <div class="gate-head">
+                        <span class="gate-id">
+                            <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.7" aria-hidden="true">
+                                <path d="M2 22V4L12 15 22 4V22M28 2V22"/>
+                            </svg>
+                            ${escapeHtml(portfolioData.displayName)}
+                        </span>
+                        <span class="gate-time">${getMalaysiaTimeState().formattedTime}</span>
+                    </div>
+                    <h1>Lestari <em>2050</em></h1>
+                    <div class="gate-actions">
+                        <button type="button" onclick="enterKlPortal()" class="gate-enter">
+                            Enter the city
+                            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <path d="M10 2v15m-7-7 7 7 7-7"/>
+                            </svg>
+                        </button>
+                        <p class="gate-hint"><span class="gate-scroll">or scroll down</span><span class="gate-swipe">or swipe up</span></p>
+                    </div>
+                </div>`;
+        }
+
+        function setEntryPose(theta, phi, radius, target) {
+            Object.assign(cameraState,{theta,phi,radius,goalTheta:theta,goalPhi:phi,goalRadius:radius});
+            cameraState.target.copy(target);
+            cameraState.goalTarget.copy(target);
         }
 
         function initPortalIntro() {
             isPortalIntroActive = true;
             portalEntering = false;
+            activeChapterIdx = 0;
+            cameraState.userInteracting = false;
+            document.body.classList.remove('clean-view','finale-view');
             document.body.classList.add('portal-intro-active');
-            const portalEl = document.getElementById('klPortalIntro');
-            if (portalEl) {
-                portalEl.classList.remove('portal-hidden', 'portal-entering');
-            }
-            // Start camera high in the stratosphere orbiting above Merdeka 118
-            cameraState.theta = PORTAL_STRATOSPHERE_CAM.theta;
-            cameraState.phi = PORTAL_STRATOSPHERE_CAM.phi;
-            cameraState.radius = PORTAL_STRATOSPHERE_CAM.radius;
-            cameraState.target.set(...PORTAL_STRATOSPHERE_CAM.target);
-            cameraState.goalTheta = PORTAL_STRATOSPHERE_CAM.theta;
-            cameraState.goalPhi = PORTAL_STRATOSPHERE_CAM.phi;
-            cameraState.goalRadius = PORTAL_STRATOSPHERE_CAM.radius;
-            cameraState.goalTarget.set(...PORTAL_STRATOSPHERE_CAM.target);
-
+            const portal = document.getElementById('klPortalIntro');
+            portal.classList.remove('portal-hidden');
             renderPortalIntro();
+            const start = PORTAL_STRATOSPHERE_CAM;
+            setEntryPose(start.theta, start.phi, start.radius*Math.min(1.6,Math.max(1,.69*innerHeight/innerWidth)), new THREE.Vector3(...start.target));
+            applyCurrentSky(false);
+            portal.setAttribute('tabindex','-1');
+            portal.focus({preventScroll:true});
         }
 
         function enterKlPortal() {
             if (!isPortalIntroActive || portalEntering) return;
             portalEntering = true;
             playPortalChimeSound();
-
-            const portalEl = document.getElementById('klPortalIntro');
-            if (portalEl) {
-                portalEl.classList.add('portal-entering');
-            }
-
-            // Dive camera smoothly from stratosphere through the portal down to Chapter 01 ("Me")
-            const ch0 = CHAPTERS[0];
-            activeChapterIdx = 0;
-            cameraState.goalTheta = ch0.cam.theta;
-            cameraState.goalPhi = ch0.cam.phi;
-            cameraState.goalRadius = ch0.cam.radius;
-            cameraState.goalTarget.set(...ch0.cam.target);
-
-            setTimeout(() => {
+            const portal = document.getElementById('klPortalIntro');
+            const copy = portal.querySelector('.gate-copy');
+            const layers = portal.querySelectorAll('.gate-land,.gate-rim');
+            const end = CHAPTERS[0].cam;
+            const start = {theta:cameraState.theta, phi:cameraState.phi, radius:cameraState.radius, target:cameraState.target.clone()};
+            const destination = new THREE.Vector3(...end.target);
+            const aim = new THREE.Vector3();
+            const smooth = t => t*t*(3-2*t);
+            const mix = (a,b,k) => a+(b-a)*k;
+            const backdrop = document.body.classList.contains('no-3d') && document.getElementById('cityCanvas');
+            const started = performance.now();
+            // Keep the camera and tunnel on one clock, including on low frame rate devices.
+            function dive(now) {
+                const t = reduceFlight.matches ? 1 : Math.max(0,Math.min(1,(now-started)/2700));
+                const k = smooth(t);
+                const tilt = smooth(Math.max(0,(t-.14)/.86));
+                aim.lerpVectors(start.target,destination,tilt);
+                setEntryPose(mix(start.theta,end.theta,k),mix(start.phi,end.phi,tilt),mix(start.radius,end.radius,k),aim);
+                if (t<1) {
+                    copy.style.opacity = 1-smooth(Math.min(1,t/.21));
+                    copy.style.transform = 'scale('+(1+k*.7)+')';
+                    // Project three depths of the shaft. Each ring passes the viewer in turn.
+                    const descent = t*t*2.16;
+                    const distances = [1,1,1.18,1.4];
+                    layers.forEach((layer,i) => {
+                        const z = 1-descent/distances[i];
+                        const scale = 1/Math.max(.11,z);
+                        if (z>.11) layer.style.transform = 'scale('+scale+')';
+                        layer.style.opacity = Math.min(1,Math.max(0,(z-.11)/.12));
+                    });
+                    if (backdrop) {
+                        const initialHeight=Math.min(innerHeight*.532,innerWidth*.7695);
+                        const fillHeight=Math.max(innerHeight,innerWidth/1.6);
+                        // Keep the still wider than the opening until it fills the viewport.
+                        const zoom = smooth(Math.min(1,t/.64));
+                        const scale = Math.min(fillHeight/initialHeight,Math.max(mix(1,fillHeight/initialHeight,zoom),1/Math.max(.05,1-descent/1.4)));
+                        backdrop.style.transform='scale('+scale+')';
+                    }
+                    requestAnimationFrame(dive);
+                    return;
+                }
+                if (backdrop) backdrop.style.transform='';
+                portal.classList.add('portal-hidden');
                 isPortalIntroActive = false;
                 portalEntering = false;
-                document.body.classList.remove('portal-intro-active');
-                if (portalEl) {
-                    portalEl.classList.add('portal-hidden');
-                }
                 syncActiveChapterUI();
-            }, 720);
+                document.body.classList.remove('portal-intro-active');
+                document.querySelector('#topChapterNav button')?.focus({preventScroll:true,focusVisible:false});
+            }
+            requestAnimationFrame(dive);
         }
 
         function replayKlPortal() {
+            if (isPortalIntroActive) return;
             clearTimeout(cityTransitionTimer);
             document.body.classList.remove('city-transition');
             closeNoteFolderModal();
@@ -2564,10 +2592,10 @@
                 idxEl.textContent = `${String(navChapter + 1).padStart(2, '0')}/${String(CHAPTERS.length - 1).padStart(2, '0')}`;
             }
             if (towerEl) {
-                towerEl.textContent = ch.towerName;
+                towerEl.textContent = ch.navLabel.toUpperCase();
             }
             if (districtEl) {
-                districtEl.textContent = `${ch.district} · KUALA LUMPUR`;
+                districtEl.textContent = 'LESTARI 2050';
             }
 
             // Refresh navigation strip, sliding pill, scroll progress rail, and HUD panels
@@ -2826,10 +2854,10 @@
                     pill: "\"Static PDF resumes feel flat\"",
                     painTitle: "Plain text hides engineering craft",
                     painDesc: "Standard resumes list keywords without showing real UI polish, spatial architecture thinking, or interactive code execution.",
-                    specTitle: "Scroll-driven 3D KL skyline + MYT sync",
-                    specDesc: "Engineered a single-file Three.js SimCity Kuala Lumpur skyline synced to real-time Malaysia Time with modular chapters.",
+                    specTitle: "Lestari 2050 · Interactive skyline",
+                    specDesc: "The camera moves between chapters in a Three.js city that follows Malaysia time.",
                     outcomeTitle: "Interactive 3D Portfolio Showcase",
-                    outcomeDesc: "Shipped live WebGL skyline featuring Merdeka 118, KLCC, TRX 106, Menara KL, and instant standalone CV download."
+                    outcomeDesc: "Built an interactive skyline with elevated transit, rooftop gardens and a downloadable CV."
                 }
             ];
 
@@ -4822,8 +4850,8 @@
             const ch = CHAPTERS[idx] || CHAPTERS[0];
             left.innerHTML = `
                 <div class="space-y-2">
-                    <div class="font-code text-[10px] font-bold text-[#1d4ed8]">${escapeHtml(ch.district)}</div>
-                    <h2 class="font-display font-extrabold text-lg text-[#13264d]">${escapeHtml(ch.towerName)}</h2>
+                    <div class="font-code text-[10px] font-bold text-[#1d4ed8]">LESTARI 2050</div>
+                    <h2 class="font-display font-extrabold text-lg text-[#13264d]">${escapeHtml(ch.navLabel.toUpperCase())}</h2>
                     <p class="text-xs text-slate-600">${escapeHtml(d.bio)}</p>
                 </div>
             `;
@@ -4837,18 +4865,19 @@
             const sky = getActiveSkyPreset();
 
             const radarPins = [
-                { id: 'klcc', label: 'KLCC', x: 76, y: 44 },
-                { id: 'trx', label: 'TRX', x: 184, y: 46 },
-                { id: 'merdeka', label: '118', x: 130, y: 76 },
-                { id: 'education', label: 'LEARN', x: 74, y: 84 },
-                { id: 'menara', label: 'MKL', x: 184, y: 84 }
+                { id: 'saloma', x: 122, y: 24 },
+                { id: 'klcc', x: 76, y: 44 },
+                { id: 'trx', x: 184, y: 46 },
+                { id: 'merdeka', x: 130, y: 76 },
+                { id: 'education', x: 74, y: 84 },
+                { id: 'menara', x: 184, y: 84 }
             ];
 
             right.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <div class="font-code text-[9.5px] font-bold tracking-wider text-slate-500 uppercase">KUALA LUMPUR TELEMETRY</div>
-                        <div class="font-display font-extrabold text-xs text-[#13264d] mt-0.5">${escapeHtml(ch.towerName)}</div>
+                        <div class="font-code text-[9.5px] font-bold tracking-wider text-slate-500 uppercase">LESTARI 2050</div>
+                        <div class="font-display font-extrabold text-xs text-[#13264d] mt-0.5">${escapeHtml(ch.navLabel.toUpperCase())}</div>
                     </div>
                     <button type="button" onclick="cycleSkyMode()"
                         class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-code text-[9.5px] font-bold text-[#13264d]">
@@ -4877,7 +4906,6 @@
                                 <g onclick="focusLandmark('${p.id}')" style="cursor:pointer;">
                                     ${active ? `<circle cx="${p.x}" cy="${p.y}" r="11" fill="#3b82f6" opacity="0.28"/>` : ''}
                                     <circle cx="${p.x}" cy="${p.y}" r="${active ? 5 : 3.5}" fill="${active ? '#38bdf8' : '#94a3b8'}"/>
-                                    <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="${active ? '#ffffff' : '#cbd5e1'}" font-size="8.5" font-family="JetBrains Mono, monospace" font-weight="700">${p.label}</text>
                                 </g>
                             `;
                         }).join('')}
@@ -5504,7 +5532,7 @@
             });
 
             if (showNotification) {
-                showToast(`KL SKY: ${sky.name}`);
+                showToast(`CITY SKY: ${sky.name}`);
             }
         }
 
@@ -6293,15 +6321,6 @@
             });
             pavilionBox(1.75, 0.12, 0.9, 0, 1.05, 0.6, pavilionWood);
             [-0.7, 0.7].forEach(x => pavilionBox(0.09, 0.6, 0.09, x, 0.7, 0.6, pavilionFrame));
-            const pavilionSignCanvas = document.createElement('canvas');
-            pavilionSignCanvas.width = 512; pavilionSignCanvas.height = 96;
-            const pavilionSignCtx = pavilionSignCanvas.getContext('2d');
-            pavilionSignCtx.fillStyle = '#e9e4dc'; pavilionSignCtx.fillRect(0, 0, 512, 96);
-            pavilionSignCtx.fillStyle = '#23364b'; pavilionSignCtx.font = 'bold 32px sans-serif';
-            pavilionSignCtx.textAlign = 'center'; pavilionSignCtx.textBaseline = 'middle';
-            pavilionSignCtx.fillText('UiTM RAUB', 256, 48);
-            const pavilionSign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pavilionSignCanvas) }));
-            pavilionSign.position.set(0, 4.08, 2.14); learningPavilion.add(pavilionSign);
             cityGroup.add(learningPavilion);
 
             // ======================================================================
@@ -6461,28 +6480,6 @@
             });
 
             // ======================================================================
-            // 8. FLOATING 3D LANDMARK PINS
-            // ======================================================================
-            const pinsLayer = document.getElementById('landmarkPinsLayer');
-            const landmarks3D = [
-                { id: 'saloma', label: 'JAMBATAN SALOMA', pos: new THREE.Vector3(-2.35, 7.3, -18) },
-                { id: 'merdeka', label: 'MERDEKA 118 · 678.9M', pos: new THREE.Vector3(1.28, 39.4, 2.28) },
-                { id: 'klcc',    label: 'PETRONAS TWIN TOWERS', pos: new THREE.Vector3(-12.0, 26.8, -10.5) },
-                { id: 'trx',     label: 'TRX 106 · EXCHANGE', pos: new THREE.Vector3(12.8, 24.0, -10.2) },
-                { id: 'menara',  label: 'MENARA KL · 421M', pos: new THREE.Vector3(12.8, 23.8, 5.5) },
-                { id: 'education', label: 'UiTM RAUB', pos: new THREE.Vector3(-11.5, 8.6, 5.0) }
-            ];
-
-            if (pinsLayer) {
-                pinsLayer.innerHTML = landmarks3D.map(lm => `
-                    <button id="pin-${lm.id}" onclick="focusLandmark('${lm.id}')"
-                        class="landmark-pin px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#13264d] text-[#13264d] hover:text-white border border-slate-300/90 shadow-md font-code text-[9.5px] font-bold tracking-wider whitespace-nowrap">
-                        ${escapeHtml(lm.label)}
-                    </button>
-                `).join('');
-            }
-
-            // ======================================================================
             // 9. POINTER & WHEEL CAMERA ORBIT CONTROLS
             // ======================================================================
             let isDragging = false;
@@ -6537,7 +6534,7 @@
             // Cap the step after resuming a hidden tab to avoid sudden jumps.
             const sceneryRate = .75, carRate = .65;
             let elapsed = 0;
-            const projVec = new THREE.Vector3();
+
 
             function animate() {
                 requestAnimationFrame(animate);
@@ -6550,7 +6547,7 @@
                 updateCityFinale(performance.now());
                 // Smooth frame-rate-independent exponential camera damping (with gentle drift while portal is open)
                 if (isPortalIntroActive && !portalEntering && !cameraState.userInteracting) {
-                    cameraState.goalTheta += sceneryStep * 0.12;
+                    if (!reduceFlight.matches) cameraState.goalTheta = PORTAL_STRATOSPHERE_CAM.theta + .16*Math.sin(elapsed*.18);
                 }
                 const smoothLambda = cameraState.userInteracting ? 1.35 : (isPortalIntroActive ? 1.44 : 1.08);
                 const alpha = 1 - Math.exp(-smoothLambda * dt);
@@ -6638,27 +6635,6 @@
                     const flap = Math.sin(elapsed * 8.5 + bd.cfg.phase * 3.0) * 0.48;
                     bd.leftWing.rotation.z = flap;
                     bd.rightWing.rotation.z = -flap;
-                });
-
-                // Project 3D landmark pins to screen coordinates
-                const hidePins = activeChapterIdx !== 0 && !document.body.classList.contains('clean-view');
-                landmarks3D.forEach(lm => {
-                    const pinEl = document.getElementById('pin-' + lm.id);
-                    if (!pinEl) return;
-                    if (hidePins || (lm.id==='saloma' && cameraState.target.z < -15)) {
-                        pinEl.style.display = 'none';
-                        return;
-                    }
-                    projVec.copy(lm.pos).project(camera);
-                    if (projVec.z > 1) {
-                        pinEl.style.display = 'none';
-                    } else {
-                        const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
-                        const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
-                        pinEl.style.display = 'inline-flex';
-                        pinEl.style.left = sx + 'px';
-                        pinEl.style.top = sy + 'px';
-                    }
                 });
 
                 renderer.render(scene, camera);
@@ -6944,7 +6920,8 @@
                         applyCurrentSky(false);
                     }
                     if (isPortalIntroActive) {
-                        renderPortalIntro();
+                        const clock = document.querySelector('.gate-time');
+                        if (clock) clock.textContent = getMalaysiaTimeState().formattedTime;
                     } else {
                         syncActiveChapterUI();
                     }
