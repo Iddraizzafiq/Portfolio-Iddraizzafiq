@@ -6604,6 +6604,18 @@
                     cameraState.target.y + cameraState.radius * Math.cos(cameraState.phi),
                     cameraState.target.z + cameraState.radius * Math.sin(cameraState.phi) * Math.cos(cameraState.theta)
                 );
+                // Keep the model-view camera outside the city, even while
+                // switching viewpoints or orbiting around a close-up.
+                if (document.body.classList.contains('clean-view')) {
+                    const center = new THREE.Vector3(0, 14, 0);
+                    camera.position.y = Math.max(center.y, camera.position.y);
+                    const offset = camera.position.clone().sub(center);
+                    const safeDistance = 82;
+                    if (offset.lengthSq() < safeDistance * safeDistance) {
+                        if (offset.lengthSq() < 0.001) offset.set(0, 1, 1);
+                        camera.position.copy(center).add(offset.setLength(safeDistance));
+                    }
+                }
                 camera.lookAt(cameraState.target);
 
                 // Pulse rooftop aviation warning light alerts
