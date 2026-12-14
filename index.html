@@ -15,6 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
     <style>
@@ -1190,6 +1191,7 @@
         </div>
     </section>
 
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:4px;right:6px;z-index:21;font:11px sans-serif;color:#fff;background:#0009;padding:3px 6px;border-radius:3px;">© OpenStreetMap contributors</a>
     <section id="cityFinaleStage" aria-label="Cinematic city flyover" aria-hidden="true">
         <div class="finale-copy">
             <div class="finale-eyebrow">Kuala Lumpur · A final look</div>
@@ -6486,6 +6488,41 @@
                 klccGroup.add(strut);
             });
             cityGroup.add(klccGroup);
+
+            // Use the mapped KLCC buildings when the model is available; retain the
+            // original landmark as a fallback if the download or parsing fails.
+            if (THREE.GLTFLoader) {
+                new THREE.GLTFLoader().load('assets/klcc.glb', (gltf) => {
+                    const model = gltf.scene;
+                    const buildings = model.getObjectByName('klcc.osm_buildings');
+                    const towers = model.getObjectByName('Menara Berkembar Petronas');
+                    if (!buildings || !towers) return;
+                    model.updateMatrixWorld(true);
+                    const towerBox = new THREE.Box3().setFromObject(towers);
+                    if (towerBox.isEmpty()) return;
+                    const centre = towerBox.getCenter(new THREE.Vector3());
+                    const towerHeight = towerBox.max.y - towerBox.min.y;
+                    if (!Number.isFinite(towerHeight) || towerHeight <= 0) return;
+                    const neighborhood = new THREE.Group();
+                    // Keep the nearby mapped buildings only, so they fit the existing
+                    // roads and landmarks and remain light enough for mobile devices.
+                    for (const building of [...buildings.children]) {
+                        if (!building.isMesh) continue;
+                        const box = new THREE.Box3().setFromObject(building);
+                        if (box.isEmpty()) continue;
+                        const point = box.getCenter(new THREE.Vector3());
+                        if (Math.hypot(point.x - centre.x, point.z - centre.z) > 140) continue;
+                        building.position.sub(new THREE.Vector3(centre.x, towerBox.min.y, centre.z));
+                        neighborhood.add(building);
+                    }
+                    if (!neighborhood.children.length) return;
+                    neighborhood.scale.setScalar(25 / towerHeight);
+                    neighborhood.position.copy(klccGroup.position);
+                    cityGroup.add(neighborhood);
+                    klccGroup.visible = false;
+                }, undefined, (error) => console.warn('KLCC model could not be loaded:', error));
+            }
+
 
             // ======================================================================
             // 3. LANDMARK: THE EXCHANGE 106 (TRX)
