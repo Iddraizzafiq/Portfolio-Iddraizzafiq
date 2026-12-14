@@ -15,6 +15,7 @@
 
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="assets/lestari.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 
@@ -2024,7 +2025,7 @@
                 name: "MORNING",
                 top: "#3b82f6",
                 upper: "#7dd3fc",
-                mid: "#bae6fd",
+                mid: "#f8dfb9",
                 bot: "#fef9c3",
                 fog: "#dceefb",
                 sunColor: 0xfffbeb,
@@ -2036,13 +2037,13 @@
             },
             DAY: {
                 name: "DAY",
-                top: "#2563eb",
-                upper: "#60a5fa",
-                mid: "#bae6fd",
-                bot: "#f0f9ff",
+                top: "#398aba",
+                upper: "#85c9db",
+                mid: "#f8dfb9",
+                bot: "#fff4d9",
                 fog: "#dbeafe",
                 sunColor: 0xffffff,
-                sunIntensity: 1.48,
+                sunIntensity: 1.13,
                 hemiSky: 0xe0f2fe,
                 hemiGround: 0x5d8c5a,
                 emissiveBoost: 0.12,
@@ -2171,7 +2172,7 @@
                 color: "#0369a1",
                 mapXY: [92, 48],
                 isCityView: false,
-                cam: { theta: -0.48, phi: 1.16, radius: 40, target: [-12.0, 12.2, -10.5] }
+                cam: { theta: 0.34, phi: 1.25, radius: 42, target: [-12.0, 12.2, -10.5] }
             },
             {
                 navLabel: "Experience",
@@ -2277,8 +2278,8 @@
 
         const PORTAL_STRATOSPHERE_CAM = {
             theta: -0.38,
-            phi: 0.62,
-            radius: 126,
+            phi: 1.12,
+            radius: 82,
             target: [0.5, 19.5, 3.2]
         };
 
@@ -2399,7 +2400,7 @@
         const FINALE_SHOTS = [
             { theta: -0.40, phi: 0.91, radius: 24, target: [-35.5, 4.1, -18], duration: 8 },
             { theta: -0.04, phi: 0.98, radius: 25, target: [-35.5, 4.1, -18], duration: 9 },
-            { theta: -0.32, phi: 1.11, radius: 48, target: [-12, 13, -10], duration: 12 },
+            { theta: 0.32, phi: 1.17, radius: 48, target: [-12, 13, -10], duration: 12 },
             { theta: 0.42, phi: 1.14, radius: 47, target: [12, 16, -10], duration: 12 },
             { theta: 1.45, phi: 0.99, radius: 66, target: [2, 14, 0], duration: 13 },
             { theta: 2.50, phi: 0.90, radius: 78, target: [0, 15, 0], duration: 13 }
@@ -5673,7 +5674,7 @@
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
             const scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0xdbeafe, 0.0042);
+            scene.fog = new THREE.FogExp2(0xdbeafe, 0.0068);
 
             const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 650);
 
@@ -5807,9 +5808,9 @@
             terrainGeometry.rotateX(-Math.PI / 2);
             const terrainPositions = terrainGeometry.attributes.position;
             const terrainColors = [];
-            const lowland = new THREE.Color(0x638f58);
-            const upland = new THREE.Color(0x496b4e);
-            const dryGrass = new THREE.Color(0x82926a);
+            const lowland = new THREE.Color(0x173d28);
+            const upland = new THREE.Color(0x14463b);
+            const dryGrass = new THREE.Color(0x28452a);
             const shade = new THREE.Color();
             for (let i = 0; i < terrainPositions.count; i++) {
                 const x = terrainPositions.getX(i), z = terrainPositions.getZ(i);
@@ -5829,10 +5830,10 @@
             scene.add(valleyGround);
 
             // A single instanced draw keeps the surrounding trees lightweight.
-            const treeCount = 600;
+            const treeCount = 2000;
             const treeCanopies = new THREE.InstancedMesh(
                 new THREE.IcosahedronGeometry(1, 1),
-                new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94 }), treeCount
+                new THREE.MeshStandardMaterial({ color: 0x79a972, roughness: 0.94 }), treeCount
             );
             const treeTransform = new THREE.Object3D();
             const treeColor = new THREE.Color();
@@ -5842,7 +5843,7 @@
             }
             for (let i = 0; i < treeCount; i++) {
                 const angle = terrainRandom(i * 4 + 1) * Math.PI * 2;
-                const radius = 64 + Math.sqrt(terrainRandom(i * 4 + 2)) * 135;
+                const radius = 43 + terrainRandom(i * 4 + 2) * 104;
                 const x = Math.cos(angle) * radius;
                 let z = Math.sin(angle) * radius;
                 // Leave a clear corridor for the highway through the valley.
@@ -5854,7 +5855,7 @@
                 treeTransform.scale.set(size, size * (1.15 + terrainRandom(i * 4 + 4) * 0.5), size);
                 treeTransform.updateMatrix();
                 treeCanopies.setMatrixAt(i, treeTransform.matrix);
-                treeColor.setHSL(0.27 + terrainRandom(i + 800) * 0.065, 0.25 + terrainRandom(i + 1500) * 0.15, 0.25 + terrainRandom(i + 2200) * 0.13);
+                treeColor.setHSL(0.27 + terrainRandom(i + 800) * 0.065, 0.25 + terrainRandom(i + 1500) * 0.15, 0.12 + terrainRandom(i + 2200) * 0.13);
                 treeCanopies.setColorAt(i, treeColor);
             }
             treeCanopies.instanceMatrix.needsUpdate = true;
@@ -6409,10 +6410,10 @@
             const klccGroup = new THREE.Group();
             klccGroup.position.set(-12.0, 0.14, -10.5);
 
-            const klccTex = createSimCityFacadeTexture('#cbd5e1', '#64748b', '#38bdf8', '#fef08a', 29);
+            const klccTex = createSimCityFacadeTexture('#f9f7f3', '#445573', '#a4d6e5', '#fef08a', 29);
             const klccEmit = createSimCityEmissiveTexture(29);
-            klccTex.repeat.set(2, 2.2);
-            klccEmit.repeat.set(2, 2.2);
+            klccTex.repeat.set(1, 1);
+            klccEmit.repeat.set(1, 1);
 
             const klccMat = new THREE.MeshStandardMaterial({
                 map: klccTex,
@@ -6728,142 +6729,7 @@
             cityGroup.add(learningPavilion);
 
             // ======================================================================
-            // 6. SIMCITY RCI HIGH-RISES WITH LOBBIES, PILASTERS, HELIPADS & BEACONS
-            // ======================================================================
-            const rciMaterials = [
-                new THREE.MeshStandardMaterial({
-                    map: createSimCityFacadeTexture('#334155', '#1e293b', '#38bdf8', '#fde68a', 11),
-                    emissiveMap: createSimCityEmissiveTexture(11),
-                    emissive: new THREE.Color(0xffe0a3),
-                    emissiveIntensity: 0.34,
-                    roughness: 0.26,
-                    metalness: 0.42
-                }),
-                new THREE.MeshStandardMaterial({
-                    map: createSimCityFacadeTexture('#e2e8f0', '#94a3b8', '#0284c7', '#fef08a', 23),
-                    emissiveMap: createSimCityEmissiveTexture(23),
-                    emissive: new THREE.Color(0xffe0a3),
-                    emissiveIntensity: 0.28,
-                    roughness: 0.42,
-                    metalness: 0.22
-                }),
-                new THREE.MeshStandardMaterial({
-                    map: createSimCityFacadeTexture('#1e3a5f', '#0f172a', '#7dd3fc', '#fde68a', 37),
-                    emissiveMap: createSimCityEmissiveTexture(37),
-                    emissive: new THREE.Color(0xffe0a3),
-                    emissiveIntensity: 0.36,
-                    roughness: 0.24,
-                    metalness: 0.45
-                }),
-                new THREE.MeshStandardMaterial({
-                    map: createSimCityFacadeTexture('#d97706', '#92400e', '#bae6fd', '#fef9c3', 61),
-                    emissiveMap: createSimCityEmissiveTexture(61),
-                    emissive: new THREE.Color(0xffe0a3),
-                    emissiveIntensity: 0.25,
-                    roughness: 0.55,
-                    metalness: 0.12
-                })
-            ];
-            rciMaterials.forEach(m => windowMaterials.push(m));
-
-            const helipadMat = new THREE.MeshStandardMaterial({ map: createHelipadTexture(), roughness: 0.65 });
-            const roofConcreteMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.72, metalness: 0.08 });
-            const roofHvacMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6, metalness: 0.3 });
-            const lobbyGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xfde68a, emissiveIntensity: 0.28, roughness: 0.18, metalness: 0.55 });
-            const columnStoneMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.65, metalness: 0.12 });
-            const mechLouvreMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7, metalness: 0.25 });
-
-            function createScaledBoxGeometry(w, h, d) {
-                const geo = new THREE.BoxGeometry(w, h, d);
-                const uv = geo.attributes.uv;
-                const pos = geo.attributes.position;
-                const norm = geo.attributes.normal;
-                for (let i = 0; i < uv.count; i++) {
-                    const nx = Math.abs(norm.getX(i));
-                    const ny = Math.abs(norm.getY(i));
-                    const px = pos.getX(i);
-                    const py = pos.getY(i);
-                    const pz = pos.getZ(i);
-                    if (ny > 0.5) {
-                        uv.setXY(i, (px + w * 0.5) * 0.22, (pz + d * 0.5) * 0.22);
-                    } else if (nx > 0.5) {
-                        uv.setXY(i, (pz + d * 0.5) * 0.22, (py + h * 0.5) * 0.13);
-                    } else {
-                        uv.setXY(i, (px + w * 0.5) * 0.22, (py + h * 0.5) * 0.13);
-                    }
-                }
-                uv.needsUpdate = true;
-                return geo;
-            }
-
-            function addSimCityBuilding(bx, bz, bw, bh, bd, matIdx, hasHelipad) {
-                const bGroup = new THREE.Group();
-                bGroup.position.set(bx, 0.14, bz);
-
-                const mat = rciMaterials[matIdx % rciMaterials.length];
-                const lobbyH = 1.15;
-                const shaftH = Math.max(2.5, bh - lobbyH);
-
-                const lobby = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.92, lobbyH, bd * 0.92), lobbyGlassMat);
-                lobby.position.y = lobbyH * 0.5;
-                bGroup.add(lobby);
-
-                const canopy = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.52, 0.14, bd + 0.55), columnStoneMat);
-                canopy.position.set(0, lobbyH + 0.05, 0);
-                bGroup.add(canopy);
-
-                const bMesh = new THREE.Mesh(createScaledBoxGeometry(bw, shaftH, bd), mat);
-                bMesh.position.y = lobbyH + shaftH * 0.5;
-                bMesh.castShadow = true;
-                bMesh.receiveShadow = true;
-                bGroup.add(bMesh);
-
-                [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
-                    const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, bh + 0.18, 0.24), columnStoneMat);
-                    col.position.set(sx * (bw * 0.49), (bh + 0.18) * 0.5, sz * (bd * 0.49));
-                    bGroup.add(col);
-                });
-
-                if (bh >= 10.0) {
-                    const mechBand = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.08, 0.36, bd + 0.08), mechLouvreMat);
-                    mechBand.position.y = lobbyH + shaftH * 0.58;
-                    bGroup.add(mechBand);
-                }
-
-                const roof = new THREE.Mesh(
-                    new THREE.BoxGeometry(bw + 0.16, 0.24, bd + 0.16),
-                    hasHelipad ? helipadMat : roofConcreteMat
-                );
-                roof.position.y = bh + 0.12;
-                bGroup.add(roof);
-
-                if (!hasHelipad && bh >= 9.5) {
-                    const sbW = bw * 0.64;
-                    const sbD = bd * 0.64;
-                    const setback = new THREE.Mesh(createScaledBoxGeometry(sbW, 2.3, sbD), mat);
-                    setback.position.y = bh + 1.25;
-                    setback.castShadow = true;
-                    bGroup.add(setback);
-
-                    const topCap = new THREE.Mesh(new THREE.BoxGeometry(sbW + 0.14, 0.2, sbD + 0.14), roofConcreteMat);
-                    topCap.position.y = bh + 2.45;
-                    bGroup.add(topCap);
-
-                    if (bh >= 12.0) {
-                        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 2.8, 8), columnStoneMat);
-                        mast.position.y = bh + 3.9;
-                        bGroup.add(mast);
-                        registerAviationBeacon(bGroup, 0, bh + 5.35, 0, (bx + bz) * 0.15);
-                    }
-                } else if (!hasHelipad) {
-                    const hvacA = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.32, 0.46, bd * 0.32), roofHvacMat);
-                    hvacA.position.set(bw * 0.16, bh + 0.44, -bd * 0.14);
-                    bGroup.add(hvacA);
-                }
-
-                cityGroup.add(bGroup);
-            }
-
+            // Lestari 2050 skyline lots
             const rciBuildings = [
                 [-29.5, -28.5, 5.2, 13.8, 5.2, 0, false],
                 [-23.5, -24.5, 4.4, 8.6,  4.4, 1, false],
@@ -6887,7 +6753,7 @@
                 [13.0,  26.8,  4.8, 9.2,  4.8, 3, false],
                 [27.8,  26.8,  5.2, 10.4, 5.0, 0, false]
             ];
-            rciBuildings.forEach(b => addSimCityBuilding(...b));
+            const moveLestari = buildLestari(cityGroup, rciBuildings, menaraGroup, windowMaterials, registerAviationBeacon);
 
             // ======================================================================
             // 7. SIMCITY TREES, ELEVATED MONORAIL, TRAFFIC, DRIFTING CLOUDS & BIRDS
@@ -6919,33 +6785,6 @@
                 [-26, 40, 1.4], [-6, 42, 1.5], [14, 41, 1.4], [30, 40, 1.5]
             ];
             treeCoords.forEach(([tx, tz, sc]) => addSimCityTree(tx, tz, sc));
-
-            // Elevated RapidKL Monorail Viaduct & Train (Z = 13.2)
-            const monoZ = 13.2;
-            const beamMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 });
-            const trackBeam = new THREE.Mesh(new THREE.BoxGeometry(74, 0.36, 0.65), beamMat);
-            trackBeam.position.set(0, 3.2, monoZ);
-            cityGroup.add(trackBeam);
-
-            for (let px = -32; px <= 32; px += 8) {
-                const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 0.55), beamMat);
-                pillar.position.set(px, 1.6, monoZ);
-                cityGroup.add(pillar);
-            }
-
-            const monorailTrain = new THREE.Group();
-            monorailTrain.position.set(-20, 3.65, monoZ);
-            const carMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
-            const stripeBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 });
-            [-1.7, 1.7].forEach(cx => {
-                const car = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.72, 0.85), carMat);
-                car.position.x = cx;
-                monorailTrain.add(car);
-                const band = new THREE.Mesh(new THREE.BoxGeometry(3.14, 0.22, 0.88), stripeBlue);
-                band.position.set(cx, -0.05, 0);
-                monorailTrain.add(band);
-            });
-            cityGroup.add(monorailTrain);
 
             // SimCity Vehicles on Avenues
             const vehicles = [];
@@ -7153,9 +6992,7 @@
                     b.halo.material.opacity = 0.15 + pulse * 0.55;
                 });
 
-                // Move RapidKL Monorail along elevated beam
-                monorailTrain.position.x += dt * 5.2;
-                if (monorailTrain.position.x > 34) monorailTrain.position.x = -34;
+                moveLestari(elapsed);
 
                 // Move SimCity avenue traffic
                 vehicles.forEach(v => {
