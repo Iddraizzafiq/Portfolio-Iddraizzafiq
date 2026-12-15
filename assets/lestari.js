@@ -1,3 +1,11 @@
+// Load the Contact sky palette with the scene, including on the canvas fallback.
+if (typeof document !== 'undefined' && document.currentScript?.src) {
+    const palette = document.createElement('link');
+    palette.rel = 'stylesheet';
+    palette.href = new URL('contact-sky.css', document.currentScript.src).href;
+    document.head.appendChild(palette);
+}
+
 // Tropical city model. The waterfront is built as one vertex-coloured mesh.
 function buildCoast(group) {
     const T=THREE, V=T.Vector3, PI=Math.PI, tau=2*PI, {sin,cos,pow,abs}=Math;
