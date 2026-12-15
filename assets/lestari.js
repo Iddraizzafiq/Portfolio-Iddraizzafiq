@@ -849,3 +849,166 @@ function skylineLab(parent,windows,design,span=0){
     batch();
 }
 
+// Install the chapter lighting after the page has defined its scene presets,
+// before the load handler creates the renderer. The local MYT clock stays live.
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', function installChapterLight() {
+    const { MORNING, DAY, GOLDEN, DUSK, NIGHT } = SKY_PRESETS;
+    const afternoon = { ...DAY, top:'#477cad', upper:'#9ac6db', mid:'#f6c89d',
+        bot:'#ffe5ad', fog:'#e6d8cc', sunColor:0xffe2b3, sunIntensity:1.09, emissiveBoost:.19 };
+    const amber = { ...GOLDEN, top:'#65568d', upper:'#bd7294', mid:'#fe956b',
+        bot:'#ffd99b', fog:'#e8af98', sunColor:0xffb76d, sunIntensity:1.06, emissiveBoost:.5 };
+    const twilight = { ...DUSK, top:'#101937', upper:'#333c72', mid:'#835b87',
+        bot:'#e49186', fog:'#4a456d', sunColor:0xec9ba4, sunIntensity:.68,
+        hemiSky:0x9298d5, hemiGround:0x253351, emissiveBoost:.86 };
+    const sunset = { ...GOLDEN, name:'SUNSET', top:'#583e82', upper:'#d96879',
+        mid:'#ff9852', bot:'#ffdd93', fog:'#eba784', sunColor:0xffab55,
+        sunIntensity:1.22, hemiSky:0xffd3a2, hemiGround:0x6b4652, emissiveBoost:.58, dot:'#ff883c' };
+    const stages = new Map([
+        ['meShowcaseStage', MORNING], ['glanceShowcaseStage', DAY],
+        ['workShowcaseStage', DAY], ['experienceShowcaseStage', afternoon],
+        ['skillsShowcaseStage', GOLDEN], ['credentialsShowcaseStage', amber],
+        ['educationShowcaseStage', DUSK], ['activityShowcaseStage', twilight],
+        ['notesShowcaseStage', NIGHT], ['contactShowcaseStage', NIGHT],
+        ['cityFinaleStage', sunset]
+    ]);
+
+    let chapter = -1;
+    const previousSelector = getActiveSkyPreset;
+    getActiveSkyPreset = function chapterSky() {
+        if (document.body.classList.contains('clean-view')) return previousSelector();
+        if (isPortalIntroActive) {
+            chapter = -1;
+            return MORNING;
+        }
+        if (chapter !== activeChapterIdx) {
+            chapter = activeChapterIdx;
+            currentSkyModeIdx = 0;
+        }
+        const mode = SKY_MODE_ORDER[currentSkyModeIdx];
+        return mode === 'AUTO' ? stages.get(STAGE_IDS[chapter]) || DAY : SKY_PRESETS[mode];
+    };
+    const button = document.getElementById('skyCycleBtn');
+    button.title = 'Preview a sky until the next chapter';
+    cycleSkyMode = function previewChapterSky() {
+        const visible = getActiveSkyPreset().name;
+        do {
+            currentSkyModeIdx = (currentSkyModeIdx+1) % SKY_MODE_ORDER.length;
+        } while (getActiveSkyPreset().name === visible);
+        applyCurrentSky(true);
+        syncActiveChapterUI();
+    };
+
+    // Share the golden-hour low sun and its warm reflections on both renderers.
+    const panorama = coastalPanorama;
+    coastalPanorama = function chapterPanorama(sky, wrap) {
+        if (sky !== sunset) return panorama(sky,wrap);
+        const canvas = panorama({...sunset,name:GOLDEN.name},wrap);
+        // The flight starts facing slightly west. Centre the sun on the opening view.
+        if (!threeCtx && wrap) {
+            const ctx=canvas.getContext('2d'), copy=document.createElement('canvas');
+            copy.width=canvas.width;
+            copy.height=canvas.height;
+            copy.getContext('2d').drawImage(canvas,0,0);
+            const offset=Math.round(canvas.width*.067);
+            // The software projection stretches the panorama vertically. Lower the
+            // sun toward the ridge so it stays in frame as the camera pitches down.
+            const horizon = Math.round(canvas.height*.48);
+            const air = Math.round(horizon*.54);
+            for (const x of [-offset,canvas.width-offset]) {
+                ctx.drawImage(copy,x,0);
+                ctx.drawImage(copy,0,0,canvas.width,horizon, x,horizon-air,canvas.width,air);
+                ctx.fillStyle = sky.top;
+                ctx.fillRect(x,0,canvas.width,horizon-air);
+            }
+        }
+        return canvas;
+    };
+
+    // Crossfade the still renderer only after the new city artwork has decoded.
+    const drawStill = paintFallback;
+    let fadeLayer;
+    paintFallback = function fadeStill(sky) {
+        if (stillSky === sky) return;
+        const fade = stillSky && !reduceFlight.matches && !document.hidden &&
+            !document.body.classList.contains('portal-intro-active');
+        fadeLayer?.remove();
+        fadeLayer = null;
+        drawStill(sky);
+        if (!fade) return;
+        const layer = document.createElement('canvas');
+        layer.width = coastalStill.width;
+        layer.height = coastalStill.height;
+        layer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+        layer.getContext('2d').drawImage(coastalStill,0,0);
+        const light = sky.name === 'NIGHT' ? 'night' :
+            ['DAWN','DUSK','GOLDEN HOUR'].includes(sky.name) ? 'dusk' : 'day';
+        fadeLayer = layer;
+        coastalImages.get(light)?.then(() => {
+            if (layer !== fadeLayer || sky !== stillSky || inFlight()) return;
+            coastalStill.after(layer);
+            const animation = layer.animate([{opacity:1},{opacity:0}],{duration:540,easing:'ease-in-out'});
+            animation.onfinish = animation.oncancel = () => {
+                layer.remove();
+                if (fadeLayer === layer) fadeLayer = null;
+            };
+        }).catch(()=>layer.remove());
+    };
+
+    // Blend two reusable sky textures on the GPU. No per-frame panorama rebuilds.
+    let fadeId = 0, blend, prior, windowLight;
+    const applySky = applyCurrentSky;
+    applyCurrentSky = function lightChapter(showNotification) {
+        if (!threeCtx) return applySky(showNotification);
+        const { scene, skyUniforms, lighting, sunLight, hemiLight, windowMaterials, cloudMaterials } = threeCtx;
+        const next = getActiveSkyPreset();
+        if (lighting === next && !showNotification) return;
+        if (lighting === next) { showToast('CITY SKY: '+next.name); return; }
+        cancelAnimationFrame(fadeId);
+        const shouldFade = lighting && !reduceFlight.matches && !isPortalIntroActive &&
+            !document.body.classList.contains('clean-view') && !document.hidden;
+        if (shouldFade && !blend) {
+            const shader = scene.children.find(o=>o.material?.uniforms === skyUniforms)?.material;
+            const sample = 'texture2D(coast,vec2(u,h)).rgb';
+            if (shader?.fragmentShader.includes(sample)) {
+                blend = skyUniforms.skyBlend = {value:1};
+                prior = skyUniforms.previousCoast = {value:new THREE.CanvasTexture()};
+                prior.value.wrapS = THREE.RepeatWrapping;
+                shader.fragmentShader = 'uniform sampler2D previousCoast; uniform float skyBlend;\n' +
+                    shader.fragmentShader.replace(sample,
+                        'mix(texture2D(previousCoast,vec2(u,h)).rgb,'+sample+',skyBlend)');
+                shader.needsUpdate = true;
+            }
+        }
+        if (blend) blend.value = 1;
+        if (shouldFade && blend) {
+            const map = skyUniforms.coast;
+            [prior.value,map.value] = [map.value,prior.value];
+        }
+        const lights = [scene.fog.color, sunLight.color, hemiLight.color, hemiLight.groundColor];
+        const start = lights.map(color=>color.clone());
+        const intensity = sunLight.intensity, shade = threeCtx.shade || 0;
+        const fromLight = windowLight ?? next.emissiveBoost;
+        applySky(showNotification);
+        if (next === sunset) cloudMaterials.forEach(material=>material.color.setHex(0xffbd92));
+        if (next === sunset || next === twilight) threeCtx.shade = next === sunset ? .24 : .74;
+        windowLight = next.emissiveBoost;
+        if (!shouldFade || !blend) return;
+        const end = lights.map(color=>color.clone());
+        const endShade = threeCtx.shade;
+        const started = performance.now();
+        function update(now) {
+            const k = smoothUnit((now-started)/600);
+            blend.value = k;
+            lights.forEach((color,i)=>color.copy(start[i]).lerp(end[i],k));
+            sunLight.intensity = intensity + (next.sunIntensity-intensity)*k;
+            threeCtx.shade = shade+(endShade-shade)*k;
+            // Some window entries only have a setter that drives a shader uniform.
+            windowLight = fromLight + (next.emissiveBoost-fromLight)*k;
+            windowMaterials.forEach(material=>{
+                material.emissiveIntensity=material.isMaterial ? .63*windowLight : windowLight;
+            });
+            if (k<1) fadeId = requestAnimationFrame(update);
+        }
+        update(started);
+    };
+}, {once:true});
