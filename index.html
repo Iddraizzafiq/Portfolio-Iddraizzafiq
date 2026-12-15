@@ -860,16 +860,22 @@
             display: none;
         }
 
-        /* Contact frames the city at the edges, with an open sightline in the middle. */
+        /* Contact covers the scene only within its own scroll section. */
+        body[data-period="DAWN"] #contactShowcaseStage { background-color:#e9c8ce; }
+        body[data-period="MORNING"] #contactShowcaseStage { background-color:#c2e0f5; }
+        body[data-period="GOLDEN HOUR"] #contactShowcaseStage { background-color:#f1c798; }
+        body[data-period="DUSK"] #contactShowcaseStage { background-color:#292440; }
+        body[data-period="NIGHT"] #contactShowcaseStage { background-color:#0b1229; }
         #contactShowcaseStage {
             padding-inline:clamp(52px,5.4vw,104px);
             justify-content:center;
-            background:linear-gradient(0deg,#08172e45,transparent 24%);
+            background-color:#a7d6e5;
+            transition:background-color .4s ease;
         }
         #contactShowcaseMount {
             width:100%; max-width:1520px; padding-block:32px;
-            margin:auto; display:flex; justify-content:space-between; align-items:center;
-            gap:32px; color:var(--ink);
+            margin:auto; display:flex; justify-content:center; align-items:center;
+            gap:clamp(32px,7vw,112px); color:var(--ink);
             --line:color-mix(in srgb,var(--ink) 19%,transparent);
             --soft:color-mix(in srgb,var(--ink) 6%,transparent);
         }
@@ -929,7 +935,7 @@
         .contact-links > * { padding-block:5px; display:inline-flex; align-items:center; gap:4px; }
         .contact-links svg { width:14px; height:14px; }
         .contact-links a:after { content:'↗'; color:var(--accent); font-size:13px; }
-        .contact-pass { width:clamp(346px,30vw,438px); align-self:center; margin-top:clamp(0px,14vh,160px); }
+        .contact-pass { width:clamp(346px,30vw,438px); align-self:center; }
         .contact-pass .contact-card-3d { min-height:228px; }
         .contact-pass .contact-card-back { padding:clamp(14px,1.6vw,22px); }
         .contact-pass .contact-card-face { border-radius:16px; border:1px solid #d6eaff99; }
@@ -960,7 +966,7 @@
         body.contact-showcase-view #verticalScrollRail .ring-4 { background:var(--accent); }
         @media(max-width:900px) {
             #contactShowcaseStage { padding-inline:16px; }
-            #contactShowcaseMount { flex-direction:column; gap:clamp(66px,16vh,150px); padding-block:26px; }
+            #contactShowcaseMount { flex-direction:column; gap:28px; padding-block:26px; }
             .contact-sheet,.contact-pass { width:min(100%,430px); margin:0; }
             .contact-sheet { padding:23px; }
             .contact-sheet h2 { font-size:52px; margin:20px 0 10px; }
@@ -978,7 +984,7 @@
             .contact-pass .contact-card-back { padding:14px; }
         }
         @media(prefers-reduced-motion:reduce) {
-            .contact-pass .contact-card-3d { transition:none; }
+            #contactShowcaseStage, .contact-pass .contact-card-3d { transition:none; }
             .contact-pass .contact-wave-a,.contact-pass .contact-wave-b { animation:none; }
         }
 
