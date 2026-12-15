@@ -58,3 +58,19 @@ body #contactShowcaseStage #flightEntry {
 @media(prefers-reduced-motion:reduce) {
     body #chapterStream > #contactShowcaseStage { transition:none; }
 }
+
+/* The last panel remains midnight blue as the sunset flight comes into view. */
+body[data-period="SUNSET"] {
+    --bar:#ffe1c6f5; --ink:#542337; --accent:#962f38; --on-accent:#fff;
+}
+body[data-period="SUNSET"] #chapterStream > #contactShowcaseStage {
+    --paper:#090f24; --high:#262556; --glow:#173d72; --tide:#0c4659;
+    --bar:#131c3df5; --ink:#e4edff; --accent:#a0ceff; --on-accent:#101d3d; --sheet-base:#111932eb;
+}
+body.no-3d.finale-view[data-period="SUNSET"] #flightCanvas {
+    filter:sepia(.28) saturate(1.18);
+}
+body.no-3d.finale-view[data-period="SUNSET"] #coastalFallback::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(168deg,#ff994435 0%,#e96c3924 44%,#57195132 100%);
+}
