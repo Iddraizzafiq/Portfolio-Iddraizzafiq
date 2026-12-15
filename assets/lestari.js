@@ -6,6 +6,59 @@ if (typeof document !== 'undefined' && document.currentScript?.src) {
     document.head.appendChild(palette);
 }
 
+// Use the same wave phases for the moving surface, the distant sea and the boat.
+// The scene clock runs at 0.48x. Shorter waves travel more slowly than the swell.
+const seaClock={value:0};
+const swellGL = `
+    vec3 wavePhase(vec2 p,float t){
+        return vec3(dot(p,vec2(.34,.76)),dot(p,vec2(-.65,1.13)),dot(p,vec2(1.7,.46)))
+               - t*vec3(2.6,3.35,3.95);
+    }
+`;
+const surfaceGL = swellGL + `
+    vec3 surface(vec2 p,float t,vec3 dir,float detail){
+        vec3 a=wavePhase(p,t);
+        vec3 b=sin(a);
+        float height=dot(b,vec3(.54,.31,.15));
+        float ripple=sin(2.2*p.y+.58*p.x-4.6*t+1.9*b.y)+sin(3.4*p.x-2.1*p.y+6.*t+b.z);
+        float slope=dot(cos(a),vec3(.53,.38,.14))+.17*ripple*detail;
+        float crest=smoothstep(.54,.93,height+.12*ripple*detail);
+        // Broken highlights face the panorama's sun or moon.
+        float spec=pow(max(0.,dot(normalize(dir.xz+vec2(.00001)),vec2(-.327,-.945))),36.);
+        float flash=smoothstep(.27,.86,slope+.25*height);
+        return vec3(.12,.19,.21)*slope + vec3(.5,.67,.69)*crest
+               + vec3(.88,.74,.51)*spec*flash;
+    }
+`;
+
+// The sky dome meets the lagoon at its perimeter. Keep both sides in phase
+// and fade high frequencies out before the projected horizon.
+const oceanFragment = `
+    uniform sampler2D coast;
+    uniform float waveTime,approach,brightness;
+    varying vec3 ray;
+    ${surfaceGL}
+    void main(){
+        vec3 dir=normalize(ray);
+        float u=.5+atan(-dir.x,-dir.z)/6.2831853;
+        float h=clamp(.52+(dir.y+.135)*1.14,0.,1.);
+        vec3 col=texture2D(coast,vec2(u,h)).rgb;
+        if(dir.y < -.001){
+            vec2 p=cameraPosition.xz-dir.xz*(cameraPosition.y+1.18)/dir.y;
+            float edge=max(abs(p.x),abs(p.y));
+            float blend=smoothstep(48.,max(120.,(cameraPosition.y+1.18)*6.),edge);
+            float visible=1.-smoothstep(.37,.52,h);
+            if(visible>0. || blend<1.){
+                float detail=1.-smoothstep(68.,155.,edge);
+                vec3 swell=surface(p,waveTime,dir,detail);
+                vec3 deep=(vec3(.025,.46,.71)+swell)*brightness;
+                col=mix(deep,col+swell*.64*visible*brightness,blend);
+            }
+        }
+        gl_FragColor=vec4(col,approach);
+    }
+`;
+
 // Tropical city model. The waterfront is built as one vertex-coloured mesh.
 function buildCoast(group) {
     const T=THREE, V=T.Vector3, PI=Math.PI, tau=2*PI, {sin,cos,pow,abs}=Math;
@@ -115,36 +168,47 @@ function buildCoast(group) {
     island.name='Palm beach'; island.receiveShadow=true;island.castShadow=true;group.add(island);
     // Use the same analytic coastline in the water material. Pale shallow water
     // gradually deepens toward the four polished sides of the model.
-    const time={value:0},sun={value:1};
+    const time=seaClock,sun={value:1};
     const waterMat=new T.ShaderMaterial({
         uniforms:{time,sun},vertexShader:`
+            uniform float time;
             varying vec3 P;
-            void main(){ P=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+            ${swellGL}
+            void main(){
+                P=position;
+                vec3 pos=P;
+                float rim=max(abs(P.x),abs(P.z));
+                float lift=dot(sin(wavePhase(P.xz,time)),vec3(.105,.06,.03));
+                pos.y+=lift*step(2.71,P.y)*(1.-smoothstep(45.,48.,rim));
+                gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+            }`,
         fragmentShader:`
             uniform float time,sun;
             varying vec3 P;
+            ${surfaceGL}
             void main(){
                 vec2 p=P.xz;
                 vec2 q=abs(p)*.025;
                 float a=atan(p.y,p.x);
                 float dist=40.*pow(pow(q.x,13.)+pow(q.y,13.),1./13.)-33.4-.82*(3.8+.72*sin(11.*a)+.78*sin(7.*a)+.7*cos(5.*a));
-                vec2 r=p+vec2(.67*sin(p.y*.57+time*.22),.62*cos(.76*p.x-.19*time));
-                float f=sin(2.6*r.x+1.4*sin(r.y*2.+time)+time)+sin(3.*r.y-r.x+time)+sin(4.7*r.x+4.2*r.y-1.7*time);
-                float d=dist+f*.21;
-                vec3 c=mix(vec3(.85,.96,.77),vec3(.1,.86,.8),smoothstep(-.36,3.2,d));
-                c=mix(c,vec3(.025,.46,.71),smoothstep(2.,13.,d));
-                c+=.032*f+.04*sin(p.x+sin(p.y*.53));
-                c+=vec3(.66,.75,.79)*smoothstep(2.4,3.,f);
-                c+=vec3(.66)*max(0.,1.-abs(d-.48)*2.);
+                float shore=dist+.19*sin(32.*a+1.6*time)+.12*cos(58.*a-1.4*time);
+                vec3 c=mix(vec3(.85,.96,.77),vec3(.1,.86,.8),smoothstep(-.36,3.2,shore));
+                c=mix(c,vec3(.025,.46,.71),smoothstep(2.,10.,shore));
+                vec3 dir=normalize(vec3(p.x,-1.18,p.y)-cameraPosition);
+                c+=surface(p,time,dir,1.);
+                float wash=shore-.62-.44*sin(2.65*time+3.*a);
+                float foam=smoothstep(.71,1.,cos(shore*3.7+3.45*time+sin(16.*a)));
+                c+=vec3(.7,.77,.73)*((1.-smoothstep(.05,.46,abs(wash)))+.46*foam*(1.-smoothstep(.6,4.5,shore)));
                 if(P.y<2.718){
                     float t=clamp((P.y+2.72)*.186,0.,1.);
                     c=mix(vec3(.035,.37,.58),vec3(.29,.86,.93),t);
-                    c+=.009*f+.22*pow(t,34.);
+                    c+=.22*pow(t,34.);
                     c*=.85+.15*step(47.99,abs(p.x));
                 }
                 gl_FragColor=vec4(c*sun,1.);
             }`});
-    const sea=new T.Mesh(new T.BoxGeometry(96,5.44,96),waterMat);
+    const segments=window.innerWidth<768 ? 72 : 112;
+    const sea=new T.Mesh(new T.BoxGeometry(96,5.44,96,segments,1,segments),waterMat);
     sea.position.y=-3.9;sea.name='Lagoon';group.add(sea);
     const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=384;
     const pen=shadeCanvas.getContext('2d');
@@ -165,10 +229,15 @@ function buildCoast(group) {
         launch.add(wake);
     }
     group.add(launch);
+    let lastTime=0;
     return (elapsed,night)=>{
-        time.value=elapsed;sun.value=1-.48*night;
+        if (!reduceFlight.matches && !(inFlight() && flightPaused)) time.value+=Math.max(0,elapsed-lastTime);
+        lastTime=elapsed;
+        sun.value=1-.48*night;
         const u=elapsed*.036-.16;
-        launch.position.set(24*sin(u),-1.14+.065*sin(elapsed*1.6),42.5+1.5*sin(2*u));
+        const x=24*sin(u),z=42.5+1.5*sin(2*u),t=time.value;
+        const lift=.105*sin(.34*x+.76*z-2.6*t)+.06*sin(-.65*x+1.13*z-3.35*t)+.03*sin(1.7*x+.46*z-3.95*t);
+        launch.position.set(x,-1.14+lift,z);
         launch.rotation.y=Math.atan2(24*cos(u),3*cos(2*u));
         launch.rotation.z=.04*sin(elapsed*1.23);
     };
@@ -924,6 +993,131 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         return canvas;
     };
 
+    // Keep the ridges and sky untouched. Cache only the sea and repaint moving
+    // wave fronts beneath the projected buildings, using the existing flight clock.
+    function seaPainter(canvas, sky, flight) {
+        const ctx = canvas.getContext('2d'), w = canvas.width;
+        const horizon = Math.round(canvas.height*(flight ? .48 : .44));
+        const h = canvas.height-horizon;
+        const base = document.createElement('canvas');
+        base.width=w;
+        base.height=h;
+        base.getContext('2d').drawImage(canvas,0,-horizon);
+        const night=sky.name==='NIGHT';
+        const warm=['SUNSET','GOLDEN HOUR','DAWN','DUSK'].includes(sky.name);
+        const sunX=w*(flight ? sky===sunset ? .486 : .553 : .748);
+        const shade=warm?'#532f59':night?'#020c35':'#073b6b';
+        const light=warm?'#ffe2b7':night?'#a6d6ff':'#bdf8ff';
+        let seed=4321;
+        const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+        const waves=[];
+        for(let i=0;i<w*.27;i++){
+            const x=random()*w;
+            if(!flight && x>w*.3 && x<w*.82) continue;
+            waves.push({x,depth:random(),span:11+random()*34,phase:random()*6.28,
+                speed:.032+.021*random(),bend:random()-.5});
+        }
+        let last=-1;
+        return function paint(t) {
+            const tick=Math.floor(t*24);
+            if(tick===last) return;
+            last=tick;
+            ctx.save();
+            ctx.translate(0,horizon);
+            ctx.drawImage(base,0,0);
+            ctx.lineCap='round';
+            for(const wave of waves){
+                const {x,depth,span,phase,speed,bend}=wave;
+                const d=(depth+t*speed)%1;
+                const angle=phase+t*1.55;
+                const amp=.45+d*1.9;
+                const y=2+d*d*(h-8);
+                const size=span*(.49+1.5*d);
+                const cx=x+size*.19*Math.sin(angle*.65);
+                const glint=Math.max(0,1-Math.abs(cx-sunX)/(48+170*d*d));
+                const fade=Math.min(1,d*11,(1-d)*9);
+                const strength=fade*(.64+.36*Math.cos(angle));
+                const lift=amp*(.82+.39*Math.sin(angle));
+                const end=amp*bend*2;
+                // A shaded trough and a narrowing, broken crest. Draw through
+                // the wrap seam when the camera turns away from the sun.
+                for(let i=cx+size>w?-1:0;i<=(cx-size<0?1:0);i++){
+                    const a=cx+i*w;
+                    ctx.globalAlpha=.31*strength;
+                    ctx.fillStyle=shade;
+                    ctx.beginPath();
+                    ctx.moveTo(a-size,y);
+                    ctx.quadraticCurveTo(a,y-lift*2,a+size,y+end);
+                    ctx.quadraticCurveTo(a,y+lift*2,a-size,y);
+                    ctx.fill();
+                    ctx.strokeStyle=glint>.2 ? night?'#effbff':'#fff9db' : light;
+                    ctx.globalAlpha=Math.min(1,(.47+glint)*strength);
+                    ctx.lineWidth=.52+amp*(.47+glint*.51);
+                    ctx.beginPath();
+                    ctx.moveTo(a-size*.78,y-lift*.48);
+                    ctx.quadraticCurveTo(a-size*.12,y-lift*1.5,a+size*.56,y+end*.54-lift*.65);
+                    ctx.stroke();
+                }
+            }
+            ctx.restore();
+        };
+    }
+    const drawCoast = coastalPanorama;
+    let flightWater, stillWater;
+    coastalPanorama = function waterView(sky, wrap) {
+        const canvas=drawCoast(sky,wrap);
+        if (!threeCtx) {
+            if (wrap) flightWater=seaPainter(canvas,sky,true);
+            else stillWater=canvas;
+        }
+        return canvas;
+    };
+    const createFlight=buildFlightScene;
+    buildFlightScene = function movingSea(sky) {
+        const scene=createFlight(sky);
+        const water=flightWater, render=scene.render;
+        flightWater=null;
+        scene.render=pose=>{
+            water?.(flightSeconds);
+            render(pose);
+        };
+        return scene;
+    };
+
+    // Only the outer water is visible in the non-WebGL chapter artwork.
+    // Recompose these two strips behind the original transparent city cutout.
+    let coastTimer;
+    function animateCoast(sky) {
+        clearTimeout(coastTimer);
+        const light=sky.name==='NIGHT'?'night':['DAWN','GOLDEN HOUR','DUSK'].includes(sky.name)?'dusk':'day';
+        coastalImages.get(light)?.then(layer=>{
+            if(stillSky!==sky || threeCtx) return;
+            const canvas=stillWater, paint=seaPainter(canvas,sky,false);
+            stillWater=null;
+            const ctx=coastalStill.getContext('2d');
+            const w=canvas.width,h=canvas.height;
+            function tick(){
+                if(stillSky!==sky || threeCtx) return;
+                const hidden=document.hidden || inFlight() || isPortalIntroActive ||
+                    document.body.classList.contains('contact-showcase-view') ||
+                    document.body.classList.contains('clean-view');
+                if(!hidden){
+                    paint(reduceFlight.matches ? 0 : performance.now()/1000);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(0,h*.44,w*.27,h*.56);
+                    ctx.rect(w*.85,h*.44,w*.15,h*.56);
+                    ctx.clip();
+                    ctx.drawImage(canvas,0,0);
+                    ctx.drawImage(layer,0,0,w,h);
+                    ctx.restore();
+                }
+                coastTimer=setTimeout(tick,hidden || reduceFlight.matches ? 500 : 83);
+            }
+            tick();
+        }).catch(()=>{ /* The original fallback handles missing artwork. */ });
+    }
+
     // Crossfade the still renderer only after the new city artwork has decoded.
     const drawStill = paintFallback;
     let fadeLayer;
@@ -934,6 +1128,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         fadeLayer?.remove();
         fadeLayer = null;
         drawStill(sky);
+        animateCoast(sky);
         if (!fade) return;
         const layer = document.createElement('canvas');
         layer.width = coastalStill.width;
@@ -955,11 +1150,19 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     };
 
     // Blend two reusable sky textures on the GPU. No per-frame panorama rebuilds.
-    let fadeId = 0, blend, prior, windowLight;
+    let fadeId = 0, blend, prior, windowLight, shader;
     const applySky = applyCurrentSky;
     applyCurrentSky = function lightChapter(showNotification) {
         if (!threeCtx) return applySky(showNotification);
         const { scene, skyUniforms, lighting, sunLight, hemiLight, windowMaterials, cloudMaterials } = threeCtx;
+        if (!shader) {
+            shader = scene.children.find(o=>o.material?.uniforms === skyUniforms)?.material;
+            if (shader) {
+                skyUniforms.waveTime = seaClock;
+                shader.fragmentShader = oceanFragment;
+                shader.needsUpdate = true;
+            }
+        }
         const next = getActiveSkyPreset();
         if (lighting === next && !showNotification) return;
         if (lighting === next) { showToast('CITY SKY: '+next.name); return; }
@@ -967,7 +1170,6 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         const shouldFade = lighting && !reduceFlight.matches && !isPortalIntroActive &&
             !document.body.classList.contains('clean-view') && !document.hidden;
         if (shouldFade && !blend) {
-            const shader = scene.children.find(o=>o.material?.uniforms === skyUniforms)?.material;
             const sample = 'texture2D(coast,vec2(u,h)).rgb';
             if (shader?.fragmentShader.includes(sample)) {
                 blend = skyUniforms.skyBlend = {value:1};
