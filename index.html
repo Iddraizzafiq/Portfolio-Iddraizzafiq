@@ -109,7 +109,7 @@
         header[data-period="DAWN"]    { --bar:#f5dce2f5; --ink:#472f54; --accent:#744366; }
         header[data-period="MORNING"] { --bar:#e1f3fff5; --ink:#163858; --accent:#215586; }
         header[data-period="DAY"]     { --bar:#c5eaf4f5; --ink:#11354a; --accent:#106381; }
-        header[data-period="GOLDEN"]  { --bar:#ffdfb5f5; --ink:#512918; --accent:#934029; }
+        header[data-period="GOLDEN HOUR"]  { --bar:#ffdfb5f5; --ink:#512918; --accent:#934029; }
         header[data-period="DUSK"]    { --bar:#42375ff5; --ink:#fff3f3; --accent:#ffbda6; --on-accent:#382543; }
         header[data-period="NIGHT"]   { --bar:#131c3df5; --ink:#e4edff; --accent:#a0ceff; --on-accent:#101d3d; }
         header .brand-mark, #topNavSlider { background-color:var(--accent); color:var(--on-accent); }
@@ -1183,10 +1183,10 @@
             <!-- Populated dynamically by renderNavigationControls() -->
         </nav>
 
-        <button id="skyCycleBtn" type="button" onclick="cycleSkyMode()" title="Cycle sky (Auto MYT / Day / Golden / Night / Dusk)"
+        <button id="skyCycleBtn" type="button" onclick="cycleSkyMode()" title="Cycle sky (Auto / Day / Golden hour / Night / Dusk)"
             class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-code text-[10px] font-bold transition-colors">
             <span id="skyDotIndicator" class="w-2 h-2 rounded-full"></span>
-            <span id="skyModeLabel">MYT</span>
+            <span id="skyModeLabel">Sky</span>
         </button>
     </header>
 
@@ -2210,10 +2210,10 @@
 
         function getActiveSkyPreset() {
             if(document.body.classList.contains('clean-view'))return SKY_PRESETS[modelLight.toUpperCase()];
-            if (!isPortalIntroActive && activeChapterIdx === 10) return SKY_PRESETS.NIGHT;
-            if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
             if (mode === 'AUTO') {
+                if (!isPortalIntroActive && activeChapterIdx === 10) return SKY_PRESETS.NIGHT;
+                if (!isPortalIntroActive && activeChapterIdx === 3) return SKY_PRESETS.GOLDEN;
                 const myt = getMalaysiaTimeState();
                 return SKY_PRESETS[myt.presetKey] || SKY_PRESETS.DAY;
             }
@@ -2751,7 +2751,6 @@
         function returnToPortfolio(){
             document.body.classList.remove('clean-view','model-wide');
             followChapterScroll();
-            if (!threeCtx && inFlight()) startCanvasFlight();
             applyCurrentSky(false);
             document.querySelector('#topChapterNav [aria-current]')?.focus({preventScroll:true,focusVisible:false});
         }
@@ -2792,7 +2791,6 @@
                     if (activeChapterIdx === 7) fetchGitHubActivityLive();
                 }, 360);
             }
-            if (!threeCtx && inFlight()) startCanvasFlight();
 
             // Refresh navigation strip, sliding pill, scroll progress rail, and HUD panels
             renderNavigationControls();
@@ -5709,18 +5707,15 @@
 
         function applyCurrentSky(showNotification) {
             const sky = getActiveSkyPreset();
-            const mode = SKY_MODE_ORDER[currentSkyModeIdx];
-
-            // Cinematic chapter lighting can override the scene independently of the clock.
-            const period = mode === 'AUTO' ? getMalaysiaTimeState().presetKey : mode;
+            // Use the same resolved lighting for the city and the entire header.
             const header = document.querySelector('header.hud-glass-bar');
-            header.dataset.period = period;
-            const preset = SKY_PRESETS[period];
-            document.getElementById('skyModeLabel').textContent = mode === 'AUTO' ? 'MYT' : preset.name;
-            document.getElementById('skyDotIndicator').style.backgroundColor = preset.dot;
+            header.dataset.period = sky.name;
+            document.getElementById('skyModeLabel').textContent = sky.name;
+            document.getElementById('skyDotIndicator').style.backgroundColor = sky.dot;
 
             if (!threeCtx) {
-                if (!isPortalIntroActive && !document.body.classList.contains('clean-view')) paintFallback(sky);
+                if (inFlight()) startCanvasFlight();
+                else if (!isPortalIntroActive && !document.body.classList.contains('clean-view')) paintFallback(sky);
                 return;
             }
             if (threeCtx.lighting !== sky) {
