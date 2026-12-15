@@ -935,7 +935,7 @@
         .contact-pass .contact-card-face { border-radius:16px; border:1px solid #d6eaff99; }
         .contact-art { position:absolute; top:0; left:0; height:65%; width:100%; }
         .contact-identity { position:absolute; top:9%; left:6%; color:#fff; }
-        .contact-identity span { font:700 10px var(--font-code); letter-spacing:.12em; }
+        .contact-identity span { font:700 clamp(8px,2.5cqw,10px) var(--font-code); letter-spacing:.095em; }
         .contact-card-label {
             position:absolute; left:6%; right:6%; bottom:8%;
             color:white; display:flex; align-items:end; justify-content:space-between; gap:6px;
@@ -984,6 +984,7 @@
 
         /* 3D Flippable Liquid Business Card */
         .contact-card-scene {
+            container-type:inline-size;
             perspective: 1200px;
         }
 
@@ -4809,7 +4810,7 @@
                                 ${contactSkyline()}
                                 <div class="contact-identity">
                                     <span>KUALA LUMPUR</span>
-                                    <div class="font-code text-[10px] text-white/85 mt-1">03°08′ N &nbsp; 101°41′ E</div>
+                                    <div class="font-code text-[9px] text-white/85 tracking-[.14em] mt-1">MALAYSIA</div>
                                 </div>
                                 <div class="absolute inset-x-0 bottom-0 h-[54%] pointer-events-none overflow-hidden">
                                     <svg class="contact-wave-b absolute bottom-0 left-0 w-[200%] h-full" viewBox="0 0 800 180" preserveAspectRatio="none">
