@@ -22,12 +22,11 @@ const surfaceGL = swellGL + `
         float height=dot(b,vec3(.54,.31,.15));
         float ripple=sin(2.2*p.y+.58*p.x-4.6*t+1.9*b.y)+sin(3.4*p.x-2.1*p.y+6.*t+b.z);
         float slope=dot(cos(a),vec3(.53,.38,.14))+.17*ripple*detail;
-        float crest=smoothstep(.54,.93,height+.12*ripple*detail);
         // Broken highlights face the panorama's sun or moon.
         float spec=pow(max(0.,dot(normalize(dir.xz+vec2(.00001)),vec2(-.327,-.945))),36.);
         float flash=smoothstep(.27,.86,slope+.25*height);
-        return vec3(.12,.19,.21)*slope + vec3(.5,.67,.69)*crest
-               + vec3(.88,.74,.51)*spec*flash;
+        // Gentle ripples, with glints confined to the path of reflected light.
+        return vec3(.018,.041,.048)*slope + vec3(.22,.19,.14)*spec*flash;
     }
 `;
 
@@ -52,7 +51,7 @@ const oceanFragment = `
                 float detail=1.-smoothstep(68.,155.,edge);
                 vec3 swell=surface(p,waveTime,dir,detail);
                 vec3 deep=(vec3(.025,.46,.71)+swell)*brightness;
-                col=mix(deep,col+swell*.64*visible*brightness,blend);
+                col=mix(deep,col+swell*.45*visible*brightness,blend);
             }
         }
         gl_FragColor=vec4(col,approach);
@@ -178,7 +177,7 @@ function buildCoast(group) {
                 P=position;
                 vec3 pos=P;
                 float rim=max(abs(P.x),abs(P.z));
-                float lift=dot(sin(wavePhase(P.xz,time)),vec3(.105,.06,.03));
+                float lift=dot(sin(wavePhase(P.xz,time)),vec3(.032,.018,.009));
                 pos.y+=lift*step(2.71,P.y)*(1.-smoothstep(45.,48.,rim));
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
             }`,
@@ -196,9 +195,8 @@ function buildCoast(group) {
                 c=mix(c,vec3(.025,.46,.71),smoothstep(2.,10.,shore));
                 vec3 dir=normalize(vec3(p.x,-1.18,p.y)-cameraPosition);
                 c+=surface(p,time,dir,1.);
-                float wash=shore-.62-.44*sin(2.65*time+3.*a);
-                float foam=smoothstep(.71,1.,cos(shore*3.7+3.45*time+sin(16.*a)));
-                c+=vec3(.7,.77,.73)*((1.-smoothstep(.05,.46,abs(wash)))+.46*foam*(1.-smoothstep(.6,4.5,shore)));
+                float wash=shore-.44-.15*sin(2.65*time+3.*a);
+                c=mix(c,vec3(.88,.99,.97),.32*(1.-smoothstep(0.,.62,abs(wash))));
                 if(P.y<2.718){
                     float t=clamp((P.y+2.72)*.186,0.,1.);
                     c=mix(vec3(.035,.37,.58),vec3(.29,.86,.93),t);
@@ -207,7 +205,7 @@ function buildCoast(group) {
                 }
                 gl_FragColor=vec4(c*sun,1.);
             }`});
-    const segments=window.innerWidth<768 ? 72 : 112;
+    const segments=window.innerWidth<768 ? 48 : 80;
     const sea=new T.Mesh(new T.BoxGeometry(96,5.44,96,segments,1,segments),waterMat);
     sea.position.y=-3.9;sea.name='Lagoon';group.add(sea);
     const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=384;
@@ -231,15 +229,15 @@ function buildCoast(group) {
     group.add(launch);
     let lastTime=0;
     return (elapsed,night)=>{
-        if (!reduceFlight.matches && !(inFlight() && flightPaused)) time.value+=Math.max(0,elapsed-lastTime);
+        if (!reduceFlight.matches && !(inFlight() && flightPaused)) time.value+=.58*Math.max(0,elapsed-lastTime);
         lastTime=elapsed;
         sun.value=1-.48*night;
         const u=elapsed*.036-.16;
         const x=24*sin(u),z=42.5+1.5*sin(2*u),t=time.value;
-        const lift=.105*sin(.34*x+.76*z-2.6*t)+.06*sin(-.65*x+1.13*z-3.35*t)+.03*sin(1.7*x+.46*z-3.95*t);
+        const lift=.032*sin(.34*x+.76*z-2.6*t)+.018*sin(-.65*x+1.13*z-3.35*t)+.009*sin(1.7*x+.46*z-3.95*t);
         launch.position.set(x,-1.14+lift,z);
         launch.rotation.y=Math.atan2(24*cos(u),3*cos(2*u));
-        launch.rotation.z=.04*sin(elapsed*1.23);
+        launch.rotation.z=.015*sin(elapsed*.86);
     };
 }
 
@@ -1011,11 +1009,11 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         let seed=4321;
         const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
         const waves=[];
-        for(let i=0;i<w*.27;i++){
+        for(let i=0;i<w*.155;i++){
             const x=random()*w;
             if(!flight && x>w*.3 && x<w*.82) continue;
-            waves.push({x,depth:random(),span:11+random()*34,phase:random()*6.28,
-                speed:.032+.021*random(),bend:random()-.5});
+            waves.push({x,depth:random(),span:8+random()*24,phase:random()*6.28,
+                speed:.016+.013*random(),bend:random()-.5});
         }
         let last=-1;
         return function paint(t) {
@@ -1029,8 +1027,8 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
             for(const wave of waves){
                 const {x,depth,span,phase,speed,bend}=wave;
                 const d=(depth+t*speed)%1;
-                const angle=phase+t*1.55;
-                const amp=.45+d*1.9;
+                const angle=phase+t*.88;
+                const amp=.32+d*.84;
                 const y=2+d*d*(h-8);
                 const size=span*(.49+1.5*d);
                 const cx=x+size*.19*Math.sin(angle*.65);
@@ -1043,7 +1041,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
                 // the wrap seam when the camera turns away from the sun.
                 for(let i=cx+size>w?-1:0;i<=(cx-size<0?1:0);i++){
                     const a=cx+i*w;
-                    ctx.globalAlpha=.31*strength;
+                    ctx.globalAlpha=.13*strength;
                     ctx.fillStyle=shade;
                     ctx.beginPath();
                     ctx.moveTo(a-size,y);
@@ -1051,8 +1049,8 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
                     ctx.quadraticCurveTo(a,y+lift*2,a-size,y);
                     ctx.fill();
                     ctx.strokeStyle=glint>.2 ? night?'#effbff':'#fff9db' : light;
-                    ctx.globalAlpha=Math.min(1,(.47+glint)*strength);
-                    ctx.lineWidth=.52+amp*(.47+glint*.51);
+                    ctx.globalAlpha=(.22+.34*glint)*strength;
+                    ctx.lineWidth=.48+amp*(.36+glint*.26);
                     ctx.beginPath();
                     ctx.moveTo(a-size*.78,y-lift*.48);
                     ctx.quadraticCurveTo(a-size*.12,y-lift*1.5,a+size*.56,y+end*.54-lift*.65);
@@ -1066,6 +1064,28 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     let flightWater, stillWater;
     coastalPanorama = function waterView(sky, wrap) {
         const canvas=drawCoast(sky,wrap);
+        // Soften the rectangular highlights baked into the original panorama.
+        // Keep the sun's reflection narrow and fade it gently towards the viewer.
+        const ctx=canvas.getContext('2d'), w=canvas.width;
+        const y=Math.round(canvas.height*(wrap ? .48 : .44)), h=canvas.height-y;
+        const night=sky.name==='NIGHT', warm=['SUNSET','GOLDEN HOUR','DAWN','DUSK'].includes(sky.name);
+        const sunX=w*(wrap ? sky===sunset && !threeCtx ? .486 : .553 : .748);
+        const colors=night ? ['#475887','#243e6a','#10325a','#092947'] :
+            warm ? ['#f8b68e','#867e9e','#176fa2','#0877b0'] : ['#b4dfea','#559ebe','#176fa2','#0877b0'];
+        const sea=ctx.createLinearGradient(0,y,0,y+h);
+        colors.forEach((color,i)=>sea.addColorStop([0,.21,.62,1][i],color));
+        ctx.save();
+        ctx.globalAlpha=.77;
+        ctx.fillStyle=sea;
+        ctx.fillRect(0,y,w,h);
+        ctx.translate(sunX,y);
+        ctx.scale(.18,1);
+        const shine=ctx.createRadialGradient(0,0,0,0,0,h*.89);
+        shine.addColorStop(0,night?'#bcdfff91':'#fff8cba6');
+        shine.addColorStop(1,night?'#bcdfff00':'#fff8cb00');
+        ctx.fillStyle=shine;
+        ctx.fillRect(-h,0,2*h,h);
+        ctx.restore();
         if (!threeCtx) {
             if (wrap) flightWater=seaPainter(canvas,sky,true);
             else stillWater=canvas;
