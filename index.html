@@ -93,12 +93,14 @@
         .daylight-scroll { user-select: text; }
 
         /* Top & Bottom Frosted Glass HUD Bars */
-        /* Keep the navigation readable over each MYT sky. */
-        header.hud-glass-bar {
+        /* Shared header and Contact colours follow the scene lighting. */
+        body {
             --bar: #d9f1fbf5;
             --ink: #143552;
             --accent: #12577d;
             --on-accent: white;
+        }
+        header.hud-glass-bar {
             background-color: var(--bar);
             color: var(--ink);
             backdrop-filter: blur(10px) saturate(140%);
@@ -106,12 +108,12 @@
             border-color: #8196ad42;
             box-shadow: 0 6px 24px -10px #0f172a30;
         }
-        header[data-period="DAWN"]    { --bar:#f5dce2f5; --ink:#472f54; --accent:#744366; }
-        header[data-period="MORNING"] { --bar:#e1f3fff5; --ink:#163858; --accent:#215586; }
-        header[data-period="DAY"]     { --bar:#c5eaf4f5; --ink:#11354a; --accent:#106381; }
-        header[data-period="GOLDEN HOUR"]  { --bar:#ffdfb5f5; --ink:#512918; --accent:#934029; }
-        header[data-period="DUSK"]    { --bar:#42375ff5; --ink:#fff3f3; --accent:#ffbda6; --on-accent:#382543; }
-        header[data-period="NIGHT"]   { --bar:#131c3df5; --ink:#e4edff; --accent:#a0ceff; --on-accent:#101d3d; }
+        body[data-period="DAWN"]    { --bar:#f5dce2f5; --ink:#472f54; --accent:#744366; }
+        body[data-period="MORNING"] { --bar:#e1f3fff5; --ink:#163858; --accent:#215586; }
+        body[data-period="DAY"]     { --bar:#c5eaf4f5; --ink:#11354a; --accent:#106381; }
+        body[data-period="GOLDEN HOUR"]  { --bar:#ffdfb5f5; --ink:#512918; --accent:#934029; }
+        body[data-period="DUSK"]    { --bar:#42375ff5; --ink:#fff3f3; --accent:#ffbda6; --on-accent:#382543; }
+        body[data-period="NIGHT"]   { --bar:#131c3df5; --ink:#e4edff; --accent:#a0ceff; --on-accent:#101d3d; }
         header .brand-mark, #topNavSlider { background-color:var(--accent); color:var(--on-accent); }
         #topChapterNav button[aria-current="location"] { color:var(--on-accent); }
         #topChapterNav button:not([aria-current]):hover, #skyCycleBtn:hover { background-color:#8596b32b; }
@@ -731,18 +733,12 @@
         .glass-folder-wrap.is-open .glass-folder-pocket { z-index:9; pointer-events:none; }
         .glass-folder-wrap.is-open .glass-folder-open-btn { pointer-events:auto; }
 
-        /* 9: "Contact" Deep Midnight-Indigo Editorial Stage & 3D Flippable Liquid Card */
+        /* 9: "Contact" Contact panel and digital card */
         body.contact-showcase-view #zoneLeftDossier,
         body.contact-showcase-view #zoneRightInspector {
             opacity: 0 !important;
             pointer-events: none !important;
             transform: translateY(-16px) !important;
-        }
-
-        #contactShowcaseStage {
-            background: radial-gradient(circle at 82% 24%, rgba(56, 78, 168, 0.28) 0%, rgba(26, 25, 66, 0.96) 52%, rgba(20, 19, 54, 0.98) 100%);
-            backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
-            -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(140%);
         }
 
         /* ======================================================================
@@ -864,67 +860,126 @@
             display: none;
         }
 
-        .contact-btn-primary {
-            background: #f8f7fc;
-            color: #1c1a42;
-            border-radius: 14px;
-            box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
-            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        /* Contact frames the city at the edges, with an open sightline in the middle. */
+        #contactShowcaseStage {
+            padding-inline:clamp(52px,5.4vw,104px);
+            justify-content:center;
+            background:linear-gradient(0deg,#08172e45,transparent 24%);
         }
-
-        .contact-btn-primary:hover {
-            background: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.55);
+        #contactShowcaseMount {
+            width:100%; max-width:1520px; padding-block:32px;
+            margin:auto; display:flex; justify-content:space-between; align-items:center;
+            gap:32px; color:var(--ink);
+            --line:color-mix(in srgb,var(--ink) 19%,transparent);
+            --soft:color-mix(in srgb,var(--ink) 6%,transparent);
         }
-
-        .contact-btn-outline {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #f4f3fb;
-            border-radius: 14px;
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        .contact-sheet, .contact-tools, #contactShowcaseStage #flightEntry {
+            background:var(--bar); color:var(--ink);
+            border:1px solid var(--ink);
+            border-radius:16px;
+            box-shadow:0 4px 0 #101d3d, 0 13px 32px #091a3740;
+            backdrop-filter:blur(8px);
+            -webkit-backdrop-filter:blur(8px);
+            transition:background-color .4s,color .4s;
         }
-
-        .contact-btn-outline:hover {
-            background: rgba(255, 255, 255, 0.10);
-            border-color: rgba(255, 255, 255, 0.46);
-            transform: translateY(-1px);
+        .contact-sheet {
+            width:clamp(390px,34vw,484px); padding:clamp(24px,2.3vw,38px);
+            background:color-mix(in srgb,var(--bar) 72%,var(--sheet-base,#fff));
         }
-
-        .contact-pill-link {
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(255, 255, 255, 0.20);
-            color: #e4e2f5;
-            border-radius: 9999px;
-            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        body[data-period="DUSK"], body[data-period="NIGHT"] { --sheet-base:#111c36; }
+        .contact-meta,.contact-links,.contact-tools,.contact-action,.contact-mail,.contact-place {
+            display:flex; align-items:center;
         }
-
-        .contact-pill-link:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.46);
-            color: #ffffff;
+        .contact-meta,.contact-links,.contact-tools { justify-content:space-between; }
+        .contact-meta,.contact-place {
+            font:600 10.5px/1.5 var(--font-code); letter-spacing:.11em; text-transform:uppercase;
         }
-
-        .contact-mode-pill {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.24);
-            color: #d7d5ec;
-            border-radius: 9999px;
-            transition: all 0.18s ease;
+        .contact-meta { padding-bottom:15px; border-bottom:1px solid var(--line); }
+        .contact-place { gap:7px; letter-spacing:.035em; }
+        .contact-place:before {
+            content:''; width:7px; height:7px; border-radius:100%; background:var(--accent);
+            box-shadow:0 0 0 4px var(--soft);
         }
-
-        .contact-mode-pill:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.5);
-            color: #ffffff;
+        .contact-sheet h2 {
+            font:400 clamp(56px,4.8vw,74px)/.94 var(--font-editorial);
+            letter-spacing:-.052em; margin:26px 0 13px;
         }
-
-        .contact-mode-pill.active {
-            background: #f5f4fb;
-            border-color: #f5f4fb;
-            color: #1b1a42;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        .contact-sheet h2 em { color:var(--accent); }
+        .contact-sheet p { font-size:clamp(14px,1vw,16px); line-height:1.55; text-wrap:pretty; }
+        .contact-mail {
+            color:var(--on-accent); background:var(--accent); border-radius:10px;
+            margin-block:22px 10px; font-weight:700; font-size:14px;
+        }
+        .contact-mail a { flex:1; padding:16px 12px; }
+        .contact-mail button {
+            width:46px; margin-right:3px; height:34px; display:grid; place-items:center;
+            border-left:1px solid color-mix(in srgb,currentColor 26%,transparent);
+        }
+        .contact-action { justify-content:center; gap:9px; }
+        .contact-mail a:hover,.contact-links a:hover,.contact-links button:hover { text-decoration:underline; text-underline-offset:4px; }
+        .contact-cv { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .contact-cv button {
+            padding:12px 4px; font-size:13px; font-weight:650;
+            border:1px solid var(--line); border-radius:10px; background:var(--soft);
+        }
+        .contact-links {
+            border-top:1px solid var(--line); margin-top:22px; padding-top:13px;
+            gap:8px; font-size:12px; font-weight:650;
+        }
+        .contact-links > * { padding-block:5px; display:inline-flex; align-items:center; gap:4px; }
+        .contact-links svg { width:14px; height:14px; }
+        .contact-links a:after { content:'↗'; color:var(--accent); font-size:13px; }
+        .contact-pass { width:clamp(346px,30vw,438px); align-self:center; margin-top:clamp(0px,14vh,160px); }
+        .contact-pass .contact-card-3d { min-height:228px; }
+        .contact-pass .contact-card-back { padding:clamp(14px,1.6vw,22px); }
+        .contact-pass .contact-card-face { border-radius:16px; border:1px solid #d6eaff99; }
+        .contact-art { position:absolute; top:0; left:0; height:65%; width:100%; }
+        .contact-identity { position:absolute; top:9%; left:6%; color:#fff; }
+        .contact-identity span { font:700 10px var(--font-code); letter-spacing:.12em; }
+        .contact-card-label {
+            position:absolute; left:6%; right:6%; bottom:8%;
+            color:white; display:flex; align-items:end; justify-content:space-between; gap:6px;
+        }
+        .contact-card-label strong { font:750 clamp(16px,1.42vw,21px)/1.3 var(--font-display); letter-spacing:-.035em; }
+        .contact-card-label small { display:block; margin-top:4px; font:500 10px/1.4 var(--font-code); letter-spacing:.065em; }
+        .contact-tools { margin-top:15px; padding:5px; gap:2px; border-radius:12px; }
+        .contact-tools button {
+            flex:auto; border-radius:7px; padding:9px 3px;
+            font:700 10.5px/1.35 var(--font-code); text-transform:uppercase; letter-spacing:.035em;
+        }
+        .contact-tools button:first-child { display:flex; align-items:center; justify-content:center; gap:5px; }
+        .contact-tools button:hover,.contact-cv button:hover,.contact-mail button:hover { background:var(--line); }
+        .contact-tools button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
+        #contactShowcaseStage #flightEntry {
+            border-radius:24px; padding:11px 18px; margin-bottom:max(23px,env(safe-area-inset-bottom));
+            box-shadow:0 3px #101d3d,0 5px 20px #091a3740; cursor:pointer;
+        }
+        #contactShowcaseStage #flightEntry:hover { background:var(--accent); color:var(--on-accent); }
+        #contactShowcaseStage #flightEntry::after { background:var(--accent); }
+        body.contact-showcase-view #verticalScrollRail { background:var(--bar); border-color:var(--line,#7f96ac66); }
+        body.contact-showcase-view #verticalScrollRail .ring-4 { background:var(--accent); }
+        @media(max-width:900px) {
+            #contactShowcaseStage { padding-inline:16px; }
+            #contactShowcaseMount { flex-direction:column; gap:clamp(66px,16vh,150px); padding-block:26px; }
+            .contact-sheet,.contact-pass { width:min(100%,430px); margin:0; }
+            .contact-sheet { padding:23px; }
+            .contact-sheet h2 { font-size:52px; margin:20px 0 10px; }
+            .contact-links { margin-top:16px; padding-top:9px; }
+            .contact-mail { margin-top:16px; }
+            .contact-tools button { padding-block:11px; }
+        }
+        @media(max-width:400px) {
+            .contact-sheet { padding:18px; }
+            .contact-sheet h2 { font-size:46px; }
+            .contact-meta,.contact-place,.contact-tools button,.contact-card-label small { font-size:9px; }
+            .contact-mail,.contact-cv button { font-size:12px; }
+            .contact-links { font-size:11px; gap:4px; }
+            .contact-links a:after { display:none; }
+            .contact-pass .contact-card-back { padding:14px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .contact-pass .contact-card-3d { transition:none; }
+            .contact-pass .contact-wave-a,.contact-pass .contact-wave-b { animation:none; }
         }
 
         /* 3D Flippable Liquid Business Card */
@@ -1298,11 +1353,11 @@
     </section>
 
     <!-- ========================================================================
-         STAGE 9: "CONTACT" MIDNIGHT EDITORIAL STAGE & 3D LIQUID BUSINESS CARD
+         STAGE 9: "CONTACT" CITY STAGE & 3D LIQUID BUSINESS CARD
          ======================================================================== -->
     <section id="contactShowcaseStage" aria-label="Contact and Interactive Business Card"
-        class="flex-col justify-start lg:justify-center px-4 sm:px-8 lg:px-14 pointer-events-auto">
-        <div id="contactShowcaseMount" class="daylight-scroll w-full max-w-[1100px] mx-auto max-h-full overflow-y-auto py-4 sm:py-6 pr-1 sm:pr-3">
+        class="flex-col pointer-events-auto">
+        <div id="contactShowcaseMount" class="daylight-scroll">
             <!-- Populated dynamically by renderContactShowcase() -->
         </div>
         <button id="flightEntry" type="button" onclick="openFlight()" aria-label="Open drone view">
@@ -4575,7 +4630,7 @@
             `;
         }
 
-        /* -------------------- STAGE 9: CONTACT (MIDNIGHT EDITORIAL + 3D LIQUID CARD) -------------------- */
+        /* -------------------- STAGE 9: CONTACT (CITY + 3D LIQUID CARD) -------------------- */
         let contactCardFlipped = false;
         let contactCardTheme = 'DEEP';
 
@@ -4584,6 +4639,10 @@
             const cardEl = document.getElementById('contactBusinessCard3D');
             if (cardEl) {
                 cardEl.classList.toggle('is-flipped', contactCardFlipped);
+                cardEl.querySelectorAll('.contact-card-face').forEach((face,i) => {
+                    face.setAttribute('aria-hidden',String(i !== Number(contactCardFlipped)));
+                    face.inert = i !== Number(contactCardFlipped);
+                });
             } else {
                 renderContactShowcase();
             }
@@ -4592,6 +4651,7 @@
         function setContactCardTheme(themeKey) {
             contactCardTheme = themeKey;
             renderContactShowcase();
+            document.querySelector('.contact-tools [aria-pressed="true"]')?.focus({preventScroll:true});
         }
 
         function getKlTimezoneComparisonText() {
@@ -4621,57 +4681,73 @@
         }
 
         function getContactCardThemeSpec(themeKey) {
-            const specs = {
-                DEEP: {
-                    bg: 'linear-gradient(135deg, #252c49 0%, #0d1327 48%, #070b18 100%)',
-                    sheen: 'linear-gradient(122deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 34%, rgba(56,189,248,0.06) 58%, rgba(255,255,255,0.14) 100%)',
-                    waveBack: '#1d4ed8',
-                    waveFront: '#2563eb',
-                    waveHighlight: '#93c5fd',
-                    textPrimary: '#ffffff',
-                    textMuted: 'rgba(219, 234, 254, 0.80)',
-                    pillBg: 'rgba(255,255,255,0.14)',
-                    pillBorder: 'rgba(255,255,255,0.26)',
-                    backBg: 'linear-gradient(145deg, #121833 0%, #0b1024 100%)'
-                },
-                SKY: {
-                    bg: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #1d4ed8 100%)',
-                    sheen: 'linear-gradient(122deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.06) 44%, rgba(255,255,255,0.20) 100%)',
-                    waveBack: '#0284c7',
-                    waveFront: '#38bdf8',
-                    waveHighlight: '#e0f2fe',
-                    textPrimary: '#ffffff',
-                    textMuted: 'rgba(240, 249, 255, 0.88)',
-                    pillBg: 'rgba(15,23,42,0.22)',
-                    pillBorder: 'rgba(255,255,255,0.35)',
-                    backBg: 'linear-gradient(145deg, #0369a1 0%, #1e3a8a 100%)'
-                },
-                GLASS: {
-                    bg: 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(148,163,184,0.12) 52%, rgba(30,41,59,0.38) 100%)',
-                    sheen: 'linear-gradient(122deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.04) 48%, rgba(196,181,253,0.18) 100%)',
-                    waveBack: 'rgba(148, 163, 184, 0.36)',
-                    waveFront: 'rgba(226, 232, 240, 0.30)',
-                    waveHighlight: '#ffffff',
-                    textPrimary: '#ffffff',
-                    textMuted: 'rgba(241, 245, 249, 0.85)',
-                    pillBg: 'rgba(255,255,255,0.18)',
-                    pillBorder: 'rgba(255,255,255,0.38)',
-                    backBg: 'linear-gradient(145deg, rgba(46,43,92,0.92) 0%, rgba(25,24,61,0.95) 100%)'
-                },
-                SPLASH: {
-                    bg: 'linear-gradient(135deg, #311b69 0%, #581c87 44%, #1e1b4b 100%)',
-                    sheen: 'linear-gradient(122deg, rgba(251,191,36,0.24) 0%, rgba(236,72,153,0.14) 45%, rgba(56,189,248,0.22) 100%)',
-                    waveBack: '#db2777',
-                    waveFront: '#06b6d4',
-                    waveHighlight: '#fde68a',
-                    textPrimary: '#ffffff',
-                    textMuted: 'rgba(253, 242, 248, 0.88)',
-                    pillBg: 'rgba(255,255,255,0.16)',
-                    pillBorder: 'rgba(253,230,138,0.42)',
-                    backBg: 'linear-gradient(145deg, #3b0764 0%, #172554 100%)'
-                }
+            const palettes = {
+                DEEP: ['#101c3c','var(--kl-mid)','#102344','#92ceff'],
+                SKY: ['#14466d','#52bce8','#0c5683','#acf0ff'],
+                GLASS: ['#172f47bb','#cbf2ff88','#15334bd9','#edfeff'],
+                SPLASH: ['#361861','#eb6a99','#502886','#ffd780']
             };
-            return specs[themeKey] || specs.DEEP;
+            const [bg,waveBack,waveFront,waveHighlight] = palettes[themeKey] || palettes.DEEP;
+            return {bg,waveBack,waveFront,waveHighlight,backBg:'linear-gradient(145deg,'+bg+',#08172f)'};
+        }
+
+        // A miniature KL skyline on the card, with the same light as the scene.
+        function contactSkyline() {
+            const spire = x => `
+                <g transform="translate(${x} 0)">
+                    <path d="M-11 152V94h2V77h2V66h2V57h3V48h4v9h3v9h2v11h2v17h2v58Z" fill="#c4e6f9"/>
+                    <path d="M0 43v109h10V94H8V77H6V66H4V57H2V48Z" fill="#5275a2"/>
+                    <path d="M0 35V53" stroke="#fff6da" stroke-width="1.5"/>
+                    ${Array.from({length:22},(_,j)=>{
+                        const r = Math.min(11, 3+Math.floor(j/3)*2);
+                        return `<path d="M${-r} ${56+j*4}h${r*2}" stroke="${j%4?'#21446b':'#fff2ba'}" stroke-width="1.6"/>`;
+                    }).join('')}
+                </g>`;
+            const district = (offset, color) => Array.from({length:33},(_,i)=>{
+                const h = 18 + (i*37+offset*11)%43, x=i*13-5;
+                return `<rect x="${x}" y="${169-h+offset}" width="${12+i%5}" height="${h}" fill="${color}"/>
+                    <rect x="${x+2}" y="${171-h+offset}" width="9" height="${h-3}" fill="url(#klWindows)"/>`;
+            }).join('');
+            return `<svg class="contact-art" viewBox="0 0 420 172" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="klLight" x1="0" x2=".15" y1="0" y2="1">
+                        <stop stop-color="var(--kl-top)"/><stop offset=".68" stop-color="var(--kl-mid)"/>
+                        <stop offset="1" stop-color="var(--kl-horizon)"/>
+                    </linearGradient>
+                    <linearGradient id="klShade"><stop stop-color="#091737" stop-opacity=".8"/><stop offset=".7" stop-color="#091737" stop-opacity="0"/></linearGradient>
+                    <pattern id="klWindows" width="9" height="11" patternUnits="userSpaceOnUse">
+                        <path d="M0 1h2M5 4h2M0 8h2" stroke="#ffdc95" stroke-width="2"/>
+                        <path d="M5 8h2M0 4h2" stroke="#7dbce2" stroke-width="2"/>
+                    </pattern>
+                </defs>
+                <path fill="url(#klLight)" d="M0 0H420V172H0Z"/>
+                <path fill="url(#klShade)" d="M0 0H420V172H0Z"/>
+                <g fill="#fff4ca">
+                    <circle cx="350" cy="56" r="41" opacity=".13"/><circle cx="350" cy="56" r="29" opacity=".19"/>
+                    <circle cx="350" cy="56" r="20"/>
+                    <path d="M97 73l1-4 1 4 4 1-4 1-1 4-1-4-4-1zm107-42 1-4 1 4 4 1-4 1-1 4-1-4-4-1zm105 33 1-4 1 4 4 1-4 1-1 4-1-4-4-1z"/>
+                </g>
+                <path d="M0 130Q55 61 142 123T304 113T420 98V172H0Z" fill="#6277a4" opacity=".6"/>
+                <g opacity=".62">${district(-12,'#354b78')}</g>
+                <path d="M130 157V66L150 35V18l2 25 12 22v92Z" fill="#112f57"/>
+                <path d="M130 66l20-31-7 74Z" fill="#97d5ef"/><path d="M143 109l9-66 12 22Z" fill="#487fb6"/>
+                <path d="M130 66l13 43 21-44-8 71-13-27-9 32Z" stroke="#adddf1" fill="none" stroke-width="1"/>
+                <path d="M150 14v4" stroke="#ff845e" stroke-width="2"/>
+                <path d="M62 147l3-50-10-11h23L68 97l3 50Z" fill="#d8eafa"/>
+                <path d="M54 82h25l-2 7H56Z" fill="#ffca74"/><path d="M66 54v29m-13 0h27m-24 4h21" stroke="#18365c" stroke-width="2"/>
+                <path d="M233 104h40m-38-6h36" stroke="#d9f2ff" stroke-width="4"/>
+                <path d="M235 117l17-16 17 16" fill="none" stroke="white" stroke-width="2"/>
+                ${spire(232)}${spire(272)}
+                <path d="M380 155V89l13-8 13 8v66Z" fill="#17385c"/><path d="M382 94h22v48h-22Z" fill="url(#klWindows)"/>
+                ${district(13,'#12294d')}
+                <path d="M-5 125Q132 155 282 135T425 121" stroke="#152649" stroke-width="7" fill="none"/>
+                <path d="M-5 124Q132 154 282 134T425 120" stroke="#96e2ff" stroke-width="2" fill="none"/>
+                <g transform="translate(296 122) rotate(-7)">
+                    <path d="M0 8V0h54q8 0 12 8Z" fill="#f6f7fa"/>
+                    <path d="M3 4h55" stroke="#21537a" stroke-width="3" stroke-dasharray="6 2"/>
+                    <path d="M0 8h66" stroke="#ff9257" stroke-width="2"/>
+                </g>
+            </svg>`;
         }
 
         function renderContactShowcase() {
@@ -4686,194 +4762,77 @@
             const githubUrl = d.socials.github || 'https://github.com/Iddraizzafiq';
             const linkedinUrl = d.socials.linkedin || 'https://www.linkedin.com/in/iddra-izzafiq-51066333b';
             const emailAddr = d.socials.email || 'iddraizzafiq@gmail.com';
-            const tzSentence = getKlTimezoneComparisonText();
+            const icon = path => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 
             const cardThemes = ['DEEP', 'SKY', 'GLASS', 'SPLASH'];
 
             mount.innerHTML = `
-                <!-- Top Header Row: 01 | CONTACT (Left) + Live MYT Pill & Skyline Dial (Right) -->
-                <div class="flex items-center justify-between gap-3 mb-5 sm:mb-7">
-                    <div class="flex items-center gap-2 font-code text-[10.5px] sm:text-[11px] font-bold tracking-[0.18em] text-[#9b98c2] uppercase">
-                        <span>01</span>
-                        <span class="opacity-45">|</span>
-                        <span>CONTACT</span>
+                <div class="contact-sheet">
+                    <div class="contact-meta">
+                        <span>10 &nbsp;·&nbsp; Contact</span>
+                        <span class="contact-place" data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
                     </div>
-
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <div class="px-3.5 py-1.5 rounded-lg bg-[#f8f7fc] text-[#1c1a42] font-code text-[10px] sm:text-[11px] font-bold tracking-wider shadow-md border border-white/80">
-                            <span data-chapter-clock>${escapeHtml(sky.name)} · ${escapeHtml(myt.formattedTime)}</span>
-                        </div>
-                        <div class="w-10 h-10 rounded-full border-2 border-[#7b74a8] overflow-hidden shadow-lg shrink-0"
-                            style="background: linear-gradient(180deg, ${sky.top} 0%, ${sky.mid} 55%, ${sky.bot} 100%);">
-                            <svg viewBox="0 0 40 40" class="w-full h-full">
-                                <circle cx="28" cy="14" r="5" fill="#fffbeb" opacity="0.92" />
-                                <path d="M4 40 L4 29 L8 29 L8 21 L10 14 L12 21 L12 28 L16 28 L16 18 L18 11 L20 18 L20 27 L25 27 L25 23 L29 23 L29 40 Z" fill="#1b1a42" opacity="0.88" />
-                            </svg>
-                        </div>
+                    <h2>Let’s work<br><em>together.</em></h2>
+                    <p>Have a project in mind or an internship opportunity? I’d love to hear from you.</p>
+                    <div class="contact-mail">
+                        <a class="contact-action" href="mailto:${escapeHtml(emailAddr)}">
+                            ${icon('M3 5h18v14H3z M3 6l9 7 9-7')}
+                            ${escapeHtml(emailAddr)}
+                        </a>
+                        <button type="button" aria-label="Copy email address" title="Copy email address"
+                            onclick="copyToClipboard(portfolioData.socials.email || 'iddraizzafiq@gmail.com','EMAIL COPIED')">
+                            ${icon('M9 9h12v12H9z M5 15H3V3h12v2')}
+                        </button>
+                    </div>
+                    <div class="contact-cv">
+                        <button class="contact-action" type="button" onclick="downloadCV()">
+                            ${icon('M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4')} Download CV
+                        </button>
+                        <button class="contact-action" type="button" onclick="openCvReaderModal()">
+                            ${icon('M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7m-7 4h5')} Read CV
+                        </button>
+                    </div>
+                    <div class="contact-links">
+                        <a href="${escapeHtml(linkedinUrl)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>
+                        <a href="${escapeHtml(credlyUrl)}" target="_blank" rel="noopener noreferrer">Credly</a>
+                        <button type="button" onclick="sharePortfolioSite()">Share ${icon('M12 15V2m-5 5 5-5 5 5 M6 10H4v11h16V10h-2')}</button>
                     </div>
                 </div>
 
-                <!-- Main Two-Column Midnight Editorial Layout -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                    <!-- LEFT COLUMN (7 cols): Headline, Primary Actions, Live KL Time & Utility Pills -->
-                    <div class="lg:col-span-7 space-y-6">
-                        <div class="space-y-4">
-                            <h2 class="font-editorial text-[38px] sm:text-[52px] lg:text-[58px] font-normal tracking-tight text-[#f7f6fc] leading-[1.03]">
-                                Got a process that needs <span class="italic text-[#b6b2d8]">untangling</span>, or an idea that needs building?
-                            </h2>
-
-                            <p class="text-[13.5px] sm:text-[15.5px] leading-relaxed text-[#c6c3df] max-w-[540px]">
-                                I am happy to talk about internships, software projects or anything on this page. Email is the fastest way to reach me.
-                            </p>
-                        </div>
-
-                        <!-- Primary Action Buttons -->
-                        <div class="space-y-3 max-w-[440px]">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="downloadCV()"
-                                    class="contact-btn-primary inline-flex items-center justify-between gap-4 pl-5 pr-2 py-2 font-display font-bold text-xs sm:text-[13.5px] min-w-[205px]">
-                                    <span>Download CV</span>
-                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#5c4f94] text-white font-code text-sm">↗</span>
-                                </button>
-
-                                <a href="mailto:${escapeHtml(emailAddr)}"
-                                    class="contact-btn-outline inline-flex items-center justify-center gap-2 px-5 py-3.5 font-display font-semibold text-xs sm:text-[13.5px]">
-                                    <svg class="w-4 h-4 opacity-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                        <path d="M3 7l9 6 9-6"/>
-                                    </svg>
-                                    <span>Email</span>
-                                </a>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-3">
-                                <a href="${escapeHtml(linkedinUrl)}" target="_blank" rel="noopener noreferrer"
-                                    class="contact-btn-outline inline-flex items-center justify-center gap-2.5 px-5 py-3 font-display font-semibold text-xs sm:text-[13.5px] min-w-[144px]">
-                                    <span class="w-4 h-4 rounded-[3px] bg-white text-[#1b1a42] font-display font-extrabold text-[10px] inline-flex items-center justify-center">in</span>
-                                    <span>LinkedIn</span>
-                                </a>
-
-                                <a href="${escapeHtml(githubUrl)}" target="_blank" rel="noopener noreferrer"
-                                    class="contact-btn-outline inline-flex items-center justify-center gap-2.5 px-5 py-3 font-display font-semibold text-xs sm:text-[13.5px] min-w-[144px]">
-                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-                                    </svg>
-                                    <span>GitHub</span>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Live Kuala Lumpur Timezone Comparison -->
-                        <div class="flex items-start gap-3 pt-1">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa] ring-4 ring-[#60a5fa]/25 mt-1.5 shrink-0"></span>
-                            <p class="font-code text-xs sm:text-[13.5px] leading-relaxed text-[#c9c6e4] max-w-[440px]">
-                                <span id="contactLocalTime">${escapeHtml(tzSentence)}</span>
-                            </p>
-                        </div>
-
-                        <!-- Bottom Quick-Copy & Profile Pills -->
-                        <div class="flex flex-wrap items-center gap-2.5 pt-1 max-w-[490px]">
-                            <button type="button" onclick="copyToClipboard('${escapeHtml(emailAddr)}', 'EMAIL COPIED')"
-                                class="contact-pill-link inline-flex items-center gap-2.5 px-4 py-2 text-xs font-medium">
-                                <span class="font-display font-semibold text-white">${escapeHtml(emailAddr)}</span>
-                                <span class="font-code text-[10.5px] text-[#a5a1cc]">copy</span>
-                            </button>
-
-                            <button type="button" onclick="openCvReaderModal()"
-                                class="contact-pill-link px-4 py-2 text-xs font-display font-semibold">
-                                Read the CV online
-                            </button>
-
-                            <button type="button" onclick="scrollToChapter(6)"
-                                class="contact-pill-link px-4 py-2 text-xs font-display font-semibold">
-                                UiTM Raub · CGPA ${escapeHtml(d.cgpa)}
-                            </button>
-
-                            <a href="${escapeHtml(credlyUrl)}" target="_blank" rel="noopener noreferrer"
-                                class="contact-pill-link px-4 py-2 text-xs font-display font-semibold">
-                                Credly
-                            </a>
-
-                            <button type="button" onclick="sharePortfolioSite()"
-                                class="contact-pill-link px-4 py-2 text-xs font-display font-semibold">
-                                Share this site
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- RIGHT COLUMN (5 cols): Interactive 3D Flippable Liquid-Wave Business Card -->
-                    <div class="lg:col-span-5 flex flex-col items-center gap-4">
-                        <div class="contact-card-scene w-full max-w-[410px]">
-                            <div id="contactBusinessCard3D" onclick="toggleContactCardFlip()"
-                                class="contact-card-3d ${contactCardFlipped ? 'is-flipped' : ''}">
-
-                                <!-- FRONT FACE -->
-                                <div class="contact-card-face p-5 sm:p-6 flex flex-col justify-between"
-                                    style="background:${theme.bg};">
-                                    <!-- Diagonal Specular Sheen -->
-                                    <div class="absolute inset-0 pointer-events-none" style="background:${theme.sheen};"></div>
-
-                                    <!-- Animated Dual Liquid Wave Lower Fill -->
-                                    <div class="absolute inset-x-0 bottom-0 h-[56%] pointer-events-none overflow-hidden">
-                                        <svg class="contact-wave-b absolute bottom-0 left-0 w-[200%] h-full opacity-70" viewBox="0 0 800 180" preserveAspectRatio="none">
-                                            <path d="M0,48 C100,18 180,72 300,44 C420,16 500,72 600,48 C700,24 750,62 800,48 L800,180 L0,180 Z" fill="${theme.waveBack}" />
-                                        </svg>
-                                        <svg class="contact-wave-a absolute bottom-0 left-0 w-[200%] h-full opacity-90" viewBox="0 0 800 180" preserveAspectRatio="none">
-                                            <path d="M0,58 C120,26 220,84 400,56 C520,38 620,84 800,58 L800,180 L0,180 Z" fill="${theme.waveFront}" />
-                                            <path d="M0,58 C120,26 220,84 400,56 C520,38 620,84 800,58" fill="none" stroke="${theme.waveHighlight}" stroke-width="2.6" opacity="0.65" />
-                                        </svg>
-                                    </div>
-
-                                    <!-- Top Card Row -->
-                                    <div class="relative z-10 flex items-center justify-between gap-2">
-                                        <div class="inline-flex items-center gap-2">
-                                            <span class="w-6 h-6 rounded-md bg-white/18 border border-white/30 inline-flex items-center justify-center font-code text-[10px] font-bold text-white">MI</span>
-                                            <span class="font-display font-extrabold text-xs tracking-[0.12em] text-white uppercase">${escapeHtml(d.handle || 'IDDRA.KL')}</span>
-                                        </div>
-
-                                        <span class="px-2.5 py-0.5 rounded-full font-code text-[9.5px] font-bold tracking-wider text-white"
-                                            style="background:${theme.pillBg}; border:1px solid ${theme.pillBorder};">
-                                            KL · MYT
-                                        </span>
-                                    </div>
-
-                                    <!-- Middle Name & Role -->
-                                    <div class="relative z-10 mt-auto pt-6 pb-3">
-                                        <div class="font-display font-extrabold text-[17px] sm:text-[19px] tracking-tight leading-tight drop-shadow-xs"
-                                            style="color:${theme.textPrimary};">
-                                            ${escapeHtml(d.displayName)}
-                                        </div>
-                                        <div class="font-code text-[9.5px] sm:text-[10px] font-semibold tracking-[0.14em] uppercase mt-1"
-                                            style="color:${theme.textMuted};">
-                                            CS STUDENT · UiTM KAMPUS RAUB
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Metadata Row -->
-                                    <div class="relative z-10 flex items-end justify-between gap-3 pt-1">
-                                        <div class="flex items-center gap-5">
-                                            <div>
-                                                <div class="font-code text-[8px] font-bold tracking-[0.14em] uppercase opacity-75 text-white">BASE</div>
-                                                <div class="font-display font-bold text-[11px] sm:text-xs text-white mt-0.5">Kuala Lumpur, MY</div>
-                                            </div>
-                                            <div>
-                                                <div class="font-code text-[8px] font-bold tracking-[0.14em] uppercase opacity-75 text-white">FOCUS</div>
-                                                <div class="font-display font-bold text-[11px] sm:text-xs text-white mt-0.5">Full-Stack · SQL · OOP</div>
-                                            </div>
-                                        </div>
-
-                                        <span class="font-code text-[9px] font-bold tracking-wider uppercase text-white/80 shrink-0">
-                                            FLIP ↻
-                                        </span>
-                                    </div>
+                <div class="contact-pass">
+                    <div class="contact-card-scene">
+                        <div id="contactBusinessCard3D" onclick="toggleContactCardFlip()"
+                            class="contact-card-3d ${contactCardFlipped ? 'is-flipped' : ''}">
+                            <div class="contact-card-face" style="background:${theme.bg};" aria-hidden="${contactCardFlipped}">
+                                ${contactSkyline()}
+                                <div class="contact-identity">
+                                    <span>KUALA LUMPUR</span>
+                                    <div class="font-code text-[10px] text-white/85 mt-1">03°08′ N &nbsp; 101°41′ E</div>
                                 </div>
-
+                                <div class="absolute inset-x-0 bottom-0 h-[54%] pointer-events-none overflow-hidden">
+                                    <svg class="contact-wave-b absolute bottom-0 left-0 w-[200%] h-full" viewBox="0 0 800 180" preserveAspectRatio="none">
+                                        <path d="M0 48q100-21 200 0t200 0t200 0t200 0V180H0Z" fill="${theme.waveBack}"/>
+                                    </svg>
+                                    <svg class="contact-wave-a absolute bottom-0 left-0 w-[200%] h-full" viewBox="0 0 800 180" preserveAspectRatio="none">
+                                        <path d="M0 58q100-17 200 0t200 0t200 0t200 0V180H0Z" fill="${theme.waveFront}"/>
+                                        <path d="M0 58q100-17 200 0t200 0t200 0t200 0" fill="none" stroke="${theme.waveHighlight}" stroke-width="2"/>
+                                    </svg>
+                                </div>
+                                <div class="contact-card-label">
+                                    <div><strong>${escapeHtml(d.displayName)}</strong>
+                                        <small>COMPUTER SCIENCE · UiTM RAUB</small>
+                                    </div>
+                                    ${icon('M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5')}
+                                </div>
+                            </div>
                                 <!-- BACK FACE -->
                                 <div class="contact-card-face contact-card-back p-5 sm:p-6 flex flex-col justify-between text-white"
-                                    style="background:${theme.backBg};">
+                                    style="background:${theme.backBg};" aria-hidden="${!contactCardFlipped}" ${contactCardFlipped ? '' : 'inert'}>
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-code text-[9.5px] font-bold tracking-[0.16em] text-sky-300 uppercase">DIGITAL CARD · BACK</span>
-                                        <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/20 font-code text-[9px] font-bold">CGPA ${escapeHtml(d.cgpa)}</span>
+                                        <span class="font-code text-[9.5px] font-bold tracking-[0.16em] text-sky-300 uppercase">Full-stack · SQL · OOP</span>
+                                        <button type="button" onclick="event.stopPropagation();scrollToChapter(6)" class="px-2 py-1 rounded-full bg-white/10 border border-white/20 font-code text-[9px] font-bold">UiTM · CGPA ${escapeHtml(d.cgpa)} ↗</button>
                                     </div>
 
                                     <div class="space-y-2 my-auto py-2">
@@ -4896,27 +4855,21 @@
                                     </div>
 
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-code text-[9px] text-slate-400">TAP CARD TO FLIP FRONT</span>
-                                        <span class="font-code text-[9.5px] font-bold text-white/85">FLIP ↻</span>
+                                        <span class="font-code text-[9px] text-slate-300"><span id="contactLocalTime">${escapeHtml(getKlTimezoneComparisonText())}</span></span>
+                                        <span class="font-code text-[9.5px] shrink-0 font-bold text-white/85">FLIP ↻</span>
                                     </div>
                                 </div>
 
-                            </div>
                         </div>
-
-                        <!-- Card Control & Material Theme Pills -->
-                        <div class="flex flex-wrap items-center justify-center gap-2">
-                            <button type="button" onclick="toggleContactCardFlip()"
-                                class="contact-mode-pill px-3.5 py-1.5 font-code text-[10px] font-bold tracking-wider uppercase">
-                                FLIP CARD
-                            </button>
-                            ${cardThemes.map(tk => `
-                                <button type="button" onclick="setContactCardTheme('${tk}')"
-                                    class="contact-mode-pill ${contactCardTheme === tk ? 'active' : ''} px-3.5 py-1.5 font-code text-[10px] font-bold tracking-wider uppercase">
-                                    ${tk}
-                                </button>
-                            `).join('')}
-                        </div>
+                    </div>
+                    <div class="contact-tools" role="group" aria-label="Business card controls">
+                        <button type="button" onclick="toggleContactCardFlip()" aria-controls="contactBusinessCard3D" aria-label="Flip business card">
+                            ${icon('M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5')} Flip
+                        </button>
+                        ${cardThemes.map(tk => `
+                            <button type="button" onclick="setContactCardTheme('${tk}')" data-theme="${tk}"
+                                aria-pressed="${contactCardTheme === tk}">${tk}</button>
+                        `).join('')}
                     </div>
                 </div>
             `;
@@ -5708,8 +5661,11 @@
         function applyCurrentSky(showNotification) {
             const sky = getActiveSkyPreset();
             // Use the same resolved lighting for the city and the entire header.
-            const header = document.querySelector('header.hud-glass-bar');
-            header.dataset.period = sky.name;
+            document.body.dataset.period = sky.name;
+            const contact = document.getElementById('contactShowcaseMount');
+            contact.style.setProperty('--kl-top',sky.top);
+            contact.style.setProperty('--kl-mid',sky.mid);
+            contact.style.setProperty('--kl-horizon',sky.bot);
             document.getElementById('skyModeLabel').textContent = sky.name;
             document.getElementById('skyDotIndicator').style.backgroundColor = sky.dot;
 
