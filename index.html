@@ -121,15 +121,16 @@
         }
 
 
-        /* Leave the flight unobstructed. Navigation and playback live in the footer. */
         body.finale-view #zoneLeftDossier, body.finale-view #zoneRightInspector,
-        body.finale-view #verticalScrollRail, body.finale-view #bottomDotStrip,
-        body.finale-view #prevChapterButton, #flightToggle { display:none; }
-        body.finale-view #flightToggle { display:inline-flex; }
+        body.finale-view #verticalScrollRail { display:none; }
         #cityFinaleStage { pointer-events:none; }
-        @media(max-width:480px) {
-            body.finale-view #footerDistrictName, body.finale-view #footerChapterIndex { display:none; }
+        #flightControls { display:none; position:fixed; top:68px; right:14px; z-index:30; gap:6px; }
+        body.finale-view:not(.clean-view):not(.portal-intro-active) #flightControls { display:flex; }
+        #flightControls button {
+            border:1px solid #ffffff66; border-radius:20px; padding:10px 14px;
+            color:white; background:#13264de6; font:600 12px/1.4 var(--font-code);
         }
+        #flightControls button:hover { background:#234883; }
 
         /* 0: "Me" Editorial Hero + Floating Portfolio ID Card */
         body.me-showcase-view #zoneLeftDossier,
@@ -728,7 +729,7 @@
            ====================================================================== */
         #chapterStream {
             position: fixed;
-            inset: 56px 0 58px;
+            inset: 56px 0 0;
             z-index: 20;
             overflow-x: hidden;
             overflow-y: auto;
@@ -966,7 +967,7 @@
             opacity: 0 !important;
             pointer-events: none !important;
         }
-        header.hud-glass-bar, footer.hud-glass-bar, #chapterStream {
+        header.hud-glass-bar, #chapterStream {
             transition: opacity .65s ease, transform .65s ease;
         }
         #klPortalIntro {
@@ -1311,7 +1312,7 @@
          (Used by Credentials, Activity, Notes & Contact chapters)
          ======================================================================== -->
     <aside id="zoneLeftDossier"
-        class="hud-dossier-card fixed top-[68px] bottom-[74px] left-3 sm:left-6 w-[calc(100%-24px)] sm:w-[410px] lg:w-[445px] z-20 rounded-2xl p-5 sm:p-6 overflow-y-auto daylight-scroll">
+        class="hud-dossier-card fixed top-[68px] bottom-[16px] left-3 sm:left-6 w-[calc(100%-24px)] sm:w-[410px] lg:w-[445px] z-20 rounded-2xl p-5 sm:p-6 overflow-y-auto daylight-scroll">
         <!-- Populated dynamically by renderZoneADossier() -->
     </aside>
 
@@ -1328,35 +1329,10 @@
         <!-- Populated dynamically by renderNavigationControls() -->
     </aside>
 
-    <!-- ========================================================================
-         BOTTOM CHAPTER SCRUBBER BAR
-         ======================================================================== -->
-    <footer class="hud-glass-bar fixed bottom-0 inset-x-0 h-[58px] z-30 border-t px-3 sm:px-6 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-            <span id="footerChapterIndex" class="px-2 py-0.5 rounded-md bg-[#13264d] text-white font-code text-[10px] font-bold shrink-0">01/10</span>
-            <div class="truncate">
-                <div id="footerTowerName" class="font-display font-extrabold text-xs text-slate-900 truncate">ME</div>
-                <div id="footerDistrictName" class="font-code text-[9.5px] font-semibold text-slate-500 truncate">LESTARI 2050</div>
-            </div>
-        </div>
-
-        <div id="bottomDotStrip" class="hidden sm:flex items-center gap-1.5">
-            <!-- Populated dynamically by renderNavigationControls() -->
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-            <button id="flightToggle" type="button" onclick="toggleFlight()"
-                class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 font-code text-xs font-bold text-slate-800">Pause flight</button>
-            <button id="prevChapterButton" onclick="prevChapter()" aria-label="Previous Chapter"
-                class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 font-code text-xs font-bold text-slate-800 shadow-xs transition-colors">
-                ‹ PREV
-            </button>
-            <button id="nextChapterButton" onclick="nextChapter()" aria-label="Next Chapter"
-                class="px-3 py-1.5 rounded-lg bg-[#13264d] hover:bg-[#1d4ed8] text-white font-code text-xs font-bold shadow-xs transition-colors">
-                NEXT ›
-            </button>
-        </div>
-    </footer>
+    <div id="flightControls" role="group" aria-label="Drone flight">
+        <button id="flightToggle" type="button" onclick="toggleFlight()">Pause flight</button>
+        <button type="button" onclick="scrollToChapter(9)">Back to Contact</button>
+    </div>
 
     <div id="ownerLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label="Owner sign in">
         <form onsubmit="event.preventDefault(); signInNotesOwner()" class="w-full max-w-sm rounded-2xl bg-white p-6 space-y-4 shadow-xl">
@@ -2715,16 +2691,6 @@
             }));
         }
 
-        function prevChapter() {
-            scrollToChapter(activeChapterIdx - 1);
-        }
-
-        function nextChapter() {
-            if (activeChapterIdx === CHAPTERS.length - 2) openFlight();
-            else if (activeChapterIdx === CHAPTERS.length - 1) prevChapter();
-            else scrollToChapter(activeChapterIdx + 1);
-        }
-
         function focusLandmark(landmarkId) {
             if (landmarkId === 'saloma') {
                 showModel('bridge');
@@ -2788,7 +2754,7 @@
         }
 
         /**
-         * Synchronizes the active chapter's stage visibility classes, footer HUD,
+         * Synchronizes the active chapter's stage visibility classes,
          * navigation controls, and dedicated editorial renderers.
          */
         let activityTimer;
@@ -2821,26 +2787,6 @@
             }
             if (!threeCtx && inFlight()) startCanvasFlight();
 
-            const next = document.getElementById('nextChapterButton');
-            next.textContent = activeChapterIdx === 9 ? 'DRONE ↗' : activeChapterIdx === 10 ? '‹ BACK' : 'NEXT ›';
-            next.setAttribute('aria-label', activeChapterIdx === 9 ? 'Open drone view' :
-                activeChapterIdx === 10 ? 'Back to Contact' : 'Next Chapter');
-
-            // Update bottom chapter scrubber telemetry
-            const idxEl = document.getElementById('footerChapterIndex');
-            const towerEl = document.getElementById('footerTowerName');
-            const districtEl = document.getElementById('footerDistrictName');
-            if (idxEl) {
-                const navChapter = Math.min(activeChapterIdx, CHAPTERS.length - 2);
-                idxEl.textContent = `${String(navChapter + 1).padStart(2, '0')}/${String(CHAPTERS.length - 1).padStart(2, '0')}`;
-            }
-            if (towerEl) {
-                towerEl.textContent = ch.navLabel.toUpperCase();
-            }
-            if (districtEl) {
-                districtEl.textContent = 'LESTARI 2050';
-            }
-
             // Refresh navigation strip, sliding pill, scroll progress rail, and HUD panels
             renderNavigationControls();
             renderZoneADossier(activeChapterIdx);
@@ -2870,7 +2816,6 @@
 
         function renderNavigationControls() {
             const nav = document.getElementById('topChapterNav');
-            const dots = document.getElementById('bottomDotStrip');
             const rail = document.getElementById('verticalScrollRail');
 
             // Build top chapter buttons once so the sliding pill glides smoothly between tabs
@@ -2895,22 +2840,6 @@
                 });
 
                 requestAnimationFrame(() => updateTopNavSliderPosition(true));
-            }
-
-            // Build bottom dots once and toggle classes in-place for fluid width transitions
-            if (dots) {
-                if (!dots.dataset.dotsBuilt) {
-                    dots.dataset.dotsBuilt = '1';
-                    dots.innerHTML = CHAPTERS.slice(0, -1).map((ch, idx) => `
-                        <button type="button" data-dot-idx="${idx}" onclick="scrollToChapter(${idx})" title="${escapeHtml(ch.navLabel)}"
-                            class="h-2 w-2 rounded-full transition-all duration-300 ease-out bg-slate-400/70 hover:bg-slate-600">
-                        </button>
-                    `).join('');
-                }
-                dots.querySelectorAll('button[data-dot-idx]').forEach(btn => {
-                    const active = parseInt(btn.dataset.dotIdx, 10) === Math.min(activeChapterIdx, CHAPTERS.length - 2);
-                    btn.className = `h-2 rounded-full transition-all duration-300 ease-out ${active ? 'w-6 bg-[#13264d]' : 'w-2 bg-slate-400/70 hover:bg-slate-600'}`;
-                });
             }
 
             // Build vertical scroll rail once and animate active dot smoothly
