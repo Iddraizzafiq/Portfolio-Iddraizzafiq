@@ -93,12 +93,33 @@
         .daylight-scroll { user-select: text; }
 
         /* Top & Bottom Frosted Glass HUD Bars */
-        .hud-glass-bar {
-            background: rgba(255, 255, 255, 0.84);
-            backdrop-filter: blur(16px) saturate(150%);
-            -webkit-backdrop-filter: blur(16px) saturate(150%);
-            border-color: rgba(255, 255, 255, 0.9);
-            box-shadow: 0 8px 28px -8px rgba(15, 23, 42, 0.14);
+        /* Keep the navigation readable over each MYT sky. */
+        header.hud-glass-bar {
+            --bar: #d9f1fbf5;
+            --ink: #143552;
+            --accent: #12577d;
+            --on-accent: white;
+            background-color: var(--bar);
+            color: var(--ink);
+            backdrop-filter: blur(10px) saturate(140%);
+            -webkit-backdrop-filter: blur(10px) saturate(140%);
+            border-color: #8196ad42;
+            box-shadow: 0 6px 24px -10px #0f172a30;
+        }
+        header[data-period="DAWN"]    { --bar:#f5dce2f5; --ink:#472f54; --accent:#744366; }
+        header[data-period="MORNING"] { --bar:#e1f3fff5; --ink:#163858; --accent:#215586; }
+        header[data-period="DAY"]     { --bar:#c5eaf4f5; --ink:#11354a; --accent:#106381; }
+        header[data-period="GOLDEN"]  { --bar:#ffdfb5f5; --ink:#512918; --accent:#934029; }
+        header[data-period="DUSK"]    { --bar:#42375ff5; --ink:#fff3f3; --accent:#ffbda6; --on-accent:#382543; }
+        header[data-period="NIGHT"]   { --bar:#131c3df5; --ink:#e4edff; --accent:#a0ceff; --on-accent:#101d3d; }
+        header .brand-mark, #topNavSlider { background-color:var(--accent); color:var(--on-accent); }
+        #topChapterNav button[aria-current="location"] { color:var(--on-accent); }
+        #topChapterNav button:not([aria-current]):hover, #skyCycleBtn:hover { background-color:#8596b32b; }
+        #skyCycleBtn { background-color:#ffffff1f; border-color:#8494ac80; }
+        header .brand-mark:hover { filter:brightness(1.1); }
+        @media (min-width: 1024px) {
+            header.hud-glass-bar { display:grid; grid-template-columns:1fr auto 1fr; }
+            #skyCycleBtn { justify-self:end; }
         }
 
         .hud-dossier-card {
@@ -824,7 +845,6 @@
             bottom: 4px;
             left: 0;
             border-radius: 8px;
-            background: #13264d;
             box-shadow: 0 4px 12px -2px rgba(19, 38, 77, 0.35);
             transition:
                 transform 0.60s cubic-bezier(0.22, 1, 0.36, 1),
@@ -968,7 +988,7 @@
             pointer-events: none !important;
         }
         header.hud-glass-bar, #chapterStream {
-            transition: opacity .65s ease, transform .65s ease;
+            transition: opacity .65s ease, transform .65s ease, background-color .45s ease, color .45s ease;
         }
         #klPortalIntro {
             position:fixed; inset:0; z-index:60; overflow:hidden; padding:0;
@@ -1148,39 +1168,26 @@
     <header class="hud-glass-bar fixed top-0 inset-x-0 h-[56px] z-30 border-b px-3 sm:px-6 flex items-center justify-between gap-2">
         <!-- Brand Identity -->
         <div class="flex items-center gap-2.5 shrink-0">
-            <button onclick="scrollToChapter(0)" class="w-8 h-8 rounded-lg bg-[#13264d] text-white font-code font-bold text-xs flex items-center justify-center shadow-sm hover:bg-[#1d4ed8] transition-colors">
+            <button onclick="scrollToChapter(0)" class="brand-mark w-8 h-8 rounded-lg font-code font-bold text-xs flex items-center justify-center shadow-sm transition-colors">
                 MI
             </button>
             <div class="hidden sm:flex flex-col leading-none">
-                <span class="font-display font-extrabold text-xs tracking-tight text-slate-900">iddraizzafiq</span>
-                <span class="font-code text-[9.5px] font-semibold text-slate-500">LESTARI 2050 · 3D</span>
+                <span class="font-display font-extrabold text-xs tracking-tight">iddraizzafiq</span>
+                <span class="font-code text-[9.5px] font-semibold opacity-80">LESTARI 2050 · 3D</span>
             </div>
         </div>
 
         <!-- 10-Chapter Navigation Strip -->
         <nav id="topChapterNav" aria-label="Portfolio Chapters"
-            class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 px-1 max-w-full">
+            class="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar py-1 px-1 max-w-full">
             <!-- Populated dynamically by renderNavigationControls() -->
         </nav>
 
-        <!-- Right Controls: Live MYT Sky Switcher, Edit & Export -->
-        <div class="flex items-center gap-1.5 shrink-0">
-            <button id="skyCycleBtn" onclick="cycleSkyMode()" title="Cycle sky (Auto MYT / Day / Golden / Night / Dusk)"
-                class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-slate-700 shadow-xs transition-colors">
-                <span id="skyDotIndicator" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="skyModeLabel">MYT</span>
-            </button>
-
-            <button id="openModel" onclick="toggleCleanView()" title="Explore model (H)"
-                class="px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-slate-700 shadow-xs transition-colors">
-                MODEL
-            </button>
-
-            <button onclick="replayKlPortal()" title="Return to island"
-                class="inline-flex px-2.5 py-1.5 rounded-lg bg-white/90 hover:bg-white border border-slate-200/90 font-code text-[10px] font-bold text-[#1d4ed8] shadow-xs transition-colors">
-                HOME
-            </button>
-        </div>
+        <button id="skyCycleBtn" type="button" onclick="cycleSkyMode()" title="Cycle sky (Auto MYT / Day / Golden / Night / Dusk)"
+            class="hidden md:inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-code text-[10px] font-bold transition-colors">
+            <span id="skyDotIndicator" class="w-2 h-2 rounded-full"></span>
+            <span id="skyModeLabel">MYT</span>
+        </button>
     </header>
 
     <!-- ========================================================================
@@ -2746,7 +2753,7 @@
             followChapterScroll();
             if (!threeCtx && inFlight()) startCanvasFlight();
             applyCurrentSky(false);
-            document.getElementById('openModel').focus({preventScroll:true,focusVisible:false});
+            document.querySelector('#topChapterNav [aria-current]')?.focus({preventScroll:true,focusVisible:false});
         }
         function toggleCleanView(){
             if(document.body.classList.contains('clean-view'))returnToPortfolio();
@@ -2825,7 +2832,7 @@
                     nav.innerHTML = `<div id="topNavSlider" aria-hidden="true" style="opacity:0;"></div>` +
                         CHAPTERS.slice(0, -1).map((ch, idx) => `
                             <button type="button" data-chapter-idx="${idx}" onclick="scrollToChapter(${idx})"
-                                class="relative z-10 px-2.5 py-1 rounded-lg font-display font-bold text-[11px] whitespace-nowrap transition-colors duration-300 text-slate-600 hover:text-slate-900">
+                                class="relative z-10 px-2.5 py-1 rounded-lg font-display font-bold text-[11px] whitespace-nowrap transition-colors duration-300">
                                 ${escapeHtml(ch.navLabel)}
                             </button>
                         `).join('');
@@ -2834,9 +2841,8 @@
                 nav.querySelectorAll('button[data-chapter-idx]').forEach(btn => {
                     const idx = parseInt(btn.dataset.chapterIdx, 10);
                     const active = idx === Math.min(activeChapterIdx, CHAPTERS.length - 2);
-                    btn.className = `relative z-10 px-2.5 py-1 rounded-lg font-display font-bold text-[11px] whitespace-nowrap transition-colors duration-300 ${active
-                        ? 'text-white'
-                        : 'text-slate-600 hover:text-slate-900'}`;
+                    if (active) btn.setAttribute('aria-current','location');
+                    else btn.removeAttribute('aria-current');
                 });
 
                 requestAnimationFrame(() => updateTopNavSliderPosition(true));
@@ -5705,10 +5711,13 @@
             const sky = getActiveSkyPreset();
             const mode = SKY_MODE_ORDER[currentSkyModeIdx];
 
-            const labelEl = document.getElementById('skyModeLabel');
-            const dotEl = document.getElementById('skyDotIndicator');
-            if (labelEl) labelEl.textContent = mode === 'AUTO' ? 'MYT' : sky.name;
-            if (dotEl) dotEl.style.backgroundColor = sky.dot;
+            // Cinematic chapter lighting can override the scene independently of the clock.
+            const period = mode === 'AUTO' ? getMalaysiaTimeState().presetKey : mode;
+            const header = document.querySelector('header.hud-glass-bar');
+            header.dataset.period = period;
+            const preset = SKY_PRESETS[period];
+            document.getElementById('skyModeLabel').textContent = mode === 'AUTO' ? 'MYT' : preset.name;
+            document.getElementById('skyDotIndicator').style.backgroundColor = preset.dot;
 
             if (!threeCtx) {
                 if (!isPortalIntroActive && !document.body.classList.contains('clean-view')) paintFallback(sky);
