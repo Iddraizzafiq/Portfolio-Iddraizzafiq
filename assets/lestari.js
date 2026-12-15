@@ -6,27 +6,33 @@ if (typeof document !== 'undefined' && document.currentScript?.src) {
     document.head.appendChild(palette);
 }
 
-// Use the same wave phases for the moving surface, the distant sea and the boat.
-// The scene clock runs at 0.48x. Shorter waves travel more slowly than the swell.
+// One travelling swell. Bend the crest along its length instead of adding
+// crossing wave trains that form a repeating diamond pattern in the highlights.
 const seaClock={value:0};
 const swellGL = `
-    vec3 wavePhase(vec2 p,float t){
-        return vec3(dot(p,vec2(.34,.76)),dot(p,vec2(-.65,1.13)),dot(p,vec2(1.7,.46)))
-               - t*vec3(2.6,3.35,3.95);
+    float swellPhase(vec2 p,float t){
+        float along=p.x-.14*p.y;
+        float travel=.48*p.y+.0672*p.x-1.6*t;
+        float bend=.54*sin(.157*along+.51*sin(.39*t)+.23*travel)
+                  +.21*sin(.359*along-.47*t+.37*travel);
+        return travel+bend+.31*sin(.59*travel+.067*along);
     }
 `;
 const surfaceGL = swellGL + `
     vec3 surface(vec2 p,float t,vec3 dir,float detail){
-        vec3 a=wavePhase(p,t);
-        vec3 b=sin(a);
-        float height=dot(b,vec3(.54,.31,.15));
-        float ripple=sin(2.2*p.y+.58*p.x-4.6*t+1.9*b.y)+sin(3.4*p.x-2.1*p.y+6.*t+b.z);
-        float slope=dot(cos(a),vec3(.53,.38,.14))+.17*ripple*detail;
-        // Broken highlights face the panorama's sun or moon.
+        float phase=swellPhase(p,t);
+        float along=p.x-.14*p.y;
+        float wind=sin(.32*along+.85*sin(.51*phase)+.43*t);
+        float slope=cos(phase)+.14*detail*cos(2.73*phase+.73*wind+.8*t);
+        float crest=smoothstep(.55,1.,sin(phase+.34+.12*wind));
+        float gust=sin(.61*along+.73*wind-.49*t+.31*phase);
+        float strength=.6+.25*wind+.15*gust;
+        // Fine streaks follow the curved face and taper off in the distance.
+        float streak=sin(4.23*phase+.92*gust+1.27*wind+.87*t);
+        float sheen=detail*smoothstep(.63,1.,streak)*smoothstep(-.4,.9,slope);
         float spec=pow(max(0.,dot(normalize(dir.xz+vec2(.00001)),vec2(-.327,-.945))),36.);
-        float flash=smoothstep(.27,.86,slope+.25*height);
-        // Gentle ripples, with glints confined to the path of reflected light.
-        return vec3(.018,.041,.048)*slope + vec3(.22,.19,.14)*spec*flash;
+        vec3 roll=vec3(.015,.03,.034)*slope + vec3(.028,.048,.052)*crest;
+        return strength*(roll+vec3(.042,.057,.058)*sheen+vec3(.19,.16,.105)*spec*(crest+.4*sheen));
     }
 `;
 
@@ -177,7 +183,7 @@ function buildCoast(group) {
                 P=position;
                 vec3 pos=P;
                 float rim=max(abs(P.x),abs(P.z));
-                float lift=dot(sin(wavePhase(P.xz,time)),vec3(.032,.018,.009));
+                float lift=.059*sin(swellPhase(P.xz,time));
                 pos.y+=lift*step(2.71,P.y)*(1.-smoothstep(45.,48.,rim));
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
             }`,
@@ -190,12 +196,12 @@ function buildCoast(group) {
                 vec2 q=abs(p)*.025;
                 float a=atan(p.y,p.x);
                 float dist=40.*pow(pow(q.x,13.)+pow(q.y,13.),1./13.)-33.4-.82*(3.8+.72*sin(11.*a)+.78*sin(7.*a)+.7*cos(5.*a));
-                float shore=dist+.19*sin(32.*a+1.6*time)+.12*cos(58.*a-1.4*time);
+                float shore=dist+.19*sin(21.*a+.95*time)+.12*cos(37.*a-.81*time);
                 vec3 c=mix(vec3(.85,.96,.77),vec3(.1,.86,.8),smoothstep(-.36,3.2,shore));
                 c=mix(c,vec3(.025,.46,.71),smoothstep(2.,10.,shore));
                 vec3 dir=normalize(vec3(p.x,-1.18,p.y)-cameraPosition);
                 c+=surface(p,time,dir,1.);
-                float wash=shore-.44-.15*sin(2.65*time+3.*a);
+                float wash=shore-.44-.15*sin(1.6*time+3.*a);
                 c=mix(c,vec3(.88,.99,.97),.32*(1.-smoothstep(0.,.62,abs(wash))));
                 if(P.y<2.718){
                     float t=clamp((P.y+2.72)*.186,0.,1.);
@@ -234,7 +240,10 @@ function buildCoast(group) {
         sun.value=1-.48*night;
         const u=elapsed*.036-.16;
         const x=24*sin(u),z=42.5+1.5*sin(2*u),t=time.value;
-        const lift=.032*sin(.34*x+.76*z-2.6*t)+.018*sin(-.65*x+1.13*z-3.35*t)+.009*sin(1.7*x+.46*z-3.95*t);
+        // Match the vertex displacement at the launch.
+        const along=x-.14*z, travel=.48*z+.0672*x-1.6*t;
+        const bend=.54*sin(.157*along+.51*sin(.39*t)+.23*travel)+.21*sin(.359*along-.47*t+.37*travel);
+        const lift=.059*sin(travel+bend+.31*sin(.59*travel+.067*along));
         launch.position.set(x,-1.14+lift,z);
         launch.rotation.y=Math.atan2(24*cos(u),3*cos(2*u));
         launch.rotation.z=.015*sin(elapsed*.86);
@@ -1009,11 +1018,11 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         let seed=4321;
         const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
         const waves=[];
-        for(let i=0;i<w*.155;i++){
+        for(let i=0;i<w*.078;i++){
             const x=random()*w;
             if(!flight && x>w*.3 && x<w*.82) continue;
-            waves.push({x,depth:random(),span:8+random()*24,phase:random()*6.28,
-                speed:.016+.013*random(),bend:random()-.5});
+            waves.push({x,depth:random(),span:22+random()*36,phase:random()*6.28,
+                speed:.011+.003*random(),bend:random()-.5});
         }
         let last=-1;
         return function paint(t) {
@@ -1027,10 +1036,10 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
             for(const wave of waves){
                 const {x,depth,span,phase,speed,bend}=wave;
                 const d=(depth+t*speed)%1;
-                const angle=phase+t*.88;
-                const amp=.32+d*.84;
+                const angle=phase+t*.46;
+                const amp=.48+d*1.36;
                 const y=2+d*d*(h-8);
-                const size=span*(.49+1.5*d);
+                const size=span*(.55+1.15*d);
                 const cx=x+size*.19*Math.sin(angle*.65);
                 const glint=Math.max(0,1-Math.abs(cx-sunX)/(48+170*d*d));
                 const fade=Math.min(1,d*11,(1-d)*9);
@@ -1041,20 +1050,20 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
                 // the wrap seam when the camera turns away from the sun.
                 for(let i=cx+size>w?-1:0;i<=(cx-size<0?1:0);i++){
                     const a=cx+i*w;
-                    ctx.globalAlpha=.13*strength;
+                    ctx.globalAlpha=.11*strength;
                     ctx.fillStyle=shade;
                     ctx.beginPath();
                     ctx.moveTo(a-size,y);
                     ctx.quadraticCurveTo(a,y-lift*2,a+size,y+end);
                     ctx.quadraticCurveTo(a,y+lift*2,a-size,y);
                     ctx.fill();
-                    ctx.strokeStyle=glint>.2 ? night?'#effbff':'#fff9db' : light;
-                    ctx.globalAlpha=(.22+.34*glint)*strength;
-                    ctx.lineWidth=.48+amp*(.36+glint*.26);
+                    ctx.fillStyle=glint>.2 ? night?'#effbff':'#fff9db' : light;
+                    ctx.globalAlpha=(.25+.38*glint)*strength;
                     ctx.beginPath();
-                    ctx.moveTo(a-size*.78,y-lift*.48);
-                    ctx.quadraticCurveTo(a-size*.12,y-lift*1.5,a+size*.56,y+end*.54-lift*.65);
-                    ctx.stroke();
+                    ctx.moveTo(a-size,y);
+                    ctx.quadraticCurveTo(a,y-lift*2.7,a+size,y+end);
+                    ctx.quadraticCurveTo(a,y-lift*.86,a-size,y);
+                    ctx.fill();
                 }
             }
             ctx.restore();
@@ -1064,7 +1073,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
     let flightWater, stillWater;
     coastalPanorama = function waterView(sky, wrap) {
         const canvas=drawCoast(sky,wrap);
-        // Soften the rectangular highlights baked into the original panorama.
+        // Cover the old rectangular highlights completely with a clean water gradient.
         // Keep the sun's reflection narrow and fade it gently towards the viewer.
         const ctx=canvas.getContext('2d'), w=canvas.width;
         const y=Math.round(canvas.height*(wrap ? .48 : .44)), h=canvas.height-y;
@@ -1075,7 +1084,7 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         const sea=ctx.createLinearGradient(0,y,0,y+h);
         colors.forEach((color,i)=>sea.addColorStop([0,.21,.62,1][i],color));
         ctx.save();
-        ctx.globalAlpha=.77;
+        ctx.globalAlpha=1;
         ctx.fillStyle=sea;
         ctx.fillRect(0,y,w,h);
         ctx.translate(sunX,y);
