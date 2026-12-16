@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eee1cc">
+<meta name="theme-color" content="#f7f4eb">
 <title>Play room · Iddra Izzafiq</title>
 <link rel="stylesheet" href="switch.css">
-<link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="room.css?v=3">
 </head>
 <body>
 <header>
@@ -19,13 +19,12 @@
 </header>
 <main id="room">
   <div class="studio">
-    <div class="frames">
-      <img id="desk" src="desk.webp" width="1750" height="1400" fetchpriority="high" alt="A vintage computer on a wooden desk displays a pixel-art Kuala Lumpur sunset.">
-      <img id="monitor" src="crt.webp" width="2226" height="2184" alt="" decoding="async">
-      <video id="approach" muted playsinline preload="auto" src="sit.mp4" aria-hidden="true"></video>
-      <video id="retreat" muted playsinline preload="none" src="stand.mp4" aria-hidden="true"></video>
-    </div>
-    <button id="computer" type="button" aria-label="Open the game library on the monitor"><span></span></button>
+    <img class="desk" src="desk-cartoon.svg" width="1200" height="720" alt="">
+    <div class="monitor" aria-hidden="true"><i></i></div>
+    <button id="computer" type="button" aria-label="Zoom in and choose a game" aria-controls="library">
+      <img src="skyline.svg" width="564" height="318" alt="">
+      <span></span>
+    </button>
     <section class="glass" id="library" aria-label="Game library" inert>
       <div class="display">
         <div class="bar">
@@ -53,6 +52,7 @@
   </div>
   <noscript><a href="../../Putar./">Play Putar.</a></noscript>
 </main>
-<script src="room.js"></script>
+<script src="room.js?v=3"></script>
 </body>
 </html>
+
