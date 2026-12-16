@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<defs>
+  <linearGradient id="sunset" x2="0" y2="1">
+    <stop stop-color="#ffe8bc"/><stop offset=".5" stop-color="#ffb477"/><stop offset="1" stop-color="#e05e42"/>
+  </linearGradient>
+  <linearGradient id="glint">
+    <stop stop-color="#fff6cc" stop-opacity="0"/><stop offset=".55" stop-color="#fff7d3" stop-opacity=".66"/><stop offset="1" stop-color="#fff1bd" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="lights" width="10" height="16" patternUnits="userSpaceOnUse"><path fill="#ffc577" d="M1 1h4v6H1z"/></pattern>
+  <pattern id="steel" width="2" height="7" patternUnits="userSpaceOnUse"><rect width="2" height="7" fill="#142e39"/><rect width="2" height="2" fill="#587276"/></pattern>
+  <path id="tower" d="M-20 0v-113h3v-45h4v-16h4v-9h3v-12h4l2-45 2 45h4v12h3v9h4v16h4v45h3V0Z"/>
+  <g id="twin"><use href="#tower" fill="url(#steel)"/><path d="M-19-113h8v110h-8zM-15-158h7v45h-7z" fill="#142d39"/><path d="M-15-110v96m3-139v33M0-232v35" stroke="#ffd296" stroke-width="2"/></g>
+  <path id="wing" d="M0 0q11-4 19 4 6-10 20-9-12 3-19 15Q13 2 0 0"/>
+  <path id="star" d="M0-20C2-3 3-2 14 0 3 2 2 3 0 20-2 3-3 2-14 0-3-2-2-3 0-20"/>
+</defs>
+<rect width="600" height="600" fill="#ffecc9"/>
+<rect width="600" height="430" fill="url(#sunset)"/>
+<circle cx="356" cy="279" r="91" fill="#fff3c5"/>
+<g fill="#fff0bf" opacity=".7"><path d="M0 217h43q15-15 43-6 21-25 63-2 24-4 55 12l-204 3ZM600 170l-187 4q15-8 41-9 22-12 44-6 29-22 58-8l44 9Z"/><path d="M428 182h172v2H428zM0 234h148v2H0z"/></g>
+<g fill="#203840">
+  <use href="#wing" transform="translate(383 142) scale(.68) rotate(-12)"/><use href="#wing" transform="translate(421 123) scale(.49)"/><use href="#wing" transform="translate(426 151) scale(.38)"/>
+  <use href="#star" x="357" y="86"/><use href="#star" transform="translate(377 65) scale(.56)"/>
+</g>
+<path fill="#dc7959" d="M0 268l72-10 54 30 68-7 39 14 35-9 50 13 40-5 39 9 110-44 93-5v140H0Z"/>
+<path fill="#a85a50" d="M0 310l80-22 60 30 80-18 72 20 95-8 70-18 59-4 84-24v120H0Z"/>
+<path fill="#705261" d="M0 310h64v-30h39v53h47v-25h16v-19h34v41h35v-16h23v-14h23v47h54v-23h7v-36h24v7h12v42h48v-43h33v11h141v92H0Z"/>
+<g fill="#344352">
+  <path d="M108 384V271h27v48h22v-21h29v86ZM263 383V210l20 23 6 149ZM263 210l3-65v74ZM373 392v-69h38v-26h21v86Z"/>
+  <path d="M264 218l14 111 5-96Z" fill="#f59c65"/>
+  <path d="M196 373l7-129-9-10v-7h-4v-5h8l2-12h4l2-57 3 57h5l2 12h8v5h-4v7l-9 10 7 129Z"/>
+  <path stroke="#ffbd74" stroke-width="3" d="M195 229h23m-21 6h20m-9 10v88"/>
+</g>
+<g fill="#18343e">
+  <use href="#twin" x="465" y="368"/><use href="#twin" x="530" y="368"/>
+  <path d="M480 255h36v7h-36ZM480 265l16 1-16 22Zm34 0h-15l15 23ZM0 225h53v75h40v-27h29v94h65v-35h46v45h57v-28h23v-20h19v57h97v-64h45v31h68v-52h23v-68h35v270H0Z"/>
+  <path fill="url(#lights)" d="M5 238h35v74H5zM94 285h22v50H94zM199 348h24v20h-24zM568 245h21v70h-21zM314 337h11v15h-11z"/>
+</g>
+<path fill="#122934" d="M0 332L600 396v204H0Z"/>
+<path fill="#ffb564" d="M0 432l467-53 133 28v39L0 559Z"/>
+<path fill="#b04531" d="M0 477l600-48v171H0Z"/>
+<!-- Hi-fi cabinet, platter and pickup, in three-quarter perspective. -->
+<path fill="#802f29" d="M0 485l186-105 414 47v133L0 592Z"/>
+<path fill="#e4643e" d="M0 478l178-106 422 44v44L89 533 0 511Z"/>
+<path fill="#ffce86" d="M0 473l176-107 424 45v10L83 511Z"/>
+<g transform="translate(267 425) rotate(-4)">
+  <ellipse rx="221" ry="59" cy="14" fill="#172630"/>
+  <ellipse rx="219" ry="58" cy="11" fill="none" stroke="#ffd895" stroke-width="5" stroke-dasharray="2 4"/>
+  <ellipse rx="215" ry="57" cy="3" fill="#122734" stroke="#193643" stroke-width="7"/>
+  <g transform="scale(1 .258)" fill="none" stroke="#3b5360" stroke-width="3">
+    <circle r="208"/><circle r="200"/><circle r="193"/><circle r="174"/><circle r="167"/><circle r="153"/><circle r="145"/><circle r="140"/><circle r="118"/><circle r="110"/><circle r="96"/>
+    <path d="M-186-110Q-211-70-211-5L0 0 190 95Q211 58 211 0Z" fill="url(#glint)" stroke="none"/>
+    <circle r="70" fill="#f36b41" stroke="#ffcf80"/><circle r="35" stroke="#ffcd7a"/><circle r="11" fill="#122734"/>
+  </g>
+  <path d="M-4 0v-13q4-5 8 0V0Z" fill="#ffdfa4"/>
+</g>
+<g fill="#122630">
+ <path d="M490 364v31a42 10 0 0 0 84 0v-31Z"/><ellipse cx="532" cy="364" rx="42" ry="11" stroke="#fac982" stroke-width="3"/>
+ <path d="M518 360v-22h22v22Z"/><ellipse cx="529" cy="338" rx="11" ry="4" fill="#fad998"/>
+ <path d="M580 321l-68 27-69 45-93 4" stroke="#112834" stroke-width="14" fill="none" stroke-linejoin="round"/>
+ <path d="M580 317l-68 27-69 45-93 4" stroke="#ffe1a9" stroke-width="5" fill="none"/>
+ <path d="M318 389l56-4 10 7-1 13-56 6-9-6Z"/><path fill="#ec6337" d="M327 404l56-6v6l-56 6Z"/>
+</g>
+<path fill="#142e39" d="M0 513l600-73v160H0Z"/>
+<path d="M0 521l600-72" stroke="#e26b41" stroke-width="4"/>
+<g fill="#132e39" font-family="Georgia,'Times New Roman',serif">
+ <text x="27" y="150" font-size="155" font-weight="bold" letter-spacing="-10" font-style="italic">Putar<tspan fill="#e65332">.</tspan></text>
+ <g font-family="Arial,sans-serif" font-weight="bold">
+   <text x="40" y="43" font-size="13" letter-spacing="4">KUALA LUMPUR</text>
+   <text x="43" y="181" font-size="15" letter-spacing="3">A VINYL LISTENING ROOM</text>
+   <text x="563" y="44" font-size="14" text-anchor="end" letter-spacing="2">MI — 001</text>
+   <text x="38" y="566" font-size="19" fill="#ffe4b3" letter-spacing="3.5">AFTER HOURS</text>
+   <text x="562" y="565" font-size="15" text-anchor="end" fill="#ffe4b3" letter-spacing="2">STEREO</text>
+ </g>
+</g>
+<g stroke="#ffe4b3" stroke-width="2" fill="none"><circle cx="440" cy="560" r="12"/><circle cx="453" cy="560" r="12"/></g>
+</svg>

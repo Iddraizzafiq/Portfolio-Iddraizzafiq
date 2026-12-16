@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8f3f5">
+<title>Game shelf · Iddra Izzafiq</title>
+<link rel="stylesheet" href="switch.css">
+<link rel="stylesheet" href="shelf.css">
+</head>
+<body>
+<header>
+  <a class="signature" href="../" aria-label="Iddra Izzafiq’s portfolio"><b>MI</b><span>iddraizzafiq</span></a>
+  <nav class="site-switch" aria-label="Site pages">
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="14" rx="3"/><path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M3 11q9 4 18 0M12 12v3"/></svg>Portfolio</a>
+    <a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 .4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2C3 10 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3M18 10h.3"/></svg>Play game</a>
+</nav>
+  <time aria-label="Kuala Lumpur time"></time>
+</header>
+<main>
+  <canvas id="lake" aria-hidden="true"></canvas>
+  <h1>Game <i>shelf</i></h1>
+  <div class="rack" role="region" aria-label="Game sleeves" aria-roledescription="carousel">
+    <div class="shelf" aria-hidden="true"></div>
+    <div id="items"></div>
+  </div>
+  <div class="controls">
+    <button id="flip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10v16H4ZM14 7a5 5 0 0 1 0 10m0-7a2 2 0 0 1 0 4"/></svg><span>Open sleeve</span></button>
+    <div id="sides" aria-live="polite"></div>
+  </div>
+</main>
+<template id="record">
+  <article>
+    <div class="vinyl" aria-hidden="true"><div></div></div>
+    <div class="jacket">
+      <button class="cover face" type="button"><img alt="" draggable="false"></button>
+      <section class="back face">
+        <div class="catalog"><span></span><span>Side B</span></div>
+        <h2></h2>
+        <p></p>
+        <a class="play"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg>Play</a>
+      </section>
+    </div>
+  </article>
+</template>
+<script src="lake.js"></script>
+<script src="shelf.js"></script>
+</body>
+</html>
