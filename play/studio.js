@@ -7,7 +7,7 @@ const overview = document.querySelector('#overview');
 const front = document.querySelector('#front');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const camera = {position: 0, target: 0};
-let drawModel, frame, layout;
+let drawModel, frame, layout, film;
 
 function createRenderer(gl, data) {
   // Each vertex is a 3D position in 1/4096 units, a unit normal and baked
@@ -92,13 +92,47 @@ function createRenderer(gl, data) {
   };
 }
 
+// 24 intermediate views from the same 3D camera. Only load this sheet
+// if WebGL is unavailable. A single small canvas displays one tile at a time.
+function loadFilm() {
+  if (film || reducedMotion.matches) return;
+  const sheet = new Image();
+  sheet.onload = () => {
+    const tile = document.createElement('canvas');
+    tile.width = sheet.naturalWidth / 4;
+    tile.height = sheet.naturalHeight / 6;
+    tile.hidden = true;
+    tile.className = 'turn';
+    tile.setAttribute('aria-hidden', 'true');
+    const ctx = tile.getContext('2d');
+    if (!ctx) return;
+    scene.insertBefore(tile, canvas);
+    let previous = -1;
+    film = (view) => {
+      const i = view - 1;
+      tile.hidden = i < 0 || i >= 24;
+      if (!tile.hidden && i !== previous) {
+        const {width:w, height:h} = tile;
+        ctx.drawImage(sheet, i%4*w, Math.floor(i/4)*h, w,h, 0,0,w,h);
+        previous = i;
+      }
+      return tile;
+    };
+  };
+  sheet.src = 'studio-turn.webp';
+}
+
 function paint(t) {
   const {width, desk, close, startY, endY} = layout;
-  const yaw = (1-t)*32*Math.PI/180;
-  const tilt = (22-19*t)*Math.PI/180;
+  // Round the angle to the nearest available photo only in fallback mode.
+  // Keep the scale and screen position continuous between frames.
+  const view = Math.round(t*25);
+  const angle = drawModel ? t : view/25;
+  const yaw = (1-angle)*32*Math.PI/180;
+  const tilt = (22-19*angle)*Math.PI/180;
   const cx = Math.cos(yaw), sx = Math.sin(yaw);
   const cy = Math.cos(tilt), sy = Math.sin(tilt);
-  const target = [-.14*(1-t), -.25-.4625*t, 2.26+2.035*t];
+  const target = [-.14*(1-angle), -.25-.4625*angle, 2.26+2.035*angle];
   const unit = desk * Math.pow(close / desk, t);
   // Interpolate the glass center on screen so the monitor stays below
   // the header throughout the move, even while its scale increases.
@@ -109,11 +143,14 @@ function paint(t) {
   if (drawModel) {
     drawModel({cx, sx, cy, sy, target, unit, center});
   } else {
-    const photo = t === 1 ? front : overview;
-    front.hidden = t !== 1;
-    overview.hidden = t === 1;
-    photo.style.width = unit * (t === 1 ? 10.4 : 12.2) + 'px';
-    photo.style.top = center + 'px';
+    const tile = film?.(view);
+    front.hidden = view !== 25;
+    overview.hidden = view !== 0;
+    const photo = view === 0 ? overview : view === 25 ? front : tile;
+    photo.style.width = unit * (12.2 - 1.8*angle) + 'px';
+    // The sheet keeps the whole chair in frame for tall phone layouts.
+    const shift = photo === tile ? (2.035 - .38)*angle*unit*cy : 0;
+    photo.style.top = center + shift + 'px';
   }
   // The monitor's glass lies in a vertical plane centered at (0, -.7125, 4.295).
   const left = width/2 + unit*(cx*x - sx*y);
@@ -140,7 +177,7 @@ function resizeStudio() {
 function moveCamera(open, animate) {
   cancelAnimationFrame(frame);
   camera.target = open ? 1 : 0;
-  if (!drawModel || !animate || reducedMotion.matches) {
+  if ((!drawModel && !film) || !animate || reducedMotion.matches) {
     camera.position = camera.target;
     paint(camera.position);
     return;
@@ -161,14 +198,15 @@ function useStills() {
   drawModel = null;
   moveCamera(camera.target === 1, false);
   canvas.hidden = true;
+  loadFilm();
 }
 async function loadStudio() {
-  if (!window.DecompressionStream) return;
+  if (!window.DecompressionStream) return loadFilm();
   const gl = canvas.getContext('webgl2', {alpha:false, antialias:true});
-  if (!gl) return;
+  if (!gl) return loadFilm();
   canvas.addEventListener('webglcontextlost', useStills);
   const res = await fetch('studio.bin.gz');
-  if (!res.ok) return;
+  if (!res.ok) return loadFilm();
   const file = await res.blob();
   const compressed = new Uint8Array(await file.slice(0,2).arrayBuffer());
   const data = compressed[0] === 31 && compressed[1] === 139
