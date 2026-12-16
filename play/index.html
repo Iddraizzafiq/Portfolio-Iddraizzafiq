@@ -1,60 +1,143 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f4eb">
-<title>Play room · Iddra Izzafiq</title>
-<link rel="stylesheet" href="switch.css">
-<link rel="stylesheet" href="room.css?v=5">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4eb">
+  <title>Play · Lestari 2050 · Muhammad Iddra Izzafiq</title>
+  <meta name="description" content="Play a collection of small games set in Lestari 2050, my Kuala Lumpur by the sea. Build a tower, switch trains or spin a record in Putar.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="switch.css">
+  <link rel="stylesheet" href="arcade.css">
+  <script src="skyline.js" defer></script>
+  <script src="games.js" defer></script>
+  <script src="arcade.js" defer></script>
 </head>
 <body>
-<header>
-  <a class="signature" href="../" aria-label="Iddra Izzafiq’s portfolio"><b>MI</b><span>iddraizzafiq</span></a>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M7 6h10c3 0 4 4 5 11 .4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 10 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3M18 10h.3"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6Z"/><path d="M15 6v2m0 3v2m0 3v2"/></symbol>
+  <symbol id="play" viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
+<header class="mast" id="top">
+ <div class="wrap mast-in">
+  <a class="signature" href="../" aria-label="Muhammad Iddra Izzafiq’s portfolio">
+    <svg viewBox="0 0 44 34" aria-hidden="true"><path stroke-width="4" d="M3 31V5l12 15L27 5v26M37 12v19"/><circle fill="#008986" stroke="none" cx="37" cy="5" r="3.4"/></svg><span>Muhammad Iddra Izzafiq</span>
+  </a>
   <nav class="site-switch" aria-label="Site pages">
     <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="14" rx="3"/><path d="M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M3 11q9 4 18 0M12 12v3"/></svg>Portfolio</a>
-    <a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 .4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2C3 10 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3M18 10h.3"/></svg>Play game</a>
-</nav>
-  <time aria-label="Kuala Lumpur time"></time>
+    <a href="#top" aria-current="page"><svg aria-hidden="true"><use href="#pad"/></svg>Play game</a>
+  </nav>
+  <div class="tools">
+    <time aria-label="Time in Kuala Lumpur"></time>
+    <a href="#passport" aria-label="View city pass" class="counter"><svg aria-hidden="true"><use href="#ticket"/></svg><span id="stampCount">0/8</span></a>
+    <button class="sound" title="Game sound" aria-label="Game sound" aria-pressed="false"><svg aria-hidden="true"><use href="#muted"/></svg></button>
+  </div>
+ </div>
 </header>
-<main id="room">
-  <div class="studio">
-    <img id="overview" src="studio.webp" alt="An ivory retro computer, records, a potted plant and an orange chair." fetchpriority="high">
-    <img id="front" src="studio-front.webp" alt="" hidden>
-    <canvas id="model" hidden aria-hidden="true"></canvas>
-    <div class="panel">
-      <button id="computer" type="button" aria-label="Zoom in to the game library" aria-controls="library"></button>
-    <section class="glass" id="library" aria-label="Game library" inert>
-      <div class="display">
-        <div class="bar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 .4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2C3 10 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3M18 10h.3"/></svg>
-          <h1>Game library</h1><span class="rule"></span>
-          <button id="minimize" aria-label="Minimize and return to desk">−</button>
+<main>
+  <section class="hero" aria-label="Featured games" aria-roledescription="carousel">
+    <canvas id="bay" aria-label="Night skyline of Lestari 2050 with the twin towers, Saloma Link and an elevated train"></canvas>
+    <div class="wrap hero-inner">
+      <div class="copy">
+        <div class="eyebrow"><i></i>Lestari 2050 <b>/</b> KL Arcade</div>
+        <h1>Play</h1>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="phrase">the skyline.</div>
+          <p id="intro">Tap to drop each floor. Line up the edges and build a tower above Kuala Lumpur.</p>
         </div>
-        <div id="selection" aria-live="polite">
-          <button class="album" id="flip" aria-pressed="false" aria-label="Flip the record sleeve">
-            <span class="vinyl"></span>
-            <span class="jacket"><img id="cover" src="putar.svg" draggable="false" alt=""><span class="liner">Side B<strong>After<br>Hours</strong>Putar Jazz Trio</span></span>
+        <div class="actions">
+          <button class="btn gold" id="launch">
+            <svg class="coin" viewBox="0 0 18 18" aria-hidden="true"><path fill="#713a12" d="M5 1h8v2h2v2h2v8h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z"/><path fill="#ffbc30" d="M6 3h6v2h2v8h-2v2H6v-2H4V5h2z"/><path fill="#fff7b7" d="M6 3h6v2H6zM4 5h2v6H4z"/><path fill="#8c4517" d="M8 6h3v6H8z"/></svg>
+            <span id="launchText">Start game</span><kbd>↵</kbd>
           </button>
-          <div class="about">
-            <h2 id="title">Putar.</h2>
-            <p id="description"></p>
-            <a id="play" href="../../Putar./?from=desk"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Play</a>
-          </div>
+          <a class="btn outline" href="#games">All games <svg class="down" aria-hidden="true"><use href="#right"/></svg></a>
         </div>
-        <div class="status"><span id="genre"></span><span id="count"></span><div id="pages" hidden><button id="prev" aria-label="Previous game">←</button><button id="next" aria-label="Next game">→</button></div><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="picker">
+        <button class="circle" id="previous" aria-label="Previous game"><svg class="left" aria-hidden="true"><use href="#right"/></svg></button>
+        <div>
+          <button id="featured" aria-label="Play Skyline Builder">Skyline Builder</button>
+          <div id="dots" role="group" aria-label="Select a featured game"></div>
+        </div>
+        <button class="circle" id="next" aria-label="Next game"><svg aria-hidden="true"><use href="#right"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <noscript>Turn on JavaScript to play the arcade games. <a href="../../Putar./?from=desk">Open Putar</a></noscript>
+  <div class="wrap content">
+    <section id="games" aria-labelledby="floorTitle">
+      <div class="section-heading"><span class="number">01</span><h2 id="floorTitle">Arcade floor</h2><i></i><small>04 games</small></div>
+      <div id="cabinets"></div>
+      <article class="listening">
+        <div class="record" aria-hidden="true"><i></i><img src="putar.svg" alt="" loading="lazy"></div>
+        <div>
+          <small>Music room</small>
+          <h2>Putar.</h2>
+          <p>Take a break with a jazz record, play your own tracks or connect Spotify.</p>
+          <a class="btn gold" id="putar" href="../../Putar./?from=desk">Open Putar <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+      </article>
+    </section>
+    <section id="bonus" aria-labelledby="bonusTitle">
+      <div class="section-heading"><span class="number">02</span><h2 id="bonusTitle">After hours</h2><i></i><small>Bonus game</small></div>
+      <article id="secret" class="cabinet">
+        <div class="mystery" aria-hidden="true"><strong>?</strong></div>
+        <div class="details">
+          <small>Service entrance</small>
+          <h3>One last light</h3>
+          <p>It’s past midnight in Lestari. One office light is still on. Ring the bell to find out why.</p>
+          <button class="btn dark" id="unlock">Ring the bell <svg aria-hidden="true"><use href="#right"/></svg></button>
+        </div>
+      </article>
+    </section>
+    <section id="passport" aria-labelledby="passTitle">
+      <div class="section-heading"><span class="number">03</span><h2 id="passTitle">City pass</h2><i></i><small id="tally">0 of 8 stamps</small></div>
+      <div class="pass-grid">
+        <div><p id="progressText">Collect stamps as you play. Your progress stays on this device.</p>
+          <ul id="stamps"></ul>
+        </div>
+        <div class="ticket">
+          <button id="flip" aria-label="Flip city pass" aria-pressed="false"><canvas id="pass" width="1050" height="645"></canvas></button>
+          <div><button class="mini" id="turn">Flip pass</button><button class="mini" id="download"><svg aria-hidden="true"><use href="#save"/></svg>Save PNG</button></div>
+        </div>
       </div>
     </section>
+    <section class="controls" aria-labelledby="controlTitle">
+      <h2 id="controlTitle">Controls</h2>
+      <div>
+        <article><small>Keyboard</small><p>Use ← → to pick a game. Press Enter to start, P to pause and Esc to leave.</p></article>
+        <article><small>Touch</small><p>Swipe the skyline to browse. Tap a game to open it, then use its on-screen controls.</p></article>
+        <article><small>Gamepad</small><p>Choose with the D-pad. Press A to play or act, Start to pause and B to leave.</p></article>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><span>© 2026 Muhammad Iddra Izzafiq</span><a href="../">Portfolio</a><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="game" aria-labelledby="gameName">
+  <div class="game-header">
+    <h2 id="gameName"></h2>
+    <button class="sound" aria-label="Game sound" aria-pressed="false"><svg aria-hidden="true"><use href="#muted"/></svg></button>
+    <button class="mini" id="pause">Pause</button>
+    <button class="sound" id="exit" title="Exit game" aria-label="Exit game"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="stage">
+    <canvas id="board" width="960" height="540"></canvas>
+    <div class="overlay" hidden>
+      <small id="status"></small>
+      <h3 id="message"></h3>
+      <p id="result"></p>
+      <button id="resume" class="btn gold">Resume</button>
     </div>
   </div>
-  <div class="actions">
-    <button id="enter"><span>Zoom in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-5-5M7 10h6m-3-3v6M18 10a8 8 0 11-16 0 8 8 0 0116 0"/></svg></button>
-    <button id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Back to desk</button>
-  </div>
-  <noscript><a href="../../Putar./">Play Putar.</a></noscript>
-</main>
-<script src="studio.js?v=5"></script>
-<script src="room.js?v=4"></script>
+  <div class="game-foot"><p id="help"></p><div id="keys"></div></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>
-
