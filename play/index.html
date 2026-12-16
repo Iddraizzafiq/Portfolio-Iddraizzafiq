@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f4eb">
 <title>Play room · Iddra Izzafiq</title>
 <link rel="stylesheet" href="switch.css">
-<link rel="stylesheet" href="room.css?v=3">
+<link rel="stylesheet" href="room.css?v=4">
 </head>
 <body>
 <header>
@@ -19,17 +19,17 @@
 </header>
 <main id="room">
   <div class="studio">
-    <img class="desk" src="desk-cartoon.svg" width="1200" height="720" alt="">
-    <div class="monitor" aria-hidden="true"><i></i></div>
-    <button id="computer" type="button" aria-label="Zoom in and choose a game" aria-controls="library">
-      <img src="skyline.svg" width="564" height="318" alt="">
-      <span></span>
-    </button>
+    <img id="overview" src="studio.webp" alt="An ivory retro computer, records, a potted plant and an orange chair." fetchpriority="high">
+    <img id="front" src="studio-front.webp" alt="" hidden>
+    <canvas id="model" hidden aria-hidden="true"></canvas>
+    <div class="panel">
+      <button id="computer" type="button" aria-label="Zoom in to the game library" aria-controls="library"></button>
     <section class="glass" id="library" aria-label="Game library" inert>
       <div class="display">
         <div class="bar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10c3 0 4 4 5 11 .4 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.4 1-4-2C3 10 4 6 7 6Z"/><path d="M6 11h4m-2-2v4m7-1h.3M18 10h.3"/></svg>
-          <h1>Game library</h1><span id="count"></span>
+          <h1>Game library</h1><span class="rule"></span>
+          <button id="minimize" aria-label="Minimize and return to desk">−</button>
         </div>
         <div id="selection" aria-live="polite">
           <button class="album" id="flip" aria-pressed="false" aria-label="Flip the record sleeve">
@@ -42,17 +42,19 @@
             <a id="play" href="../../Putar./?from=desk"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1v14l12-7z"/></svg>Play</a>
           </div>
         </div>
-        <div class="status"><span id="genre"></span><div id="pages" hidden><button id="prev" aria-label="Previous game">←</button><button id="next" aria-label="Next game">→</button></div><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="status"><span id="genre"></span><span id="count"></span><div id="pages" hidden><button id="prev" aria-label="Previous game">←</button><button id="next" aria-label="Next game">→</button></div><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
       </div>
     </section>
+    </div>
   </div>
   <div class="actions">
-    <button id="enter"><span>Choose a game</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    <button id="enter"><span>Zoom in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20l-5-5M7 10h6m-3-3v6M18 10a8 8 0 11-16 0 8 8 0 0116 0"/></svg></button>
     <button id="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>Back to desk</button>
   </div>
   <noscript><a href="../../Putar./">Play Putar.</a></noscript>
 </main>
-<script src="room.js?v=3"></script>
+<script src="studio.js"></script>
+<script src="room.js?v=4"></script>
 </body>
 </html>
 

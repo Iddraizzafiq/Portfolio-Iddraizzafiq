@@ -31,30 +31,16 @@ $('flip').onclick=()=>{
   btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));
 };
 let touch=null;
-library.addEventListener('touchstart',e=>touch=e.touches[0].clientX,{passive:true});
+library.addEventListener('touchstart',e=>touch=e.touches.length===1?e.touches[0].clientX:null,{passive:true});
+library.addEventListener('touchcancel',()=>touch=null,{passive:true});
 library.addEventListener('touchend',e=>{
   if(touch==null)return;
   const dx=e.changedTouches[0].clientX-touch;
   if(Math.abs(dx)>40)games.length>1?showGame(dx<0?1:-1):$('flip').click();
   touch=null;
 },{passive:true});
-// Fit the entire desk, or center the same monitor between the header and controls.
-function fitScene(){
-  const width=room.clientWidth;
-  const top=document.querySelector('header').getBoundingClientRect().bottom+10;
-  const controls=document.querySelector('.actions');
-  const bottom=room.clientHeight-parseFloat(getComputedStyle(controls).bottom)-Math.max(controls.offsetHeight,50)-14;
-  const space=Math.max(120,bottom-top);
-  const deskScale=Math.min(width/1160,space/680,1.15);
-  const monitorScale=Math.min((width-16)/604,space/386,1.48);
-  room.style.setProperty('--desk-scale',deskScale);
-  room.style.setProperty('--monitor-scale',monitorScale);
-  const center=matchMedia('(max-aspect-ratio:4/5)').matches ? Math.max((top+bottom)/2,bottom-Math.max(340*deskScale,193*monitorScale)-18) : (top+bottom)/2;
-  room.style.setProperty('--center',center+'px');
-}
-fitScene();
-window.addEventListener('resize',fitScene);
 function setView(open,animate=true){
+  moveCamera(open,animate);
   room.dataset.view=open?'games':'desk';
   library.inert=!open;
   $('computer').inert=open;
@@ -63,11 +49,21 @@ function setView(open,animate=true){
   if(animate)$(open?'play':'enter').focus({preventScroll:true});
 }
 function toggle(open){
-  history.replaceState(null,'',location.pathname+(open?'#games':''));
+  history.replaceState(null,'',location.pathname+location.search+(open?'#games':''));
   setView(open);
 }
 $('computer').onclick=$('enter').onclick=()=>toggle(true);
-$('back').onclick=()=>toggle(false);
+$('back').onclick=$('minimize').onclick=()=>toggle(false);
+
+// Ignore momentum from a previous gesture and leave browser zoom shortcuts alone.
+let lastWheel=-Infinity;
+room.addEventListener('wheel',event=>{
+  if(event.ctrlKey||event.metaKey||Math.abs(event.deltaY)<=Math.abs(event.deltaX))return;
+  const now=performance.now();
+  const fresh=now-lastWheel>180;
+  lastWheel=now;
+  if(fresh && (event.deltaY>0)!==(room.dataset.view==='games'))toggle(event.deltaY>0);
+},{passive:true});
 window.addEventListener('keydown',event=>{
   if(event.altKey||event.metaKey||event.ctrlKey||event.repeat)return;
   if(room.dataset.view==='games'){
@@ -84,8 +80,4 @@ window.addEventListener('keydown',event=>{
   }
 });
 window.addEventListener('hashchange',()=>setView(location.hash==='#games'));
-window.addEventListener('pageshow',fitScene);
 setView(location.hash==='#games',false);
-
-
-requestAnimationFrame(()=>requestAnimationFrame(()=>room.classList.add('ready')));
