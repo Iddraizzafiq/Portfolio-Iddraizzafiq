@@ -27,7 +27,7 @@ main {
 h1 {position:relative;margin:0;text-align:center;font:400 clamp(42px,7.2svh,80px)/1 var(--serif);letter-spacing:-.06em}
 h1 i {color:#235875}
 h1::before,h1::after {content:"✦";display:inline-block;font:400 .33em/1 var(--serif);vertical-align:middle;color:#417587;margin:0 1.12em .35em}
-.rack {position:relative;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.rack {grid-row:2;position:relative;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .shelf {
   position:absolute;top:calc(100% - 1px);width:min(94vw,calc(var(--size)*2.05));left:50%;transform:translateX(-50%);
   height:clamp(14px,2.4svh,24px);border-radius:2px 2px 5px 5px;
@@ -85,11 +85,13 @@ h2 {font:italic bold .18em/1 var(--serif);letter-spacing:-.065em;margin:.35em 0 
 @media(max-height:540px) and (orientation:landscape) {
   :root {--head:48px;--size:clamp(212px,min(66svh,36vw),340px)}
   main {min-height:calc(var(--size) + 44px);grid-template-rows:1fr var(--size) 1.7fr}
-  h1 {position:absolute;left:4%;width:21%;font-size:clamp(29px,5vw,50px);margin:0;align-self:center}
+  h1 {position:absolute;left:1%;top:24%;width:18%;font-size:clamp(29px,5vw,50px);margin:0;align-self:center}
+  h1 i {display:block}
   h1::before,h1::after {display:none}
-  .controls {position:absolute;right:2%;width:21%;align-self:center;margin:0;padding:0}
+  .controls {position:absolute;right:2%;top:23%;width:21%;align-self:center;margin:0;padding:0}
   #flip {padding:0 12px;font-size:12px}
   #flip svg {display:none}
-  .back p {font-size:.05em;line-height:1.3}
+  .back p {font-size:.052em;line-height:1.3}
+  #sides {font-size:9px;letter-spacing:.06em}
   .play {min-height:35px;font-size:14px;padding:.65em 1.4em}
 }

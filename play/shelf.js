@@ -1,7 +1,7 @@
-// Each catalog entry creates two adjacent stops on the horizontal rail.
+// Each catalog entry creates two positions in the horizontal scroll.
 const games = [{
-  title:'Putar.', cover:'putar.svg', url:'../../Putar./',
-  description:'Spend an evening above Kuala Lumpur. Drop the needle on a jazz record, play your own music or connect Spotify in a 3D listening room.'
+  title:'Putar.', cover:'putar.svg', url:'../../Putar./?from=shelf',
+  description:'Drop the needle on a jazz record, play your own music or connect Spotify in a 3D room above Kuala Lumpur.'
 }];
 const $ = selector => document.querySelector(selector);
 const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit'});
