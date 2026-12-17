@@ -105,11 +105,29 @@ const listen = document.getElementById('listen');
 const counter = listen.querySelector('output');
 const status = document.getElementById('status');
 const description = listen.getAttribute('aria-label');
-let context, clip, source, interval, pending = false;
+const bars = [...listen.querySelectorAll('.wave i')];
+let context, clip, source, interval, analyser, levels, pending = false;
+
+// Each bar follows one frequency band, from the bass to the cymbals.
+// Sample only during playback and let CSS interpolate between samples.
+const edges = [0, 140, 280, 580, 1200, 6000];
+function showLevels() {
+  if (document.documentElement.classList.contains('still')) return;
+  analyser.getByteFrequencyData(levels);
+  const bin = context.sampleRate / analyser.fftSize;
+  bars.forEach((bar, i) => {
+    let peak = 0;
+    for (let j = Math.round(edges[i]/bin); j < Math.round(edges[i+1]/bin); j++) {
+      peak = Math.max(peak, levels[j]);
+    }
+    bar.style.setProperty('--level', (.14 + .86 * (peak / 255) ** 2).toFixed(2));
+  });
+}
 
 function reset() {
   pending = false;
   clearInterval(interval);
+  bars.forEach(bar => bar.style.removeProperty('--level'));
   if (source) {
     source.onended = null;
     source.stop();
@@ -135,7 +153,16 @@ listen.onclick = async () => {
     clip ??= excerpt(context);
     source = context.createBufferSource();
     source.buffer = clip;
-    source.connect(context.destination);
+    if (!analyser) {
+      analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.minDecibels = -80;
+      analyser.maxDecibels = -17;
+      analyser.smoothingTimeConstant = .42;
+      levels = new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(context.destination);
+    }
+    source.connect(analyser);
     const end = context.currentTime + clip.duration;
     source.start();
     source.onended = reset;
@@ -145,8 +172,10 @@ listen.onclick = async () => {
     listen.setAttribute('aria-label', 'Stop preview');
     status.textContent = 'Midnight in KL · Putar Jazz Trio';
     interval = setInterval(() => {
-      counter.value = '0:' + String(Math.max(0,Math.round(end-context.currentTime))).padStart(2,'0');
-    }, 250);
+      showLevels();
+      const remaining = '0:' + String(Math.max(0,Math.round(end-context.currentTime))).padStart(2,'0');
+      if (counter.value !== remaining) counter.value = remaining;
+    }, 90);
   } catch {
     reset();
     status.textContent = 'Audio unavailable. Try opening Putar.';
@@ -157,5 +186,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) reset();
 });
 window.addEventListener('pagehide', reset);
-document.querySelectorAll('.art, .launch').forEach(link => link.addEventListener('click', reset));
+document.querySelectorAll('.art, .launch, .entry').forEach(link => link.addEventListener('click', reset));
 })();

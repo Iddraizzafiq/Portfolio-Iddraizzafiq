@@ -7,15 +7,15 @@
   <title>Play · Putar · Muhammad Iddra Izzafiq</title>
   <meta name="description" content="Putar is a virtual turntable overlooking Kuala Lumpur. Preview Midnight in KL, spin a jazz record or bring your own music.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="switch.css">
-  <link rel="stylesheet" href="play.css">
-  <link rel="icon" href="putar.svg" type="image/svg+xml">
-  <script src="room.js" defer></script>
-  <script src="preview.js" defer></script>
+  <link rel="stylesheet" href="play.css?v=library2">
+  <link rel="icon" href="putar.svg?v=library2" type="image/svg+xml">
+  <script src="room.js?v=library2" defer></script>
+  <script src="preview.js?v=library2" defer></script>
 </head>
-<body>
-<header class="mast" id="top">
+<body id="top">
+<header class="mast">
  <div class="wrap mast-in">
   <a class="signature" href="../" aria-label="Muhammad Iddra Izzafiq’s portfolio">
     <svg viewBox="0 0 44 34" aria-hidden="true"><path stroke-width="4" d="M3 31V5l12 15L27 5v26M37 12v19"/><circle fill="#008986" stroke="none" cx="37" cy="5" r="3.4"/></svg><span>Muhammad Iddra Izzafiq</span>
@@ -28,15 +28,15 @@
     <time aria-label="Kuala Lumpur time"></time>
     <button type="button" id="motion" hidden aria-label="Pause animation" title="Pause animation">
       <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.4" d="M8 5v14M16 5v14"/></svg>
-      <svg class="resume" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8Z"/></svg>
+      <svg class="resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17V7l11-2v10M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0M16 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>
     </button>
   </div>
  </div>
 </header>
-<!-- Putar's return link still points to #games. -->
-<main id="games" class="room">
+<main>
+<section class="room" aria-labelledby="feature-title">
   <a class="art" aria-hidden="true" href="https://iddraizzafiq.github.io/Putar./?from=desk" tabindex="-1">
-    <img src="putar.svg" alt="" class="fallback">
+    <img src="putar.svg?v=library2" alt="" class="fallback">
     <canvas id="view" aria-hidden="true"></canvas>
     <div class="platter" aria-hidden="true">
       <div class="lp"><strong>Putar.</strong><i></i><span>SIDE A</span></div>
@@ -52,22 +52,46 @@
   </a>
   <div class="wrap hero">
     <div class="copy">
-      <div class="eyebrow"><i></i>Lestari 2050 <span>/</span> Listening room</div>
-      <h1>Play <em>a record.</em></h1>
-      <p>Putar is a virtual turntable overlooking Kuala Lumpur. Spin some jazz, bring your own music or connect Spotify.</p>
+      <h1 id="feature-title">Putar<span>.</span></h1>
+      <p>A virtual turntable with a view of Kuala&nbsp;Lumpur.</p>
       <div class="actions">
         <a class="launch" href="https://iddraizzafiq.github.io/Putar./?from=desk">
-          Open Putar
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          <i class="mini-lp" aria-hidden="true"></i>Open Putar
         </a>
         <button type="button" id="listen" aria-label="Preview Midnight in KL by Putar Jazz Trio" title="Midnight in KL · Putar Jazz Trio" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M6 4v16l13-8Z"/><rect class="stop" x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <i class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>
           <span>Preview</span><output aria-hidden="true">0:22</output>
         </button>
       </div>
       <div id="status" role="status"></div>
     </div>
+    <a class="browse" href="#games"><i aria-hidden="true"></i>Browse library</a>
   </div>
+</section>
+
+<!-- Keep the anchor used by the return link in Putar. -->
+<section class="library wrap" id="games" aria-labelledby="library-title">
+  <div class="library-heading">
+    <h2 id="library-title">Library</h2>
+    <a href="#top">Back to top</a>
+  </div>
+  <ul class="shelf">
+    <!-- Each game or music entry is one list item. Use an image inside .cover for a game. -->
+    <li>
+      <a class="entry" href="https://iddraizzafiq.github.io/Putar./?from=desk">
+        <div class="cover" aria-hidden="true">
+          <div class="record"></div>
+          <img src="putar.svg?v=library2" alt="" width="600" height="600">
+        </div>
+        <div class="details">
+          <h3>Putar</h3>
+          <p>Start with a jazz record, load your own audio or connect Spotify. Drag the needle to skip to your favourite part.</p>
+        </div>
+        <span class="open">Open Putar</span>
+      </a>
+    </li>
+  </ul>
+</section>
 </main>
 </body>
 </html>

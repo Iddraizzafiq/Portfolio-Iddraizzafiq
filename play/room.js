@@ -29,7 +29,7 @@ function circle(x,y,r,c,h=r){g.beginPath();g.ellipse(x,y,r,h,0,0,tau);g.fillStyl
 function ring(x,y,r,c,t=1){g.beginPath();g.arc(x,y,r,0,tau);g.strokeStyle=c;g.lineWidth=t;g.stroke()}
 function line(points,c,t=1){g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=t;g.lineCap='round';g.stroke()}
 function poly(p,c){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill()}
-function label(t,x,y,n,c='#393735',font='Mono',align='center'){g.fillStyle=c;g.font=(font==='Groove'?'700 ':'')+n+'px '+(font==='Groove'?'Georgia,serif':'monospace');g.textAlign=align;g.fillText(t,x,y)}
+function label(t,x,y,n,c='#393735',font='Mono',align='center'){g.fillStyle=c;g.font=(font==='Groove'?'700 ':'')+n+'px '+(font==='Groove'?'Arial,sans-serif':'monospace');g.textAlign=align;g.fillText(t,x,y)}
 function shade(x,y,w,h,alpha=.3){
  g.save();g.translate(x,y);g.scale(w,h);let gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(46,17,6,'+alpha+')');gr.addColorStop(1,'rgba(48,17,4,0)');circle(0,0,1,gr);g.restore()
 }
@@ -64,7 +64,7 @@ function sky(horizon) {
    colors.forEach((color,i)=>fill.addColorStop(i/(colors.length-1),color));
    circle(x,y,size,fill);
  }
- for(let i=0;i<160;i++) {
+ for(let i=0;i<70;i++) {
    const x=r()*width, y=r()*194;
    circle(x,y,.35+r(),i%3?'#ffedd58a':'#fffbeabb');
    if(i%23===0) {
@@ -77,7 +77,7 @@ function sky(horizon) {
  circle(sun,235,54,'#fff6c8');
 
  // Long, warm wisps soften the setting sun and trail over the foothills.
- for(let i=0;i<41;i++){
+ for(let i=0;i<19;i++){
    const x=r()*width, y=60+r()*252, l=40+r()*171;
    const color=grad(x-l,y,x+l,y,['#ffdeda00','#ffd9c632','#ffe0ba5e','#ffdaa800']);
    for(let j=0;j<8;j++) {
@@ -103,8 +103,8 @@ function sky(horizon) {
      if(!light)continue;
      for(let b=y+6;b<485;b+=7)for(let a=x+3;a<x+block-5;a+=7) {
        const chance=r();
-       if(chance<.18)rect(a,b,3.6,2.9,light);
-       else if(chance<.54)rect(a,b,3.6,2.9,'#ecd7f029');
+       if(chance<.095)rect(a,b,3.6,2.9,light);
+       else if(chance<.26)rect(a,b,3.6,2.9,'#ecd7f029');
      }
    }
  }
@@ -150,10 +150,10 @@ function sky(horizon) {
      const y=roof+44+j*7;
      const face=grad(u-w,0,u+w,0,['#ffb979','#fcd198','#b46965','#7c4f68','#573e62','#94607a','#573864']);
      rect(u-w,y,w*2,7.2,face);
-     rect(u-w-1,y,w*2+2,1.55,'#ffdead');
-     if (j%4===0 && j<31)rect(u-w-2,y-1,w*2+4,2.6,'#ffefbb');
+     rect(u-w-1,y,w*2+2,1.55,'#ffd9a6c2');
+     if (j%4===0 && j<31)rect(u-w-2,y-1,w*2+4,2.6,'#ffe4ba');
      for(let k=-w+5;k<w-2;k+=5.1){
-       if(r()<.38)rect(u+k,y+2.8,2.5,2.25,'#ffe09cb8');
+       if(r()<.18)rect(u+k,y+2.8,2.5,2.25,'#ffe09cb8');
      }
    }
  }
@@ -162,8 +162,8 @@ function sky(horizon) {
  rect(center-span,257,2*span,14,'#815775');
  for(let j=0;j<3;j++)rect(center-span,257+j*6,span*2,2,'#ffda8b');
 
- district(width/22,364,90,54,'#574a70','#433c60','#ffcb7bd9');
- district(width/27,410,50,62,'#352f51','#282846','#ffcb85eb');
+ district(width/28,364,90,54,'#574a70','#433c60','#ffcb7bd9');
+ district(width/33,410,50,62,'#352f51','#282846','#ffcb85eb');
  rect(0,0,width,482,grad(0,190,0,480,['#ed966200','#f3926e1f','#3e234233']));
  Object.assign(document.querySelector('.birds').style,{
    width: min(gap*.43,115)*unit+'px', left:(center+gap*.43)*unit+'px', top:(horizon-386*unit)+'px'
@@ -174,7 +174,7 @@ function sky(horizon) {
 function table(){
  plane(0,0,0);let width=max(W/S*2,2400),r=seed(322);
  rect(-width,-345,width*2,2900,grad(0,-345,0,540,['#eea460','#f8bc78','#e7a160','#d88751','#ae5e37']));
- for(let i=0;i<1900;i++){
+ for(let i=0;i<820;i++){
   let z=-345+r()*1490,x=(r()-.5)*width,l=40+560*r();
   g.strokeStyle=r()>.41?'#8b360e18':'#fff2b630';g.lineWidth=.4+r()*1.6;g.beginPath();g.moveTo(x,z);g.quadraticCurveTo(x+l*.52,z+r()*10-5,x+l,z+1);g.stroke()
  }
@@ -202,7 +202,7 @@ function speaker(x){
  rect(-99,87,198,4,'#f29f5e',2);
  plane(x,10+h,z+d/2+.1,true);
  rect(-100,4,200,314,'#5d301c',5);rect(-96,9,192,303,grad(-98,0,93,255,['#463c33','#292421','#312820']),5);
- for(let i=0;i<1000;i++)circle(r()*183-92,16+r()*290,.7,'#fff1ce15');
+ for(let i=0;i<540;i++)circle(r()*183-92,16+r()*290,.7,'#fff1ce15');
  for(let [cy,R] of [[70,45],[202,83]]){
   let gr=(...cols)=>grad(-R,cy-R,R,cy+R,cols);
   circle(0,cy+4,R+1,'#1c1714');circle(0,cy,R,gr('#a5947f','#484039','#7a6956'));circle(0,cy,R-2,'#191818');
@@ -215,18 +215,6 @@ function speaker(x){
  }
  rect(-25,290,50,13,'#c59857',2);label('P U T A R',0,300,8,'#3a2b22');
 
-}
-function pot(x,z){
- plane(x,0,z);shade(23,40,157,107,.56);
- cylinder(x,0,z,61,119,['#ffdfac','#e68949','#b45731'],'#592e19');
- cylinder(x,97,z,67,29,['#ffdc9c','#ffad61','#b45128'],'#82462c');circle(0,0,59,'#422b1f');
- let r=seed(7);
- for(let i=0;i<20;i++){
-  let a=i*2.4,L=50+r()*111,Y=150+r()*185;
-  let pt=(f,s)=>project(x+L*cos(a)*f-s*sin(a),106+(Y-106)*f+80*sin(f*PI),z+L*sin(a)*f+s*cos(a));
-  let base=pt(0,0),tip=pt(1,0),mid=pt(.68,0);screenSpace();line([base,pt(.42,0)],'#436637',4*S);
-  for(let side of [-1,1])poly([pt(.24,0),pt(.48,side*20),pt(.72,side*27),tip,mid],side===1?['#60823d','#87a54a','#526c38'][i%3]:['#2e5733','#46672d','#324d24'][i%3]);
- }
 }
 function mug(x,z){
  plane(x,0,z);shade(21,29,128,91,.35);circle(0,0,80,'#6d3923');circle(0,-3,79,'#ac6539');ring(0,-3,70,'#6b321b',2);
@@ -250,7 +238,7 @@ function deck(){
  rect(-355,3,710,2,'#ffc78685');
  box(0,72,32,724,13,482,'#fff5db','#b2a48e','#968676',9);
  plane(0,86,32);rect(-359,-239,718,477,grad(-340,-235,240,257,['#fff4db','#efe5ce','#d6cbb6']),12);
- for(let i=0;i<4300;i++)rect(r()*695-350,r()*460-230,1,1,'#987e5b24');
+ for(let i=0;i<1200;i++)rect(r()*695-350,r()*460-230,1,1,'#987e5b24');
  for(let x of [-342,342])for(let z of [-219,220]){circle(x,z,4,'#756e65');circle(x-.6,z-.8,3.5,'#ada99d');line([[x-2,z-1],[x+1,z+1]],'#444',1)}
  label('Putar.',-321,-193,23,'#242322','Groove','left');label('STEREO   /   KL–01',-321,-178,8,'#554b42','Mono','left');
  shade(-46,15,291,257,.45);
@@ -403,16 +391,14 @@ function paint() {
  canvas.width=Math.round(W*dpr);
  canvas.height=Math.round(H*dpr);
  const compact=matchMedia('(max-width:740px)').matches;
- S=compact ? min(W/1560,H/875) : min(W/2440,H/866);
- ox=W*(compact ? .555 : .72);
+ S=compact ? min(W/1560,H/875) : min(W/2470,H/938);
+ ox=W*(compact ? .515 : .70);
  const horizon=H-max(.37*H,S*511);
  oy=horizon+S*345*se;
  sky(horizon);
  table();
  speaker(-487);
  speaker(516);
- // Keep the text column clear on smaller laptops.
- if (compact || W >= 1250) pot(-721,-72);
  jacket();
  mug(-495,193);
  deck();
