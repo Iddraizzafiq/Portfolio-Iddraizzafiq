@@ -1,0 +1,204 @@
+/* The cover and portfolio share one masthead. Keep the top row in place during entry. */
+:root {
+    --site-row: 58px;
+    --chapter-row: 48px;
+    --site-header: calc(var(--site-row) + var(--chapter-row));
+}
+#chapterStream { top: var(--site-header) }
+#flightControls, #previewTime { top: calc(var(--site-header) + 12px) }
+
+header.hud-glass-bar {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 auto;
+    background: var(--bar);
+    color: var(--ink);
+    box-shadow: 0 1px 0 #8196ad55;
+    transition: color .45s, background-color .45s, box-shadow .45s;
+}
+.mast-inner {
+    width: min(1140px, 92%);
+    margin-inline: auto;
+}
+.site-row, .chapter-row, .page-links, .story-mode, .sky-slot, #skyCycleBtn, #topChapterNav {
+    display: flex;
+    align-items: center;
+}
+.site-row { height: var(--site-row); gap: 22px }
+.site-row .island-signature {
+    margin-right: auto;
+    font: 700 15px/1.2 var(--font-display);
+    letter-spacing: -.035em;
+    color: inherit;
+    text-decoration: none;
+}
+.site-row .island-signature svg { width: 35px; height: auto }
+.page-links { gap: 4px }
+.page-links a {
+    padding-inline: 13px;
+    display: grid;
+    place-items: center;
+    height: 33px;
+    border-radius: 8px;
+    font: 550 13px/1 var(--font-display);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color .25s, background-color .25s;
+}
+.page-links a:not(:first-child) { width: 98px }
+.page-links a:hover, #skyCycleBtn:hover, .story-mode button[aria-pressed=false]:hover {
+    background: color-mix(in srgb,currentColor 7%,transparent);
+}
+.page-links a[aria-current] {
+    font-weight: 700;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.sky-slot {
+    position: relative;
+    justify-content: center;
+    height: 24px;
+    width: 128px;
+    border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.sky-slot .gate-time, #skyCycleBtn {
+    position: absolute;
+    right: 0;
+    gap: 8px;
+    font: 600 11px/1 var(--font-code);
+    letter-spacing: .03em;
+    white-space: nowrap;
+}
+#skyCycleBtn {
+    padding: 9px 10px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 8px;
+    cursor: pointer;
+    color: inherit;
+}
+#skyDotIndicator { width: 7px; height: 7px; border-radius: 50% }
+.sky-slot .gate-time { visibility: hidden }
+.hud-glass-bar :is(button,a):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+
+.chapter-row {
+    position: relative;
+    height: var(--chapter-row);
+    justify-content: space-between;
+    gap: 20px;
+    transition: transform .42s ease-out, opacity .38s;
+}
+.chapter-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    pointer-events: none;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+#topChapterNav {
+    position: relative;
+    height: 100%;
+    min-width: 0;
+    overflow: auto hidden;
+    gap: clamp(12px,1.55vw,25px);
+    overscroll-behavior-x: contain;
+}
+#topChapterNav button {
+    position: relative;
+    flex: none;
+    height: 100%;
+    padding: 0;
+    color: inherit;
+    font: 500 13px/1 var(--font-display);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .22s;
+}
+#topChapterNav button[aria-current], #topChapterNav button:hover { color: var(--accent) }
+#topChapterNav button[aria-current] { font-weight: 700 }
+#topNavSlider {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    pointer-events: none;
+    transition: transform .35s ease, width .35s ease;
+}
+.story-mode {
+    flex: none;
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    padding: 2px;
+    background: color-mix(in srgb, var(--bar) 60%, white 13%);
+}
+.story-mode button {
+    font: 600 12px/1 var(--font-display);
+    height: 29px;
+    width: 92px;
+    border-radius: 22px;
+    transition: color .2s, background .2s;
+    cursor: pointer;
+}
+.story-mode button[aria-pressed=true] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+body.portal-intro-active header.hud-glass-bar { z-index: 61 }
+body.portal-intro-active:not(.portal-arriving) header.hud-glass-bar {
+    --accent: #113b39;
+    color: #172f32;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+}
+body.portal-intro-active:not(.portal-arriving) .site-row { pointer-events: auto }
+body.portal-intro-active:not(.portal-arriving) .gate-time { visibility: visible }
+body.portal-intro-active:not(.portal-arriving) #skyCycleBtn,
+body.portal-intro-active:not(.portal-arriving) .chapter-row { visibility: hidden }
+body.portal-intro-active:not(.portal-arriving) .chapter-row {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: transform .3s, opacity .25s, visibility 0s .25s;
+}
+body.portal-intro-active:not(.portal-arriving) #chapterStream {
+    transform: translateY(18px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .36s ease-in, opacity .3s, visibility 0s .3s;
+}
+body.portal-intro-active #chapterStream { pointer-events: none }
+body.portal-intro-active .chapter-row { pointer-events: none }
+#chapterStream { transition: opacity .45s ease-out, transform .55s cubic-bezier(.22,.8,.26,1) }
+@media (max-width: 1150px) {
+    .mast-inner { width: 95% }
+    #topChapterNav { gap: 16px }
+    #topChapterNav button { font-size: 12px }
+    .story-mode button { width: 77px; font-size: 11px }
+}
+@media (max-width: 850px) {
+    .island-signature span { display: none }
+    .page-links { gap: 0 }
+    .site-row, .chapter-row { gap: 12px }
+}
+@media (max-width: 600px) {
+    :root { --site-row: 50px; --chapter-row: 44px }
+    .site-row .island-signature svg { width: 26px }
+    .site-row, .chapter-row { gap: 7px }
+    .page-links a { font-size: 11px; padding-inline: 7px }
+    .page-links a:not(:first-child) { width: 71px }
+    .sky-slot { width: 76px }
+    .sky-slot .gate-time, #skyCycleBtn { font-size: 9px; gap: 4px }
+    #skyCycleBtn { padding: 6px 3px }
+    .story-mode button { width: 64px; font-size: 10px }
+}
+@media (max-height: 500px) {
+    :root { --site-row: 41px; --chapter-row: 39px }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hud-glass-bar, .hud-glass-bar *, #chapterStream { transition: none !important }
+}
