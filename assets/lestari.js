@@ -2,7 +2,7 @@
 if (typeof document !== 'undefined' && document.currentScript?.src) {
     const palette = document.createElement('link');
     palette.rel = 'stylesheet';
-    palette.href = new URL('contact-sky.css', document.currentScript.src).href;
+    palette.href = new URL('contact-sky.css?v=cursor6', document.currentScript.src).href;
     document.head.appendChild(palette);
 }
 

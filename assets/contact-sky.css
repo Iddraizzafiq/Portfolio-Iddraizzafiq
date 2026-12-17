@@ -74,19 +74,3 @@ body.no-3d.finale-view[data-period="SUNSET"] #coastalFallback::after {
     content:""; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(168deg,#ff994435 0%,#e96c3924 44%,#57195132 100%);
 }
-
-/* Native cursors keep the pointer aligned with the click even during a flight. */
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-    html {
-        --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%23102442' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 8 8;
-        --link-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%237edaff' stroke='%23102442' stroke-width='2'/%3E%3C/svg%3E") 8 8;
-    }
-    html, body, body * { cursor: var(--dot), auto !important; }
-    body :is(a[href], button, [role="button"], [onclick], input[type="range"], .island-hit),
-    body :is(a[href], button, [role="button"], [onclick]) * {
-        cursor: var(--link-dot), pointer !important;
-    }
-    body :is(textarea, input:not([type="range"]), [contenteditable="true"], [contenteditable="true"] *) {
-        cursor: text !important;
-    }
-}
