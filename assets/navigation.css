@@ -1,11 +1,11 @@
 /* The cover and portfolio share one masthead. Keep the top row in place during entry. */
 :root {
     --site-row: 48px;
-    --chapter-row: 48px;
+    --chapter-row: 41px;
     --site-header: calc(var(--site-row) + var(--chapter-row));
 }
 #chapterStream { top: var(--site-header) }
-#flightControls, #previewTime { top: calc(var(--site-header) + 12px) }
+#flightControls { top: calc(var(--site-header) + 12px) }
 
 header.hud-glass-bar {
     position: fixed;
@@ -20,7 +20,7 @@ header.hud-glass-bar {
     width: min(1140px, 92%);
     margin-inline: auto;
 }
-.site-row, .chapter-row, .page-links, .story-mode, .sky-slot, #skyCycleBtn, #topChapterNav {
+.site-row, .chapter-row, .page-links, .tools, #topChapterNav {
     display: flex;
     align-items: center;
 }
@@ -35,7 +35,6 @@ header.hud-glass-bar {
     color: inherit;
     text-decoration: none;
 }
-.site-row .island-signature svg { width: 30px; height: auto }
 .page-links { gap: 4px }
 .page-links a {
     padding-inline: 10px;
@@ -50,38 +49,11 @@ header.hud-glass-bar {
     transition: color .25s, background-color .25s;
 }
 .page-links a:not(:first-child) { width: 85px }
-.page-links a:hover, #skyCycleBtn:hover, .story-mode button[aria-pressed=false]:hover {
-    background: color-mix(in srgb,currentColor 7%,transparent);
-}
-.page-links a[aria-current] {
-    font-weight: 700;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.sky-slot {
-    position: relative;
-    justify-content: center;
-    height: 24px;
-    width: 128px;
-    border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-}
-.sky-slot .gate-time, #skyCycleBtn {
-    position: absolute;
-    right: 0;
-    gap: 8px;
-    font: 600 11px/1 var(--font-code);
-    letter-spacing: .03em;
-    white-space: nowrap;
-}
-#skyCycleBtn {
-    padding: 9px 10px;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 8px;
-    cursor: pointer;
-    color: inherit;
-}
-#skyDotIndicator { width: 7px; height: 7px; border-radius: 50% }
-.sky-slot .gate-time { visibility: hidden }
+.page-links a:hover, .page-links a[aria-current] { color: var(--accent) }
+.page-links a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 5px }
+.site-row .gate-time { display: none; font: 500 11px/1 var(--font-code); letter-spacing: .03em }
+body.portal-intro-active:not(.portal-arriving) .site-row .gate-time { display: flex }
+
 .hud-glass-bar :is(button,a):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
 
 .chapter-row {
@@ -104,9 +76,11 @@ header.hud-glass-bar {
 #topChapterNav {
     position: relative;
     height: 100%;
+    width: 100%;
+    justify-content: space-between;
     min-width: 0;
     overflow: auto hidden;
-    gap: clamp(12px,1.55vw,25px);
+    gap: 18px;
     overscroll-behavior-x: contain;
 }
 #topChapterNav button {
@@ -115,7 +89,7 @@ header.hud-glass-bar {
     height: 100%;
     padding: 0;
     color: inherit;
-    font: 500 13px/1 var(--font-display);
+    font: 500 12px/1 var(--font-display);
     white-space: nowrap;
     cursor: pointer;
     transition: color .22s;
@@ -132,25 +106,6 @@ header.hud-glass-bar {
     pointer-events: none;
     transition: transform .35s ease, width .35s ease;
 }
-.story-mode {
-    flex: none;
-    border-radius: 24px;
-    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    padding: 2px;
-    background: color-mix(in srgb, var(--bar) 60%, white 13%);
-}
-.story-mode button {
-    font: 600 12px/1 var(--font-display);
-    height: 29px;
-    width: 92px;
-    border-radius: 22px;
-    transition: color .2s, background .2s;
-    cursor: pointer;
-}
-.story-mode button[aria-pressed=true] {
-    background: var(--accent);
-    color: var(--on-accent);
-}
 body.portal-intro-active header.hud-glass-bar { z-index: 61 }
 body.portal-intro-active:not(.portal-arriving) header.hud-glass-bar {
     --accent: #113b39;
@@ -160,8 +115,6 @@ body.portal-intro-active:not(.portal-arriving) header.hud-glass-bar {
     pointer-events: none;
 }
 body.portal-intro-active:not(.portal-arriving) .site-row { pointer-events: auto }
-body.portal-intro-active:not(.portal-arriving) .gate-time { visibility: visible }
-body.portal-intro-active:not(.portal-arriving) #skyCycleBtn,
 body.portal-intro-active:not(.portal-arriving) .chapter-row { visibility: hidden }
 body.portal-intro-active:not(.portal-arriving) .chapter-row {
     opacity: 0;
@@ -181,31 +134,29 @@ body.portal-intro-active .chapter-row { pointer-events: none }
     .mast-inner { width: 95% }
     #topChapterNav { gap: 16px }
     #topChapterNav button { font-size: 12px }
-    .story-mode button { width: 77px; font-size: 11px }
 }
 @media (max-width: 850px) {
     .page-links { gap: 0 }
     .site-row, .chapter-row { gap: 12px }
 }
 @media (max-width: 600px) {
-    :root { --site-row: 44px; --chapter-row: 44px }
+    :root { --site-row: 44px; --chapter-row: 40px }
     .site-row .island-signature { font-size: 12px; gap: 6px }
-    .site-row .island-signature svg { width: 24px }
     .site-row, .chapter-row { gap: 7px }
     .page-links a { font-size: 11px; padding-inline: 6px; height: 31px }
     .page-links a:not(:first-child) { width: 69px }
-    .sky-slot { width: 76px }
-    .sky-slot .gate-time, #skyCycleBtn { font-size: 9px; gap: 4px }
-    #skyCycleBtn { padding: 6px 3px }
-    .story-mode button { width: 64px; font-size: 10px }
+    body.portal-intro-active:not(.portal-arriving) .site-row .gate-time { display: none }
 }
-@media (max-width: 440px) {
-    .site-row .island-signature span { display: none }
-}
-@media (max-width: 350px) {
+@media (max-width: 390px) {
+    .site-row .island-signature { font-size: 11px }
     .site-row { gap: 4px }
     .page-links a { padding-inline: 4px }
     .page-links a:not(:first-child) { width: 62px }
+}
+@media (max-width: 350px) {
+    .site-row { gap: 3px }
+    .page-links a { font-size: 10.5px; padding-inline: 3px }
+    .page-links a:not(:first-child) { width: 56px }
 }
 @media (max-height: 500px) {
     :root { --site-row: 41px; --chapter-row: 39px }

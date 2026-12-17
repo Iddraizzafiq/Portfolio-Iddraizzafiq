@@ -963,8 +963,6 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
         const mode = SKY_MODE_ORDER[currentSkyModeIdx];
         return mode === 'AUTO' ? stages.get(STAGE_IDS[chapter]) || DAY : SKY_PRESETS[mode];
     };
-    const button = document.getElementById('skyCycleBtn');
-    button.title = 'Preview a sky until the next chapter';
     cycleSkyMode = function previewChapterSky() {
         const visible = getActiveSkyPreset().name;
         do {
