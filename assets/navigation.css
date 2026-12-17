@@ -1,6 +1,6 @@
 /* The cover and portfolio share one masthead. Keep the top row in place during entry. */
 :root {
-    --site-row: 58px;
+    --site-row: 48px;
     --chapter-row: 48px;
     --site-header: calc(var(--site-row) + var(--chapter-row));
 }
@@ -24,29 +24,32 @@ header.hud-glass-bar {
     display: flex;
     align-items: center;
 }
-.site-row { height: var(--site-row); gap: 22px }
+.site-row { height: var(--site-row); gap: 16px }
 .site-row .island-signature {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     margin-right: auto;
-    font: 700 15px/1.2 var(--font-display);
+    font: 700 14px/1.2 var(--font-display);
     letter-spacing: -.035em;
     color: inherit;
     text-decoration: none;
 }
-.site-row .island-signature svg { width: 35px; height: auto }
+.site-row .island-signature svg { width: 30px; height: auto }
 .page-links { gap: 4px }
 .page-links a {
-    padding-inline: 13px;
+    padding-inline: 10px;
     display: grid;
     place-items: center;
-    height: 33px;
+    height: 29px;
     border-radius: 8px;
-    font: 550 13px/1 var(--font-display);
+    font: 550 12px/1 var(--font-display);
     color: inherit;
     text-decoration: none;
     white-space: nowrap;
     transition: color .25s, background-color .25s;
 }
-.page-links a:not(:first-child) { width: 98px }
+.page-links a:not(:first-child) { width: 85px }
 .page-links a:hover, #skyCycleBtn:hover, .story-mode button[aria-pressed=false]:hover {
     background: color-mix(in srgb,currentColor 7%,transparent);
 }
@@ -181,20 +184,28 @@ body.portal-intro-active .chapter-row { pointer-events: none }
     .story-mode button { width: 77px; font-size: 11px }
 }
 @media (max-width: 850px) {
-    .island-signature span { display: none }
     .page-links { gap: 0 }
     .site-row, .chapter-row { gap: 12px }
 }
 @media (max-width: 600px) {
-    :root { --site-row: 50px; --chapter-row: 44px }
-    .site-row .island-signature svg { width: 26px }
+    :root { --site-row: 44px; --chapter-row: 44px }
+    .site-row .island-signature { font-size: 12px; gap: 6px }
+    .site-row .island-signature svg { width: 24px }
     .site-row, .chapter-row { gap: 7px }
-    .page-links a { font-size: 11px; padding-inline: 7px }
-    .page-links a:not(:first-child) { width: 71px }
+    .page-links a { font-size: 11px; padding-inline: 6px; height: 31px }
+    .page-links a:not(:first-child) { width: 69px }
     .sky-slot { width: 76px }
     .sky-slot .gate-time, #skyCycleBtn { font-size: 9px; gap: 4px }
     #skyCycleBtn { padding: 6px 3px }
     .story-mode button { width: 64px; font-size: 10px }
+}
+@media (max-width: 440px) {
+    .site-row .island-signature span { display: none }
+}
+@media (max-width: 350px) {
+    .site-row { gap: 4px }
+    .page-links a { padding-inline: 4px }
+    .page-links a:not(:first-child) { width: 62px }
 }
 @media (max-height: 500px) {
     :root { --site-row: 41px; --chapter-row: 39px }

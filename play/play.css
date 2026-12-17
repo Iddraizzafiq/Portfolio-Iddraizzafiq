@@ -1,16 +1,15 @@
 :root {
   --paper: #f9f6ed;
   --ink: #162c36;
-  --accent: #173b3d;
+  --accent: #113b39;
   --on-accent: #fff;
   --gold: #ffcf86;
   --font-display: Inter, Arial, sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
-  --mast: clamp(62px, 8vh, 78px);
   font-family: var(--font-display);
   color: var(--ink);
   background: var(--paper);
-  scroll-padding-top: var(--mast);
+  scroll-padding-top: var(--site-row);
   scrollbar-width: none;
 }
 ::-webkit-scrollbar { display: none }
@@ -28,22 +27,14 @@ svg {
 }
 .wrap { width: min(85.4%, 1480px); margin-inline: auto }
 .mast { background: var(--paper); position: sticky; top: 0; z-index: 5 }
-.mast-in {
-  height: var(--mast); display: grid;
-  grid-template-columns: 1fr auto 1fr; align-items: center;
-}
-.signature, .tools, .actions, .launch, #listen, .browse, time, .library-heading, .library-heading a, .open {
+.actions, .launch, #listen, .browse, time, .library-heading, .library-heading a, .open {
   display: flex; align-items: center;
 }
-.signature { font-weight: 700; font-size: 15px; letter-spacing: -.035em; gap: 12px; width: fit-content }
-.signature svg { width: 38px; height: auto }
-.tools { justify-content: end; gap: 20px }
-time { font: 600 12px var(--mono); gap: 10px; letter-spacing: .04em }
-time::before {
-  content: ""; background: #008880; width: 7px; height: 7px; border-radius: 50%;
-}
+.mast { color: #172f32; box-shadow: 0 1px #8196ad33 }
+.mast .tools { justify-content: end; gap: 10px }
+time { font: 600 11px/1 var(--mono); letter-spacing: .03em; white-space: nowrap }
 #motion {
-  width: 36px; height: 36px; display: grid; place-items: center;
+  width: 30px; height: 30px; display: grid; place-items: center;
   border: 1px solid #20363b33; border-radius: 50%;
 }
 #motion svg { width: 15px }
@@ -78,7 +69,7 @@ time::before {
 .birds { height: auto; fill: #482e4b; stroke: none; opacity: .85; animation: drift 24s ease-in-out infinite alternate }
 .steam i {
   position: absolute; bottom: 0; width: 15%; height: 80%;
-  border-radius: 50%; background: #fff3d8; filter: blur(4px);
+  border-radius: 50%; background: radial-gradient(ellipse, #fff3d8, transparent 72%);
   animation: rise 5.6s ease-out infinite; opacity: 0;
 }
 .steam i:nth-child(2) { left: 27%; animation-delay: -2s }
@@ -210,6 +201,7 @@ h1 span { color: var(--gold) }
   :root:not(.still) .record { transition: transform .48s ease }
   :root:not(.still) .entry:is(:hover, :focus-visible) .record { transform: translateX(6%) }
 }
+.art.offscreen *, .library.offscreen .record::after,
 .still .copy > *, .still .art *, .away .art *, .still .record::after, .away .record::after { animation-play-state: paused }
 @media (prefers-reduced-motion: reduce) {
   :root:not(.allow-motion) .art *, :root:not(.allow-motion) .record::after { animation-play-state: paused }
@@ -222,15 +214,15 @@ h1 span { color: var(--gold) }
   .entry { column-gap: 4% }
 }
 @media (max-width: 880px) {
-  .signature span { display: none }
   .copy { width: 43vw }
   .launch, #listen { font-size: 14px; height: 49px; padding-inline: 14px }
   .open { padding: 12px 15px; gap: 9px }
 }
-@media (max-width: 740px) {
-  .mast-in { grid-template-columns: auto 1fr auto }
-  .site-switch { justify-self: center }
+@media (max-width: 600px) {
   time { display: none }
+  .mast .tools { justify-content: center }
+}
+@media (max-width: 740px) {
   .room { min-height: auto; display: block }
   .hero { padding: 32px 0 82px; background: #15152e; width: 100% }
   .copy { width: 90%; margin: auto }

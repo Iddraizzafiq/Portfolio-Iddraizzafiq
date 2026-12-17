@@ -1145,7 +1145,7 @@
             .gate-actions button {font-size:13px}
         }
     </style>
-    <link rel="stylesheet" href="assets/navigation.css?v=1">
+    <link rel="stylesheet" href="assets/navigation.css?v=compact3">
 </head>
 <body class="portal-intro-active">
 
@@ -1185,7 +1185,7 @@
                         <path stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M3 31V5l12 15L27 5v26M37 12v19"/>
                         <circle fill="#008986" cx="37" cy="5" r="3.4"/>
                     </svg>
-                    <span id="siteName"></span>
+                    <span id="siteName">@iddraizzafiq</span>
                 </a>
                 <nav class="page-links" aria-label="Site pages">
                     <a id="homeLink" href="./" aria-current="page" onclick="event.preventDefault(); replayKlPortal()">Home</a>
@@ -2470,7 +2470,7 @@
             moveThroughPortal(false);
         }
 
-        function moveThroughPortal(returning) {
+        function moveThroughPortal(returning, instant = false) {
             portalEntering = true;
             const portal = document.getElementById('klPortalIntro');
             const copy = portal.querySelector('.island-copy');
@@ -2492,7 +2492,7 @@
             // Interpolate the apparent size as the field of view widens from 30 to 42 degrees.
             const finalSpan = end.radius * Math.tan(21 * Math.PI / 180);
             function dive(now) {
-                const progress = reduceFlight.matches ? 1 : Math.max(0, Math.min(1, (now-started)/duration));
+                const progress = instant || reduceFlight.matches ? 1 : Math.max(0, Math.min(1, (now-started)/duration));
                 const t = returning ? 1-progress : progress;
                 const k = islandFlight = smoothUnit(t);
                 const frame = islandFrame();
@@ -2927,7 +2927,6 @@
 
         /* -------------------- STAGE 0: ME -------------------- */
         function renderMeShowcase() {
-            document.getElementById('siteName').textContent = portfolioData.displayName;
             const mount = document.getElementById('meShowcaseMount');
             if (!mount) return;
             const d = portfolioData;
@@ -6048,11 +6047,12 @@
             const canvas = document.getElementById('cityCanvas');
             if (!canvas || typeof THREE === 'undefined') return;
 
-            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-            const maxCityPixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
+            const compactCity = matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 600px)').matches;
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: !compactCity, powerPreference: 'high-performance' });
+            const maxCityPixelRatio = Math.min(window.devicePixelRatio || 1, compactCity ? 1 : 1.25);
             renderer.setPixelRatio(maxCityPixelRatio);
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.enabled = !compactCity;
             // Static buildings do not need a new shadow map on every frame.
             renderer.shadowMap.autoUpdate = false;
             renderer.shadowMap.needsUpdate = true;
@@ -6994,14 +6994,14 @@
                 if (!isPortalIntroActive && !portalEntering && frameSeconds > 0) {
                     qualitySeconds += Math.min(frameSeconds, .25);
                     qualityFrames++;
-                    if (qualitySeconds >= 4) {
+                    if (qualitySeconds >= 2) {
                         const fps = qualityFrames / qualitySeconds;
                         const currentRatio = renderer.getPixelRatio();
-                        if (fps < 28) {
+                        if (fps < 32) {
                             smoothQualitySamples = 0;
                             const nextRatio = Math.max(Math.min(.7, maxCityPixelRatio), currentRatio - .15);
                             if (nextRatio < currentRatio - .01) renderer.setPixelRatio(nextRatio);
-                        } else if (fps > 55 && ++smoothQualitySamples >= 2) {
+                        } else if (fps > 55 && ++smoothQualitySamples >= 4) {
                             smoothQualitySamples = 0;
                             const nextRatio = Math.min(maxCityPixelRatio, currentRatio + .1);
                             if (nextRatio > currentRatio + .01) renderer.setPixelRatio(nextRatio);
@@ -7377,6 +7377,11 @@
                 }
                 setupChapterScrollNavigation();
                 initPortalIntro();
+                // A cross-page Portfolio link should arrive at the first chapter directly.
+                if (location.hash === '#chapterStream') {
+                    history.replaceState(history.state, '', location.pathname + location.search);
+                    moveThroughPortal(false, true);
+                }
                 startNotesBackend();
 
                 // Sync live Malaysia Time sky & clock every 30 seconds

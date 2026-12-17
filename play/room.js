@@ -385,7 +385,8 @@ let lastRender;
 function paint() {
  W=art.clientWidth; H=art.clientHeight;
  if (!W || !H) return;
- dpr=min(max(1.5,window.devicePixelRatio || 1),2,3840/W,2400/H);
+ // Match the display on standard screens and cap the large static backing store.
+ dpr=min(window.devicePixelRatio || 1,2,Math.sqrt(2600000/(W*H)),3840/W,2400/H);
  const key = [W, H, dpr, sleeve.naturalWidth].join('/');
  if (key === lastRender) return;
  canvas.width=Math.round(W*dpr);
@@ -411,13 +412,33 @@ function paint() {
  lastRender = key;
 }
 
-let scheduled;
+let scheduled, resizeTimer;
 function redraw() {
- cancelAnimationFrame(scheduled);
- scheduled = requestAnimationFrame(paint);
+ if (!scheduled) scheduled = requestAnimationFrame(() => {
+   scheduled=0;
+   paint();
+ });
 }
-sleeve.addEventListener('load', redraw);
-new ResizeObserver(redraw).observe(art);
-window.addEventListener('resize', redraw);
-paint();
+function resize() {
+ if (!lastRender) return redraw();
+ // While the window moves, scale the existing drawing instead of rebuilding the skyline.
+ clearTimeout(resizeTimer);
+ resizeTimer=setTimeout(redraw,120);
+}
+if ('ResizeObserver' in window) new ResizeObserver(resize).observe(art);
+else window.addEventListener('resize',resize);
+if ('IntersectionObserver' in window) {
+ const observer = new IntersectionObserver(entries=>{
+   for (const entry of entries) entry.target.classList.toggle('offscreen',!entry.isIntersecting);
+ });
+ observer.observe(art);
+ observer.observe(document.querySelector('.library'));
+}
+if (sleeve.complete) redraw();
+else {
+ // Give the small SVG one frame to arrive and avoid drawing the full scene twice.
+ sleeve.addEventListener('load',redraw,{once:true});
+ sleeve.addEventListener('error',redraw,{once:true});
+ setTimeout(()=>{if(!lastRender)redraw()},100);
+}
 })();

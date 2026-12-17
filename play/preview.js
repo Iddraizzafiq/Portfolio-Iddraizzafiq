@@ -1,5 +1,28 @@
 (() => {
 'use strict';
+// The same file runs once in a worker to mix the two channels without blocking input.
+if (typeof document === 'undefined') {
+  const [left, right] = excerpt();
+  self.postMessage([left, right], [left.buffer, right.buffer]);
+  return;
+}
+const previewScript = document.currentScript.src;
+let mix;
+function renderClip(context) {
+  if (!mix) mix = new Promise((resolve, reject) => {
+    if (!window.Worker) return resolve(excerpt());
+    const worker = new Worker(previewScript);
+    worker.onmessage = event => { worker.terminate(); resolve(event.data) };
+    worker.onerror = event => { worker.terminate(); reject(event.error || new Error('Preview worker failed')) };
+  }).catch(() => excerpt());
+  return mix.then(([left,right]) => {
+    const audio = context.createBuffer(2,left.length,22050);
+    audio.copyToChannel(left,0);
+    audio.copyToChannel(right,1);
+    mix = null;
+    return audio;
+  });
+}
 const time = document.querySelector('time');
 const clock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit'
@@ -27,13 +50,13 @@ setMotion(!reduced.matches);
 
 // First eight bars of "Midnight in KL" from Putar's built-in After Hours LP.
 // Render this short clip locally on first request. No player SDK or audio download.
-function excerpt(context) {
+function excerpt() {
  const {min, sin, abs} = Math, tau = Math.PI * 2;
  let n = 1455;
  const r = () => ((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
  const sr = 22050, B = 60/86;
- const out = context.createBuffer(2, Math.ceil(sr * 32 * B), sr);
- const L = out.getChannelData(0), R = out.getChannelData(1), bank = new Map();
+ const length = Math.ceil(sr * 32 * B);
+ const L = new Float32Array(length), R = new Float32Array(length), bank = new Map();
  function sample(type,n){
   const key=type+'-'+n;
   if(bank.has(key))return bank.get(key);
@@ -98,7 +121,7 @@ function excerpt(context) {
    L[i]=fade*L[i]/(1+.32*abs(L[i]));
    R[i]=fade*R[i]/(1+.32*abs(R[i]));
  }
- return out;
+ return [L,R];
 }
 
 const listen = document.getElementById('listen');
@@ -106,7 +129,7 @@ const counter = listen.querySelector('output');
 const status = document.getElementById('status');
 const description = listen.getAttribute('aria-label');
 const bars = [...listen.querySelectorAll('.wave i')];
-let context, clip, source, interval, analyser, levels, pending = false;
+let context, clip, source, interval, analyser, levels, pending = false, revision = 0;
 
 // Each bar follows one frequency band, from the bass to the cymbals.
 // Sample only during playback and let CSS interpolate between samples.
@@ -125,6 +148,7 @@ function showLevels() {
 }
 
 function reset() {
+  revision++;
   pending = false;
   clearInterval(interval);
   bars.forEach(bar => bar.style.removeProperty('--level'));
@@ -144,13 +168,21 @@ function reset() {
 listen.hidden = !window.AudioContext;
 listen.onclick = async () => {
   if (source) return reset();
-  if (pending || document.hidden) return;
+  if (pending) return reset();
+  if (document.hidden) return;
+  const request = ++revision;
   pending = true;
+  listen.querySelector('span').textContent = 'Cancel';
+  listen.setAttribute('aria-label','Cancel preview');
+  status.textContent = 'Preparing preview…';
   try {
     context ??= new AudioContext();
     await context.resume();
-    if (!pending || document.hidden) return reset();
-    clip ??= excerpt(context);
+    if (request !== revision) return;
+    if (document.hidden) return reset();
+    clip ??= await renderClip(context);
+    if (request !== revision) return;
+    if (document.hidden) return reset();
     source = context.createBufferSource();
     source.buffer = clip;
     if (!analyser) {
@@ -177,6 +209,7 @@ listen.onclick = async () => {
       if (counter.value !== remaining) counter.value = remaining;
     }, 90);
   } catch {
+    if (request !== revision) return;
     reset();
     status.textContent = 'Audio unavailable. Try opening Putar.';
   }
