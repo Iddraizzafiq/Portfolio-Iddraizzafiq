@@ -11,11 +11,6 @@ function gradient(g,x,y,u,v,colors) {
   colors.forEach((c,i)=>fill.addColorStop(i/(colors.length-1),c));
   return fill;
 }
-function glow(g,x,y,r,c) {
-  const fill=g.createRadialGradient(x,y,0,x,y,r);
-  fill.addColorStop(0,c); fill.addColorStop(1,c.slice(0,7)+'00');
-  g.fillStyle=fill; g.fillRect(x-r,y-r,2*r,2*r);
-}
 function surface(w,h,scale,paint) {
   const img=document.createElement('canvas');
   img.width=Math.ceil(w*scale); img.height=Math.ceil(h*scale);
@@ -43,283 +38,278 @@ function pen(g) {
   return {box,path,oval,grad:(...args)=>gradient(g,...args)};
 }
 
-function paintSky(g,W,sx,sy,r) {
-  const {box,path,oval,grad}=pen(g), rand=random(118);
-  let sky=g.createLinearGradient(0,0,0,H);
-  for(const [i,c] of [[0,'#111941'],[.17,'#343c78'],[.345,'#905a92'],[.47,'#e47886'],[.59,'#ffad77'],[.68,'#ffdb99'],[1,'#ad6990']])sky.addColorStop(i,c);
-  box(0,0,W,H,sky);
-  glow(g,sx,sy,r*2.6,'#ff9168a1');
-  for(let i=0;i<W*.13;i++){
-    const x=rand()*W,y=rand()*260,a=rand();
-    const s=.4+.65*rand();
-    oval(x,y,s,s,'rgba(255,251,227,'+a*.81+')');
-    if(a>.965){box(x-.4,y-3, .8,6,'#fff5deae');box(x-2,y-.35,4,.7,'#fff5deae')}
-  }
-  // Long, sunlit banks of cloud, with a second offset curl for the lower rim.
-  function cloud(x,y,w,h,dark,edge) {
-    const d='M0 0 Q5 -6 18 -7 Q20 -15 30 -14 Q35 -30 47 -18 Q54 -23 63 -10 Q77 -9 77 -5 Q90 -6 100 0 L80 1 L60 3 L52 2 L34 4 L15 2Z';
-    g.save();g.translate(x,y);g.scale(w/100,h/25);
-    path(d,edge);g.translate(-1,-1.7);path(d,dark);
-    box(23,6,39,1.4,edge);box(56,9,13,1,edge);
-    g.restore();
-  }
-  cloud(-W*.15,163,W*.53,73,'#34316399','#d776a14f');
-  cloud(.73*W,162,.49*W,69,'#514281b8','#f19cb17d');
-  cloud(.47*W,236,.31*W,22,'#915891a6','#ffc99d8c');
-  cloud(.21*W,272,.36*W,34,'#774b8d85','#ffb29a75');
-  cloud(.80*W,278,.29*W,29,'#b06292bb','#ffc29e');
-  glow(g,sx,sy,r*1.79,'#ffcd72');
-  oval(sx,sy,r,r,grad(sx,sy-r,sx,sy+r,['#fffad6','#fff1a9','#ffb66b']));
-  oval(sx,sy,r*1.085,r*1.085,null,'#fff9ba42',1);
-  for(let i=0;i<5;i++) {
-    const y=.33+i*.137,half=Math.sqrt(1-y*y)*r;
-    box(sx-half,sy+y*r,2*half,1.3+i*1.3,'#fb906a9c');
-  }
-  for(let i=0;i<25;i++){
-    const x=rand()*W,y=210+rand()*250;
-    box(x,y,rand()*W*.16,1+rand()*1.9,'#ffe9bc30',2);
-  }
-  cloud(sx+r*.52,sy+r*.36,r*2.6,20,'#fd9979e6','#ffd396');
-  cloud(sx-r*2.3,sy+r*.68,r*1.91,16,'#fc9874cd','#ffda96af');
-  for(let i=0;i<3;i++){
-    const y=444+i*32;
-    g.beginPath(); g.moveTo(0,H);
-    for(let x=0;x<W+10;x+=9)
-      g.lineTo(x,y+10*sin(.04*x+i)+9*sin(.016*x+2*i)+16*cos(.009*x-2*i)+rand()*7);
-    g.lineTo(W,H);g.closePath();g.fillStyle=['#ce707a88','#b15f80b8','#995987'][i];g.fill();
-  }
-  // A distant flock, drawn against the sun.
-  for(const [x,y,s] of [[.35,.58,1],[.48,.65,.75],[.67,.49,.62],[.19,.47,.73],[.9,.58,.53]]){
-    g.save();g.translate(sx+x*r,sy-y*r);g.scale(s,s);
-    path('M-8 -2Q-2 -2 0 1Q3 -3 8 -4 Q2 0 0 3Z','#6b435e');g.restore();
-  }
-}
+const ink='#131613', paper='#ffefc9';
 
-function city(g,W,compact) {
-  const {box,path,oval,grad}=pen(g), rand=random(1957);
-  const navy='#363461', light='#ffcf93';
-  const edge=(x,y,c='#ff7b68')=>{glow(g,x,y,6,c+'b4');oval(x,y,1.8,1.8,'#ffb59b')};
-  // Dense stepped horizon. Different façades share the same light direction.
-  function blocks(base,high,wid,col,side) {
-    let x=0;
-    while(x<W) {
-      const w=min(W-x,Math.ceil(wid*(.43+.75*rand()))),h=high*(.2+rand()*.8);
-      const y=base-h;
-      box(x,y,w,h+60,col);box(x+w*.71,y,w*.29,h+60,side);
-      box(x+w*.18,y-5,w*.53,6,col);
-      if(rand()<.32)box(x+.35*w,y-17,1,16,col);
-      if(rand()<.2)box(x,y,w*.8,1.5,'#ffbb9069');
-      for(let i=x+3;i<x+w-3;i+=4)for(let j=y+6;j<base;j+=6)
-        if(rand()<.32) box(i,j,rand()<.5?1.3:2.7,1.8,rand()<.67?'#ffd99b9e':'#b6caff70');
-      x+=w;
+// A small, repeatable grain screen, drawn once rather than recalculated per frame.
+function grain(g,w,h,weight) {
+  const rand=random(1957);
+  const plate=surface(223,223,1,p=>{
+    const img=p.createImageData(223,223);
+    for(let i=0;i<img.data.length;i+=4){
+      const light=rand()>.48;
+      img.data[i]=light?255:77;
+      img.data[i+1]=light?249:42;
+      img.data[i+2]=light?225:15;
+      img.data[i+3]=Math.floor(rand()*weight);
     }
-  }
-  blocks(573,117,30,'#995783','#854e7b');
-  blocks(602,126,44,'#654579','#584171');
-  function twin(x,y,u) {
-    g.save();g.translate(x,y);g.scale(u,u);
-    // Petronas skybridge and diagonal braces.
-    path('M-32 209L0 169L32 209M-32 155L-24 169M32 155L24 169',null,'#49406a',3);
-    box(-36,159,72,12,'#473860');box(-35,162,70,2,light);
-    for(const cx of [-36,36]){
-      g.save();g.translate(cx,0);
-      box(-1,0,2,47,'#363865');box(-2,24,4,22,'#494375');edge(0,0);
-      oval(0,45,6,11,'#484671');
-      for(const [i,tier] of [[40,8,7],[48,11,10],[59,13,10],[69,16,15],[84,19,25],[109,22,43],[152,24,58],[210,26,65],[275,29,160]].entries()){
-        const [top,r,h]=tier;
-        box(-r,top,2*r,h+1,grad(-r,0,r,0,['#b57886','#544272','#373968','#655580','#2e335e']));
-        for(let j=top+1;j<top+h;j+=4.7){
-          box(-r,j,2*r,1.5,'#d3b0b97a');
-          box(-r,j,r*.58,1.55,'#ffce98c2');
-          for(let k=-r+1;k<r-1;k+=4.5)if(rand()<.24)box(k,j,2.8,1.8,'#ffe9af');
-        }
-        box(-r,top,2*r,2,i<6?'#ffe6b8':'#ffb98f');
-        for(const z of [-.6,-.28,.28,.6])box(z*r,top,1.4,h,'#363461aa');
-      }
-      g.restore();
-    }
-    g.restore();
-  }
-  function menara(x,y,u) {
-    g.save();g.translate(x,y);g.scale(u,u);
-    box(-1.2,0,2.4,70,navy);box(-2.6,31,5.2,40,navy);edge(0,0);
-    for(let j=32;j<65;j+=8)box(-2.7,j,5.4,3,'#ff987a');
-    path('M-5 89L-10 365H10L5 89Z',navy);
-    path('M-5 120L-9 365H-5L-3 120Z','#be7893');
-    path('M-7 65L-16 78L-30 84L-24 103L-7 118H7L24 103L30 84L16 78L7 65Z',navy);
-    for(let i=0;i<3;i++)box(-30+i*2,85+i*6,60-4*i,2.4,i===1?'#f7948b':light);
-    for(let i=-24;i<=24;i+=6)box(i,89,2,5,light);
-    box(-11,69,22,3,light);box(-19,104,38,2,'#ff806c');g.restore();
-  }
-  function merdeka(x,y,u) {
-    g.save();g.translate(x,y);g.scale(u,u);
-    box(-21,0,2,111,navy);edge(-20,0);
-    path('M-21 67L20 95L37 360H-40Z','#363965');
-    path('M-21 67L-2 152L20 95Z M-2 152L-32 276L20 207Z','#8b577d');
-    path('M-19 70L-3 150L20 96M-3 150L22 207L-32 276L-19 71L17 96',null,'#edaf98',1.7);
-    for(let j=114;j<330;j+=6)for(let i=-17;i<21;i+=4)if(rand()<.23)box(i,j,2,1.6,'#ffe3b077');
-    g.restore();
-  }
-  if(compact) {
-    twin(.858*W,368,min(.66,W/496));
-    menara(.19*W,387,.76);merdeka(.42*W,421,.64);
-  } else {
-    twin(.866*W,178,min(1.08,W/920));menara(.479*W,219,.99);merdeka(.382*W,358,.88);
-  }
-  blocks(646,142,57,'#393767','#302f5d');
-  for(let x=0;x<W;x+=52){
-    if(rand()<.48) {
-      const y=470+rand()*95;
-      box(x,y,34,220,'#393564');box(x,y,5,220,'#81567a');
-      for(let j=y+3;j<641;j+=6)box(x+2,j,31,1.3,rand()<.28?'#f2bd8a':'#736292');
-      box(x-1,y,36,3,'#ef998d');if(rand()<.4)edge(x+17,y-3);
-    }
-  }
-  blocks(690,136,79,'#292959','#22254e');
-}
-
-function viaduct(g,W) {
-  const {box,path,oval}=pen(g),rand=random(27);
-  // Saloma-inspired pedestrian bridge, behind the moving monorail.
-  const offset=W*.624;
-  for(let i=-12;i<=12;i++) {
-    const x=offset+i*8.3,y=621-20*cos(i*.135), r=9+5*sin(i*.48);
-    path('M'+(x-r)+' 659 L'+(x+r)+' '+y+' L'+(x+16)+' 659Z','#592d64b0',i%3?'#ce6298':'#ff9b99',2);
-  }
-  box(0,654,W,3,'#b77580');box(0,657,W,19,'#1a2145');box(0,660,W,2,'#474374');
-  box(0,666,W,2,'#111836');
-  for(let x=32;x<W;x+=170){
-    path('M'+x+' 673h61l-21 18v40h-19v-40Z','#171e40');
-    box(x+2,674,57,3,'#0e1733');
-    box(x-30,624,2,31,'#222344');
-    path('M'+(x-29)+' 627q3 -9 16 -7',null,'#20274c',2);
-    glow(g,x-13,621,12,'#ffb962a1');oval(x-13,621,4,1.2,'#ffde9c');
-  }
-  for(let x=0;x<W;x+=5){
-    const y=699+11*sin(.012*x)+rand()*14;
-    oval(x,y,12,10,'#141e40');box(x,y,10,36,'#141e40');
-    for(let i=0;i<4;i++)oval(x+rand()*12,y-8-rand()*6,4,5,'#141e40');
-  }
-  function palm(x,y,h) {
-    g.save();g.translate(x,y);g.scale(h/100,h/100);
-    path('M-8 110Q-10 55 0 0Q-2 60 2 110Z','#141b3d');
-    for(let i=0;i<9;i++){
-      g.save();g.rotate(i*.51-2.12);
-      const a=.72+rand()*.36;g.scale(a,a);
-      path('M0 0Q15 -50 52 -26Q39 -28 34 -24L36 -29L29 -24L30 -29L22 -21L22 -25L17 -17L16 -20L9 -10L8 -12Z','#141b3d');
-      g.restore();
-    }
-    g.restore();
-  }
-  palm(14,606,135);palm(W-45,648,94);palm(W-5,610,123);
-}
-function train(g) {
-  const {box,path}=pen(g);
-  path('M0 17V10Q3 0 16 0H205Q216 1 224 15L225 21H0Z','#ded0ca','#392e51',1);
-  path('M3 11V9Q5 2 16 2H204Q212 3 217 12Z','#282a53');
-  for(let x=13;x<206;x+=12)box(x,4,9,6,x%5?'#ffcf88':'#ffc078',1);
-  box(0,14,223,3,'#e45555');
-  for(let i=1;i<=2;i++)box(i*74,0,4,21,'#292342');
-  glow(g,223,16,12,'#fff8be8c');box(221,14,4,3,'#fff5c3');
-  box(9,20,203,3,'#171835');
-}
-
-function scenery(W,scale,compact=false,tile=false) {
-  const sx=W*(compact?.51:.658),sy=compact?443:355;
-  const r=min(compact?109:114,W*(compact?.235:.128));
-  const sky=surface(W,H,scale,g=>paintSky(g,W,sx,sy,r));
-  const horizon=surface(W,H,scale,g=>city(g,W,compact));
-  const rail=surface(W,186,scale,g=>{g.translate(0,-534);viaduct(g,W)});
-  const tram=surface(245,32,scale,g=>{g.translate(4,5);train(g)});
-  const haze=surface(1,H,1,g=>{
-    g.fillStyle=gradient(g,0,0,0,H,['#14194b10','#f6aba32e','#ffccc247','#b589b44a','#29254b55']);
-    g.fillRect(0,0,1,H);
+    p.putImageData(img,0,0);
   });
-  function loop(g,img,offset,y,h) {
-    const x=-round((offset%W)*scale)/scale;
-    g.drawImage(img,x,y,W,h);
-    if(x<0)g.drawImage(img,x+W-.3,y,W+.3,h);
+  g.fillStyle=g.createPattern(plate,'repeat');
+  g.fillRect(0,0,w,h);
+}
+
+// A single profile for every landmark, from the title illustration to the hit area.
+// The origin is the centre line at the very tip of the roof.
+function tower(g,kind,color=ink,bounds=null) {
+  const {box,path,oval}=pen(g);
+  function solid(x,y,w,h){
+    box(x,y,w,h,color);
+    if(bounds)bounds.push({x,y,w,h});
   }
-  return (g,meters,time,flight)=>{
+  function span(y,w,h,x=0){solid(x-w/2,y,w,h)}
+  if(kind===0){
+    // The Exchange 106, with a square lantern and inset crown.
+    span(0,73,35);
+    span(34,88,12);
+    span(45,96,265);
+    span(308,106,210);
+  }else if(kind===1){
+    for(const x of [-36,36]){
+      span(0,3,26,x);
+      span(21,5,10,x);
+      oval(x,32,6,7,color);
+      for(const [y,w,h] of [[29,9,10],[36,16,6],[41,21,8],[48,25,14],[61,32,19],[79,37,22],[100,44,42],[141,49,55],[195,55,325]])span(y,w,h,x);
+    }
+    span(146,30,10);
+    path('M-16 187L0 152L16 187',null,color,3.2);
+    if(bounds)bounds.push({x:-15,y:153,w:30,h:365});
+  }else if(kind===2){
+    // Menara KL's stepped antenna and observation pod.
+    for(const [y,w,h] of [[0,3,34],[32,6,22],[53,12,9],[61,27,7],[67,34,8],[74,63,6],[79,90,7],[85,102,6],[90,94,18]])span(y,w,h);
+    path('M-48 106L-37 120L-18 131L-13 144H13L18 131L37 120L48 106Z',color);
+    if(bounds)for(let i=0;i<6;i++)bounds.push({x:-46+i*6,y:107+i*6,w:92-i*12,h:6});
+    span(142,26,11);span(152,23,368);
+  }else {
+    // The angled crown of Merdeka 118.
+    solid(-36,0,3.3,61);
+    path('M-36 51L32 88L55 520H-55Z',color);
+    if(bounds){
+      for(let i=0;i<8;i++)bounds.push({x:-36,y:51+5*i,w:8.5*(i+1),h:5});
+      for(let i=0;i<44;i++)bounds.push({x:-37-.43*i,y:89+10*i,w:69+.95*i,h:10});
+    }
+  }
+}
+
+function paintSky(g,W,portrait,tile) {
+  const {box,path,grad}=pen(g);
+  const sx=W*(tile ? .555 : portrait ? .51 : .679);
+  const sy=tile?444:portrait?475:354;
+  const r=tile?204:portrait?min(151,.376*W):min(218,.201*W);
+  box(0,0,W,H,grad(0,0,0,H,['#fff1ce','#fbe6bb','#fad497','#efa466']));
+  // Four flat inks on the sun, with negative space between the lower bands.
+  g.save();g.translate(sx,sy);
+  g.beginPath();g.arc(0,0,r,0,tau);g.clip();
+  const bands=[[-1,-.24,'#f7b541'],[-.225,.02,'#f69531'],[.036,.25,'#ed722c'],[.27,.5,'#df4726'],[.525,1,'#bb3721']];
+  for(const [a,b,c] of bands)box(-r,r*a,2*r,r*(b-a),c);
+  g.restore();
+  function cloud(x,y,w,h,c) {
+    g.save();g.translate(x,y);g.scale(w/200,h/25);
+    path('M0 0L37 -4Q40 -10 56 -8Q68 -25 87 -21Q100 -21 111 -10Q135 -16 143 -6L200 0Z',c);
+    path('M49 5L120 3L151 5Z',c);
+    g.restore();
+  }
+  cloud(sx-r*1.79,sy-.39*r,r*1.10,r*.094,'#fff4d5');
+  cloud(sx+r*.55,sy-.63*r,r*1.58,r*.145,'#fff4d5');
+  cloud(sx+r*.62,sy+.36*r,r*1.18,r*.078,'#ffedc8');
+  if(!portrait&&!tile)cloud(-.058*W,116,.25*W,17,'#fff4d5');
+  if(!tile){
+    for(const [x,y,z] of [[.92,-.83,.96],[1.15,-.91,.68],[1.31,-.76,.52]]){
+      g.save();g.translate(sx+x*r,sy+y*r);
+      g.scale(z*r/220,z*r/220);g.rotate(-.16);
+      path('M-15 -4Q-5 -4 0 2Q6 -5 16 -5Q5 -2 0 6Q-5 -1 -15 -4',ink);
+      g.restore();
+    }
+  }
+  grain(g,W,H,22);
+}
+
+function mountains(g,W) {
+  const rand=random(901);
+  for(const [base,c] of [[535,'#d88c50'],[576,'#b85934'],[613,'#863e2c']]){
+    g.fillStyle=c;g.beginPath();g.moveTo(0,H);
+    for(let i=0;i<=W+24;i+=24) {
+      const y=base+15*sin(i*.024+base)+29*sin(i*.008+base*.16)+rand()*14;
+      g.lineTo(i,y);
+    }
+    g.lineTo(W,H);g.fill();
+  }
+  grain(g,W,H,15);
+}
+function landmarkRow(g,W,portrait,tile) {
+  const rand=random(861);
+  function place(kind,x,y,k) {
+    g.save();g.translate(W*x,y);g.scale(k,k);tower(g,kind);g.restore();
+  }
+  if(tile){
+    place(1,.842,314,.98);
+    place(2,.142,403,.87);
+    place(3,.305,495,.68);
+  }else if(portrait){
+    place(1,.864,409,min(.77,W/555));
+    place(2,.139,435,min(.68,W/545));
+    place(3,.35,547,.41);
+  }else {
+    place(1,.877,234,min(1.03,W/1030));
+    place(2,.462,325,.91);
+    place(3,.355,422,.77);
+    place(0,.974,470,.66);
+  }
+  // Low roofs stay below the player. Leave clear space around the spires.
+  function blocks(base,variation,w,color){
+    let x=0;
+    while(x<W){
+      const width=w*(.6+rand());
+      const y=base-variation*rand();
+      g.fillStyle=color;g.fillRect(x,y,width+.8,H-y);
+      if(rand()>.4)g.fillRect(x+.25*width,y-6,width*.53,9);
+      if(rand()>.88)g.fillRect(x+width*.75,y-17,1.5,20);
+      x+=width;
+    }
+  }
+  blocks(621,60,25,ink);
+  blocks(662,30,46,ink);
+}
+// A carved palm silhouette at each edge of the print.
+function palms(g,W,small) {
+  const {path}=pen(g);
+  for(const [x,y,h,d] of [[.003,516,1.18,1],[.067,602,.64,1],[.994,541,1.1,-1]]) {
+    g.save();g.translate(x*W,y);g.scale(d*h*(small ? .57 : 1),h);
+    path('M-28 230Q-4 69 0 1Q3 68 -8 230Z',ink);
+    for(let i=0;i<7;i++){
+      g.save();g.rotate(-2+i*.71);
+      g.scale(.9+.12*cos(i),.78+.18*sin(i*4));
+      path('M0 0Q20 -66 99 -39Q78 -42 62 -33L65 -39L59 -33L59 -40L52 -31L52 -37L46 -30L45 -36L38 -27L39 -33L30 -22L31 -29L20 -15L22 -21L13 -10L15 -17Z',ink);
+      g.restore();
+    }
+    g.restore();
+  }
+}
+function scenery(W,scale,portrait=false,tile=false) {
+  const sky=surface(W,H,scale,g=>paintSky(g,W,portrait,tile));
+  const hills=surface(W,H,scale,g=>mountains(g,W));
+  const line=surface(W,H,scale,g=>landmarkRow(g,W,portrait,tile));
+  const edge=tile?null:surface(W,290,scale,g=>{g.translate(0,-430);palms(g,W,portrait)});
+  function drawSky(g,flight){
     g.drawImage(sky,0,0,W,H);
-    loop(g,horizon,meters*.076,0,H);
-    const t=(time*64+W*.30)%(W+255)-245;
-    g.drawImage(tram,t,626,245,32);
-    loop(g,rail,meters*.23,534,186);
-    if(flight>0) {
-      g.globalAlpha=flight;g.drawImage(haze,0,0,W,H);g.globalAlpha=1;
+    // Keep the sky quieter behind the black obstacles.
+    if(flight){
+      g.globalAlpha=.5*flight;g.fillStyle=paper;g.fillRect(0,0,W,H);g.globalAlpha=1;
     }
-    if(tile)return;
-    for(let i=0;i<7;i++) {
-      const x=(.09+.135*i)*W,y=55+sin(i*2.162+3)*38+46;
-      g.globalAlpha=.45+.38*sin(i*2+time*1.7);
-      const {box}=pen(g);
-      box(x-3,y,6,.85,'#fffed7');box(x-.45,y-3,1,6,'#fffed7');
-    }
+    g.drawImage(hills,0,flight*50,W,H);
+  }
+  function skyline(g,meters,flight){
+    const offset=-round((meters*.071%W)*scale)/scale;
+    const top=flight*407, height=H-flight*385;
+    g.globalAlpha=1-.62*flight;
+    g.drawImage(line,offset,top,W,height);
+    if(offset<0)g.drawImage(line,offset+W-.3,top,W+.3,height);
     g.globalAlpha=1;
+    if(edge&&flight<1)g.drawImage(edge,0,430+flight*244,W,290);
+    g.fillStyle=ink;g.fillRect(0,655,W,H-655);
+  }
+  // Composite once per view. Only separate the layers for takeoff and parallax.
+  let plate,printed;
+  return (g,meters,time,flight)=>{
+    if(flight===0||flight===1){
+      if(printed!==flight){
+        plate=surface(W,H,scale,b=>{
+          drawSky(b,flight);
+          if(!flight)skyline(b,0,0);
+        });
+        printed=flight;
+      }
+      g.drawImage(plate,0,0,W,H);
+      if(!flight)return;
+    }else{
+      plate=printed=null;
+      drawSky(g,flight);
+    }
+    skyline(g,meters,flight);
   };
 }
 
-// A liftback with enclosed wheel hubs, four light bars and paired ion jets.
-function paintCar(g) {
-  const {box,path,oval,grad}=pen(g);
-  const ink='#1b1839';
+// Open cockpit biplane. The static airframe is cached at print resolution.
+function airframe(g) {
+  const {box,path,oval}=pen(g);
+  const red='#d7331c', scarlet='#ed4c24', shade='#922719', yellow='#ffc24d';
   g.lineJoin='round';g.lineCap='round';
-  const metal=grad(0,-14,0,31,['#ffbc73','#ff483a','#e02637','#931b48']);
-  path('M-114 4L-131 -27L-116 -28L-79 4Z','#b01d39',ink,3);
-  path('M-133 -27H-89L-83 -22H-129Z','#ff583e',ink,2.6);
-  path('M-96 -9Q-66 -48 -21 -47C23 -48 39 -33 73 -12L97 -6L52 4H-77Z','#f9563a',ink,3.2);
-  path('M-80 -11Q-56 -43 -22 -42L-5 -42C18 -42 42 -25 57 -13Q-5 -6 -80 -11Z',grad(0,-43,0,-6,['#8ef8ff','#498cbe','#22264c']),ink,3);
-  path('M-49 -35L-37 -39L-54 -13L-69 -12ZM-9 -40L2 -39L-14 -13L-25 -13ZM7 -36L12 -34L0 -14L-5 -13Z','#fff8db51');
-  path('M-18 -42L-2 -10H-15L-28 -42ZM29 -29L48 -14L43 -14Z',ink);
-  path('M-66 -27Q-48 -41 -20 -42Q10 -45 37 -26',null,'#fff3bf',2);
-  path('M-117 13L-124 -12L-90 -17L-46 -10Q28 -8 65 -15L111 -6Q131 -1 131 13L119 27L64 32L-90 32Z',metal,ink,3.6);
-  path('M-121 -10L-90 -15L-45 -8L-89 -10L-121 -5ZM-26 -7Q42 -8 66 -13L113 -4L75 -8L32 -1Z','#ffcc84');
-  path('M-114 18L-42 9L-29 24L40 19L70 5L131 9L129 19L114 30L-90 35Z','#94183c');
-  path('M-97 23L47 23L110 16L132 13L121 26L94 33H-87Z','#282340',ink,3);
-  path('M-36 27H34L28 31H-30Z M96 23L126 17L116 23Z','#79eeff');
-  path('M-52 -9L-34 21H28L46 -5',null,'#831b37',1.5);
-  path('M-44 -3H32L16 5H-32Z','#ff7a49');
-  path('M-30 0H-16',null,ink,2.6);
-  path('M95 -2L123 2L129 9H103Z',ink);
-  path('M104 2L124 4L127 7H107Z','#fff4bd');
-  path('M-123 -7L-99 -6L-108 5L-121 4Z',ink);
-  path('M-121 -4L-105 -3L-109 1H-120Z','#ff8758');
-  box(-126,9,19,10,ink,3);box(-126,10,6,8,'#aafffd',2);
-  for(const cx of [-77,74]) {
-    g.save();g.translate(cx,18);
-    oval(0,0,28,27,ink,'#ec3d39',3.5);
-    oval(0,0,22,22,'#41517a','#100f2d',2);
-    oval(0,0,17,17,'#1c2046','#79fbff',4);
-    oval(0,0,11,11,'#34799d','#7dffff',1.5);
-    oval(0,0,6,6,'#bfffff');
-    path('M-28 1Q-26 -27 0 -28Q26 -27 28 1L19 -6Q0 -25 -21 -6Z',grad(0,-28,0,2,['#ffc374','#ff4934','#d22738']),ink,2);
-    path('M-19 -17Q-5 -29 14 -21',null,'#fff0a1',2.6);
-    glow(g,0,16,28,'#22ebff52');
+  // Far landing gear and elevator.
+  path('M48 8L81 55L89 55L81 12Z',ink);
+  oval(83,54,10,13,ink);
+  path('M-104 1L-97 -31L-74 -30L-84 -1Z',shade,ink,2);
+  // Leather helmet, brass goggles, fluttering scarf and windscreen.
+  path('M-50 -26L-53 -52Q-35 -49 -30 -32L-28 -15Z',ink);
+  path('M-41 -29Q-45 -50 -30 -52Q-15 -53 -14 -41L-10 -34L-16 -33L-17 -24Z',yellow,ink,2.5);
+  path('M-42 -28Q-48 -45 -37 -51Q-24 -59 -15 -46L-24 -41L-26 -29Z','#563022',ink,2);
+  path('M-43 -41H-19',null,'#f6ad44',3);
+  oval(-19,-41,6.3,7,ink);oval(-17,-42,3.9,4.9,'#bcd6c9');
+  oval(-16,-44,1.3,1.9,paper);
+  path('M-44 -34L-21 -29L-20 -19H-47Z',red,ink,1.8);
+  path('M-8 -20Q-14 -50 -3 -44Q7 -40 12 -24Z','#fff5cb',ink,2.8);
+  // Tapered fuselage and rudder.
+  path('M-135 1L-148 -39Q-152 -54 -133 -54Q-121 -54 -117 -47L-91 -13L-49 -21Q-20 -13 -7 -24Q45 -42 104 -29L116 -20L116 18L103 27Q67 43 -18 28L-126 10Z',red,ink,3.5);
+  path('M-123 7L-22 12Q62 26 105 11L107 25Q58 45 -20 27Z',shade);
+  path('M-135 -27H-105L-100 -20H-133ZM-140 -39H-114L-109 -32H-138Z',paper);
+  path('M-107 -3L88 -14L89 -2L-78 3Z',paper);
+  path('M-126 5L-145 11Q-150 14 -152 9L-150 3L-128 -5L-96 -5L-88 -2L-98 4Z',scarlet,ink,2.8);
+  path('M-42 -19Q-21 -10 -8 -23L14 -29',null,ink,4);
+  oval(-57,0,13.5,13.5,paper,ink,1.8);
+  path('M-57 -11L-54 -4L-46 -4L-52 1L-50 9L-57 4L-64 9L-62 1L-68 -4L-60 -4Z',red);
+  // Engine cowling.
+  path('M82 -32H100Q112 -31 115 -22L115 21Q112 27 99 29L82 30Z',yellow,ink,3);
+  path('M93 -32H108Q121 -31 125 -17V15Q121 28 107 29H93Z',scarlet,ink,2.7);
+  oval(116,-1,11,26,ink);
+  oval(119,-1,5,18,'#493122');
+  for(let i=0;i<4;i++)box(65+i*4,-8,2.6,15,ink,1);
+  // Two sets of trusses.
+  path('M18 -23L35 -57L56 -28M62 -31L74 -57',null,ink,3.8);
+  path('M-27 25L-10 -61L60 28L72 -60Z',null,ink,1.7);
+  path('M-25 25L-10 -58M59 25L72 -60',null,ink,4);
+  path('M29 27L55 59L81 23M51 24L55 59',null,ink,5);
+  oval(55,57,14,15,ink);oval(55,57,7,8,yellow);oval(55,57,3.3,4,ink);
+  // Upper and lower airfoils.
+  path('M-42 -62L72 -71Q85 -72 96 -63L99 -58L-21 -53Q-42 -54 -42 -62Z',scarlet,ink,3);
+  path('M-35 -60L86 -65L95 -60L-26 -55Z',shade);
+  path('M-46 22L46 13L68 14L82 22L83 28L-24 36L-50 32Q-60 26 -46 22Z',red,ink,3);
+  path('M-52 26L47 16L65 17L77 22L-42 29Z',scarlet);
+  path('M-46 30L75 23L82 26L-22 34Z',shade);
+  path('M-35 22L-25 21L-10 27L-20 28Z',paper);
+}
+
+let airplane;
+function plane(g,x,y,width,angle,time,boost=0) {
+  if(!airplane)airplane=surface(330,174,3,ctx=>{ctx.translate(165,87);airframe(ctx)});
+  const {path,oval}=pen(g);
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(width/306,width/306);
+  const wave=3*sin(time*7);
+  if(boost>0) {
+    g.save();g.globalAlpha=.8*boost;
+    path('M-163 1L-248 4L-163 6ZM-174 14L-222 16L-174 17Z',paper);
     g.restore();
   }
-  glow(g,124,5,19,'#fff59e94');
-}
-let sprite;
-function car(g,x,y,width,angle,time,power=0) {
-  if(!sprite)sprite=surface(312,130,3,c=>{c.translate(156,65);paintCar(c)});
-  g.save();g.translate(x,y);g.rotate(angle);g.scale(width/270,width/270);
-  const {oval,path,grad}=pen(g);
-  // Transparent wake and downward lift jets have no hit area.
-  const length=124+sin(time*17)*9+power*91;
-  g.save();g.translate(-119,14);g.scale(length/130,1);
-  path('M0 -8L-167 -1L0 8Z',grad(-157,0,0,0,['#68fdff00','#3de9ff85','#ccffff']));
-  path('M0 -3L-110 0L0 4Z',grad(-120,0,0,0,['#27e9ff00','#e8ffff']));
-  glow(g,0,0,22,'#a4fdffbd');
+  path('M-38 -32Q-58 -42 -72 '+(-38+wave)+'T-98 '+(-40-wave)+'L-93 '+(-34-wave)+'L-99 '+(-32-wave)+'Q-82 '+(-27+wave)+' -69 '+(-31+wave)+'T-38 -26Z','#b32e1a',ink,1.7);
+  g.drawImage(airplane,-165,-87,330,174);
+  // The two propeller blades are foreshortened around the engine's horizontal axis.
+  g.translate(131,0);
+  oval(0,0,11,57,'#ffefd439','#331c112c',1.2);
+  g.save();
+  const a=time*22;
+  g.transform(1,0,.17*sin(a),cos(a),0,0);
+  path('M-2 0Q-11 -58 1 -56Q8 -54 2 0Q11 58 -1 56Q-8 54 -2 0Z',ink);
+  path('M-5 -47L5 -47L5 -43L-5 -43ZM-5 47L5 47L5 43L-5 43Z',paper);
   g.restore();
-  for(const hub of [-77,74]) {
-    const h=15+power*31+2*sin(time*28+hub);
-    oval(hub,41,32,6,'#68edff49');
-    g.fillStyle=grad(0,38,0,44+h,['#bcffff','#42edff55','#58ceff00']);
-    g.fillRect(hub-12,38,24,h+6);
-  }
-  g.drawImage(sprite,-156,-65,312,130);
+  oval(0,0,10,9,'#ee5224',ink,3);oval(4,-2,3,3,'#ffb53a');
   g.restore();
 }
-return {pen,car,scenery,glow,surface,random};
+return {pen,plane,surface,random,scenery,tower,ink};
 })();

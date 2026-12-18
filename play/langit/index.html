@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#141a40">
-  <title>Langit · Lestari 2050 · Iddra Izzafiq</title>
-  <meta name="description" content="Fly a hovercar through the Kuala Lumpur skyline. A one-tap arcade game by Iddra Izzafiq.">
-  <link rel="icon" type="image/svg+xml" href="star.svg">
+  <meta name="theme-color" content="#ffefc9">
+  <title>Langit · Kuala Lumpur · Iddra Izzafiq</title>
+  <meta name="description" content="Fly a vintage biplane through the Kuala Lumpur skyline. A one-tap arcade game by Iddra Izzafiq.">
+  <link rel="icon" type="image/svg+xml" href="star.svg?v=retro1">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Newsreader:ital,opsz,wght@1,72,500&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="sky.css">
-  <script defer src="art.js"></script>
-  <script defer src="game.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Shrikhand&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="sky.css?v=retro1">
+  <script defer src="art.js?v=retro1"></script>
+  <script defer src="game.js?v=retro1"></script>
 </head>
 <body data-mode="ready">
-  <main id="game" aria-label="Langit, a flying car game">
-    <canvas id="sky" aria-label="Flying car over Kuala Lumpur" aria-describedby="instructions"></canvas>
+  <main id="game" aria-label="Langit, a one-tap flight game">
+    <canvas id="sky" aria-label="Biplane over Kuala Lumpur" aria-describedby="instructions"></canvas>
     <header>
-      <a class="library" href="../#games">
+      <a class="library" href="../?v=retro1#games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         Library
       </a>
@@ -35,9 +35,8 @@
     </header>
     <output id="score" aria-live="off" hidden>0</output>
     <section class="intro" aria-labelledby="title">
-      <div class="label">Kuala Lumpur <i></i> 2050</div>
+      <div class="label">Kuala Lumpur <i></i> Malaysia</div>
       <h1 id="title">Langit<span>.</span></h1>
-      <p>Fly between the towers of KL.</p>
       <button class="launch" id="start" type="button">Start flight <kbd>Space</kbd></button>
       <p class="how" id="instructions">Tap or press Space to climb.</p>
     </section>
