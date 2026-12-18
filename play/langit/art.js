@@ -2,7 +2,7 @@
 window.LangitArt=(()=>{
 'use strict';
 const {sin,min,max,round,floor,abs}=Math;
-const ink='#0c0c19', outline='#191433', cream='#fffadd';
+const ink='#000', cream='#fff';
 function random(seed){
   return ()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
 }
@@ -31,10 +31,18 @@ function stamp(g,s,x,y,w){
 // A miniature rhinoceros hornbill. Its crest and long bill are one silhouette.
 // The wing is drawn as four frames, with a separate blink for the title screen.
 const colors={
-  k:'#16132c',d:'#242042',b:'#383967',v:'#62629a',t:'#378a9d',a:'#78d3ce',
-  w:'#fff9df',s:'#ffcfaf',o:'#ff8b24',y:'#ffcf36',l:'#fff284',r:'#eb5131',
-  p:'#fc8970'
+  k:ink,d:ink,b:ink,v:cream,t:ink,a:cream,w:cream,s:cream,
+  o:cream,y:cream,l:cream,r:ink,p:ink
 };
+function rim(p) {
+  const source=sheet(p.canvas.width,p.canvas.height,q=>q.drawImage(p.canvas,0,0));
+  p.clearRect(0,0,source.width,source.height);
+  for(const [x,y] of [[1,0],[-1,0],[0,-1],[0,1]])p.drawImage(source,x,y);
+  p.globalCompositeOperation='source-in';
+  block(p,0,0,source.width,source.height,cream);
+  p.globalCompositeOperation='source-over';
+  p.drawImage(source,0,0);
+}
 const body=[
   '...................................',
   '........................kkk........',
@@ -73,6 +81,7 @@ function bird(g,x,y,w,time,boost=0,vy=0){
     if(i>=4){
       block(p,17,6,5,5,colors.d);block(p,19,11,2,1,colors.d);block(p,18,9,4,1,colors.w);
     }
+    rim(p);
   }));
   const pose=boost>.01?floor((1-boost)*5):floor(time*10);
   const index=[0,1,2,3,2,1][pose%6]+(time%4.6>4.43?4:0);
@@ -102,15 +111,9 @@ function logo(){
       });
       x+=letter[0].length*2+3;
     }
-    for(const [x,y] of rows)block(p,x-2,y-2,6,10,outline);
-    for(const [x,y] of rows)block(p,x,y+3,2,2,'#b93a37');
-    for(const [x,y] of rows)block(p,x,y+2,2,2,'#ee6334');
-    for(const [x,y] of rows){
-      const c=y<11?'#ffffe8':y<15?'#fff5ae':y<19?'#ffde68':'#ffbf41';
-      block(p,x,y,2,2,c);
-      if(y===3)block(p,x,y,2,1,'#ffffff');
-      if(y===21)block(p,x,y+1,2,1,'#ff9935');
-    }
+    for(const [x,y] of rows)block(p,x-2,y-2,6,10,ink);
+    for(const [x,y] of rows)block(p,x,y,2,2,cream);
+    rim(p);
   });
 }
 function shine(g,x,y,size,c){
@@ -118,21 +121,10 @@ function shine(g,x,y,size,c){
   block(g,x-r,y,r*2+1,1,c);block(g,x,y-r,1,r*2+1,c);
   if(r>=3)block(g,x-1,y-1,3,3,c);
 }
-function heading(g,w,time,tile=false){
-  wordmark??=logo();
-  const width=min(w*(tile ? .64 : w<212 ? .79 : .54),tile?216:194);
-  const y=tile?58:65;
-  stamp(g,wordmark,w*.5,y,width);
-  for(const [side,dy,delay] of [[-1,6,0],[1,-7,2]]){
-    const x=w*.5+side*(width*.5+width*.055);
-    shine(g,x,y+dy,2.4+sin(time*3+delay),cream);
-    shine(g,x-side*width*.04,y+dy*2.15,1,'#fff1a1');
-  }
-}
-const starColors={k:'#492740',o:'#f08528',y:'#ffce2c',l:'#fff69c',w:'#ffffff'};
+const starColors={k:ink,o:ink,y:cream,l:cream,w:cream};
 const starImage=()=>{
   const rows=['......kk......','.....kyyk.....','.....kyyk.....','....kyllyk....','kkkkylwwlykkkk','kylwwwlyyyyyok','.kylwlyyyyook.','..kylyyyyook..','...kyyyyyok...','..koyyyyyook..','..koyykkyook..','..kyyk..kyok..','..kkk....kkk..'];
-  return sheet(14,13,p=>print(p,rows,starColors));
+  return sheet(16,15,p=>{print(p,rows,starColors,1,1);rim(p)});
 };
 let pickup;
 function star(g,x,y,width,t){
@@ -202,196 +194,122 @@ function obstacle(kind){
       block(g,30+x,y,15,200,ink);columns.push([x,x+15,y,200]);
       block(g,30+x+3,y-3,7,4,ink);columns.push([x+3,x+10,y-3,y+1]);
     }
+    // Windows are clipped to the collision silhouette.
+    const rand=random(kind+573);
+    g.globalCompositeOperation='source-atop';
+    for(let y=6;y<200;y+=4)for(let x=4;x<56;x+=3){
+      if(rand()<.18)block(g,x,y,1,1,cream);
+    }
+    g.globalCompositeOperation='source-over';
+    rim(g);
   });
   return {img,columns};
 }
 
-function sky(w){
-  const colors=['#5053a0','#8581c5','#c18ac5','#fca7a0','#ffbe86','#ffda8e','#ffe6a4'];
-  const rand=random(505);
-  return sheet(w,240,g=>{
-    const gradient=g.createLinearGradient(0,0,0,205);
-    colors.forEach((c,i)=>gradient.addColorStop(i/(colors.length-1),c));
-    block(g,0,0,w,240,gradient);
-    // Few stars, short streaks near the horizon, and a soft pixel sun.
-    for(let i=0;i<w*.27;i++){
-      const x=floor(rand()*w),y=floor(rand()**1.35*94);
-      block(g,x,y,1,1,rand()>.4?'#fff2cf95':'#f0d6f688');
-    }
-    const x=round(w*(w<210 ? .73:.67)),y=w<210?161:148,r=round(min(29,w*.114));
-    for(let i=7;i>=0;i--){
-      const radius=r+i*3;
-      for(let j=-radius;j<=radius;j++){
-        const l=round(Math.sqrt(radius*radius-j*j));
-        block(g,x-l,y+j,2*l,1,i?'#ffdf7421':j<2?'#fff9c3':'#ffeb98');
-      }
-    }
-    for(let i=0;i<w/8;i++){
-      const u=rand()*w,v=115+rand()*65;
-      block(g,u,v,round(2+rand()*22),1,'#ffe7ae66');
-    }
-  });
-}
-// Stepped lit edges on the banks of cumulus clouds.
-function clouds(w){
-  const rand=random(786);
-  return sheet(w,180,g=>{
-    function bank(cx,base,r,deep){
-      const pale=deep?'#ffcd9d':'#ffd5aa',light=deep?'#ffafa0':'#ffbc99';
-      const mid=deep?'#ec8fa3':'#ff9b92',shade=deep?'#cb7fa6':'#ed8b95';
-      const lobes=[[-.78,.16,.66],[-.59,.26,.85],[-.32,.32,1],[-.08,.43,1.2],[.21,.31,.89],[.43,.25,.85],[.63,.20,.83],[.81,.18,.5]];
-      const shapes=lobes.map(([x,k,h])=>[round(cx+r*x),round(r*k*(.86+.3*rand())),h*(.5+rand()*.6)]);
-      for(let x=round(cx-r);x<=cx+r;x++){
-        let height=0;
-        for(const [u,b,h] of shapes){
-          if(abs(x-u)<=b)height=max(height,Math.sqrt(b*b-(x-u)*(x-u))*h);
-        }
-        const top=base-round(height/2)*2;
-        if(top>=base)continue;
-        block(g,x,top,1,base-top,pale);
-        const under=round(height*.81);
-        if(under>0)block(g,x,base-under,1,under,light);
-        const low=round(max(0,height*.56+sin(x*.19)*2-1));
-        if(low)block(g,x,base-low,1,low,mid);
-        if(low>3)block(g,x,base-2,1,2,shade);
-      }
-      block(g,cx-r,base-1,2*r,1,light);
-      for(let i=0;i<7;i++)block(g,cx-r+rand()*r*1.5,base+2+floor(rand()*4),2+floor(rand()*r*.51),1,light);
-    }
-    const r=round(min(w*.2,83));
-    bank(.016*w,73,r,true);bank(.948*w,60,r,true);
-    bank(.21*w,98,round(.52*r),true);bank(.79*w,87,round(r*.7),true);
-    bank(.37*w,125,round(r*.53),false);bank(.57*w,138,round(r*.58),false);
-    bank(.11*w,132,r,false);bank(w,120,r,false);
-  });
+// One sheet shared by the guide, the library and the flight.
+const atlas=new Image();
+atlas.src=new URL('night.webp',document.currentScript.src).href;
+const horizon=438;
+function skyline(g,w,h) {
+  block(g,0,0,w,h,ink);
+  if(!atlas.naturalWidth)return;
+  const width=atlas.naturalWidth,height=atlas.naturalHeight-horizon;
+  const scale=max(w/width,h/height);
+  g.drawImage(atlas,0,horizon,width,height,(w-width*scale)/2,0,width*scale,height*scale);
 }
 
-function city(w,seed){
+// Keep the fine ink work still and animate only the sprite and glints.
+function postcard(canvas,library=false) {
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=!library,stop=false,back,raf,last=0;
+  function paint(t=0) {
+    if(stop||!visible||document.hidden||!back)return;
+    const motion=!reduced.matches&&(!library||document.documentElement.classList.contains('allow-motion'));
+    if(motion)raf=requestAnimationFrame(paint);
+    if(t&&t-last<55)return;
+    last=t;
+    const w=canvas.width,h=canvas.height,time=motion?t/1000:0;
+    ctx.drawImage(back,0,0);
+    ctx.imageSmoothingEnabled=false;
+    const size=min(w*.56,h*.92);
+    wordmark??=logo();
+    stamp(ctx,wordmark,w*.5,h*.43,size);
+    for(const [x,y,k] of [[.27,.096,0],[.65,.2,2],[.16,.56,4],[.86,.36,5]]){
+      shine(ctx,w*x,h*y,(.008+.005*sin(3*time+k))*h,cream);
+    }
+    const x=w*.5+sin(time*1.8)*w*.017,y=h*.69+sin(time*3)*h*.015;
+    bird(ctx,x,y,size*.28,time);
+  }
+  function sync(){
+    cancelAnimationFrame(raf);
+    last=0;paint();
+  }
+  function resize(){
+    if(stop)return;
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const scale=min(devicePixelRatio,2,1254/rect.width);
+    canvas.width=round(rect.width*scale);
+    canvas.height=round(rect.height*scale);
+    back=sheet(canvas.width,canvas.height,g=>{
+      g.imageSmoothingEnabled=true;
+      skyline(g,canvas.width,canvas.height);
+    });
+    sync();
+  }
+  const observer=new ResizeObserver(resize);
+  observer.observe(canvas);
+  atlas.addEventListener('load',resize,{once:true});
+  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  if(library){
+    new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+  }
+  resize();
+  return {resize,stop(){
+    stop=true;cancelAnimationFrame(raf);observer.disconnect();back=null;
+    reduced.removeEventListener('change',sync);
+    document.removeEventListener('visibilitychange',sync);
+  }};
+}
+
+// Screen the city once at load time. Black gates remain distinct from the
+// distant skyline, including where the two silhouettes cross.
+function scenery(W,seed){
   const rand=random(seed);
-  const small=w<212;
-  const back=sheet(w,240,g=>{
-    for(const [h,c] of [[180,'#e9887c'],[193,'#b06479']]){
-      for(let x=0;x<w;x++){
-        const y=round(h+sin(x*.061)*4+sin(x*.12)+sin(x*.019)*8);
-        block(g,x,y,1,240-y,c);
-      }
+  const h=360,w=max(554,round(W/2));
+  const city=sheet(w,h,g=>{
+    g.imageSmoothingEnabled=true;
+    skyline(g,w,h);
+    const pixels=g.getImageData(0,0,w,h),a=pixels.data;
+    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=4*(x+y*w);
+      const level=8.5+7.5*a[i]/255;
+      a[i]=a[i+1]=a[i+2]=matrix[(x&3)+4*(y&3)]<level?255:164;
     }
-    for(const [y,c] of [[166,'#dc7c79'],[183,'#ad5c73'],[202,'#754971']]){
-      for(let x=0;x<w;){
-        const width=4+floor(rand()*11),top=y+floor(rand()*23);
-        block(g,x,top,width,240-top,c);
-        if(rand()<.6)block(g,x+1,top-2,width-3,3,c);
-        if(rand()<.29)block(g,x+2,top-6,1,7,c);
-        x+=width+floor(rand()*4);
-      }
-    }
+    g.putImageData(pixels,0,0);
   });
-  const landmarks=[];
-  const scale=small?min(.64,w/210):min(1,w/370);
-  const layer=sheet(w,240,g=>{
-    function place(kind,x,y,k){
-      const pos=round(w*x);
-      building(g,kind,pos,y,k*scale,'#27203e');
-      const light=(dx=0)=>landmarks.push([pos+round(dx*k*scale),y-1]);
-      if(kind===1){light(-11);light(11)}
-      else if(kind===2)light();
-      else if(kind===3)light(-10);
-    }
-    for(let x=0;x<w;){
-      const p=abs(x/w-.5);
-      const top=round((p<(small ? .25 : .18) ? 189 : 147)+rand()*37);
-      const width=6+floor(rand()*14);
-      block(g,x,top,width,240-top,'#55345f');
-      block(g,x+1,top,2,240-top,'#6f4062');
-      if(rand()<.6)block(g,x+2,top-3,width-4,4,'#55345f');
-      x+=width+2+floor(rand()*6);
-    }
-    if(small){
-      place(2,.12,121,.88);place(3,.26,158,.76);place(1,.853,107,.96);
-    }else{
-      place(3,.103,74,1);place(2,.211,106,.87);place(1,.808,83,1.06);place(0,.918,125,.88);
-    }
-    for(let x=1;x<w;){
-      const margin=abs(x/w-.5);
-      const top=round(198+rand()*14-max(0,margin-.15)*110);
-      const kind=4+floor(rand()*8);
-      building(g,kind,x,top,.42+rand()*.19,'#27203e');
-      x+=16+floor(rand()*13);
-    }
+  const ground=sheet(w,33,g=>{
+    block(g,0,0,w,33,ink);
+    block(g,0,1,w,1,cream);
+    for(let i=0;i<w;i+=8)for(let j=5;j<33;j+=5)
+      if(rand()<.45)block(g,i,j,3,2,cream);
   });
-  const near=sheet(w,90,g=>{
-    for(let x=0;x<w;){
-      const hr=abs(x/w-.5);
-      const y=round(64+rand()*19-max(0,hr-.18)*97);
-      const b=8+floor(rand()*18);
-      block(g,x,y,b,90-y,ink);
-      if(rand()<.5)block(g,x+2,y-3,b-6,5,ink);
-      if(rand()<.4)block(g,x+4,y-6,1,6,ink);
-      for(let i=0;i<b-3;i+=4)if(rand()<.43)block(g,x+2+i,y+4,2,1,rand()<.6?'#ef8c63':'#775169');
-      x+=b+floor(rand()*6);
-    }
-    block(g,0,78,w,12,ink);
-  });
-  return {back,layer,near,landmarks};
-}
-
-
-function scenery(W,seed=1957) {
-  const w=round(W/3),skyLayer=sky(w),cloudLayer=clouds(w);
-  const {back,layer,near,landmarks}=city(w,seed);
-  // Draw static layers once. Only their offsets and the beacons change.
   return (g,distance,t,flight)=>{
-    g.save();g.scale(W/w,3);g.imageSmoothingEnabled=false;
-    const slide=(image,offset,y)=>{
-      const x=-floor(offset%w);
-      g.drawImage(image,x,y);
-      if(x)g.drawImage(image,x+w,y);
-    };
-    g.drawImage(skyLayer,0,0);
-    for(let i=0;i<7;i++){
-      const light=sin(t*1.8+i*3.6);
-      if(light>-.6)shine(g,w*((i*.317+.109)%1),15+(i*61)%78,light>.8?2:1,'#ffefca');
-    }
-    // Ease from a centred title composition into the moving skyline.
-    // Reverse the cloud bank at its edges to avoid seams on long runs.
-    const shift=floor((2+sin(t*.46)*2+distance*.017)%(2*w));
+    g.save();g.scale(2,2);
+    const shift=floor(distance*.048)+floor((w-W/2)/2);
     for(let i=0;i<=1;i++){
-      const start=i*w-shift%w;
-      g.save();
-      g.translate(start,round(8*flight));
+      const x=w*i-shift%w;
+      g.save();g.translate(x,0);
       if((floor(shift/w)+i)%2){g.translate(w,0);g.scale(-1,1)}
-      g.drawImage(cloudLayer,0,0);
-      g.restore();
+      g.drawImage(city,0,0);g.restore();
+      g.drawImage(ground,w*i-floor(distance*.5)%w,327);
     }
-    slide(back,distance*.03,round(flight*6));
-    g.globalAlpha=1-flight;
-    const drop=round(flight*47);
-    if(flight<1)slide(layer,distance*.057,drop);
-    if(!flight)for(const [x,y] of landmarks){
-      block(g,x,y,1,2,sin(t*3+x*.03)>.4?'#fff09d':'#f15251');
-    }
-    // Scenery between gates stays lighter than the solid rooftops.
-    g.globalAlpha=1-flight*.36;
-    slide(near,distance*.125,150+round(flight*8));
-    g.globalAlpha=1;
-    block(g,0,round(228-10*flight),w,24,ink);
     g.restore();
   };
 }
-function title(g,W,time,tile=false){
-  const w=round(W/3);
-  g.save();g.scale(W/w,3);heading(g,w,time,tile);g.restore();
-}
-function mascot(g,W,time,tile=false){
-  const x=W*.5+sin(time*1.7)*(tile?25:7);
-  const y=(tile?372:350)+sin(time*3.4)*10;
-  const width=min(W*.29,tile?222:149);
-  for(let i=0;i<3;i++){
-    const d=(time*1.2+i/3)%1;
-    block(g,x-(.51+d*.36)*width,y+(i%2)*9-5,round(width*.1*(1-d))+2,3,'#fffbd6');
-  }
-  bird(g,x,y,width,time);
-}
-return {scenery,random,bird,mascot,star,obstacle,towerCount,title,ink};
+return {scenery,bird,star,obstacle,towerCount,postcard,atlas};
 })();
-

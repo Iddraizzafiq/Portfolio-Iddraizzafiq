@@ -1,13 +1,13 @@
 (() => {
 'use strict';
-const {scenery,bird,title,mascot,star,obstacle,towerCount}=window.LangitArt;
+const {scenery,bird,star,obstacle,towerCount,postcard,atlas}=window.LangitArt;
 const {min,max,sin,cos,PI,abs,round}=Math;
 const $=id=>document.getElementById(id);
 const canvas=$('sky'),ctx=canvas.getContext('2d',{alpha:false});
 const H=720, clamp=(v,l=0,h=1)=>max(l,min(h,v)), smooth=t=>t*t*(3-2*t);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const compact=matchMedia('(pointer:coarse)');
-const gold='#f9b627';
+
 
 const sprites=Array.from({length:towerCount},(_,kind)=>obstacle(kind));
 const citySeed=Math.floor(Math.random()*4294967296);
@@ -15,8 +15,11 @@ const citySeed=Math.floor(Math.random()*4294967296);
 const player={x:0,y:0,vy:0,boost:0};
 const save=(key,val)=>{try{localStorage.setItem('langit.'+key,val)}catch{}};
 function read(key){try{return localStorage.getItem('langit.'+key)}catch{return null}}
+
+
 let mode='ready',W,unit,sy,bg,gliding;
 let points=0,cleared=0,stars=0,best=Number(read('best'))||0;
+$('best').textContent=String(best).padStart(3,'0');
 let gates=[],effects=[],elapsed=0,meters=0,time=0,launch=0,nextKind=0;
 let lastTap=-1000, lastEnd=-1000, carry=0;
 let audio,muted=read('muted')==='true';
@@ -63,7 +66,11 @@ if(document.fullscreenEnabled){
   document.addEventListener('fullscreenchange',()=>icon('expand',!!document.fullscreenElement,document.fullscreenElement?'Exit full screen':'Full screen'));
 }
 
+const intro=postcard($('night'));
+document.querySelector('.scene').onclick=()=>{if(mode==='ready')act()};
 function resize() {
+  if(mode==='ready'){intro.resize();return}
+
   const oldUnit=unit,oldX=player.x;
   const {width,height}=canvas.getBoundingClientRect();
   if(!width||!height)return;
@@ -77,7 +84,7 @@ function resize() {
   player.x=W*.235;
   if(oldUnit)for(const gate of gates)gate.x=player.x+(gate.x-oldX)*unit/oldUnit;
   bg=scenery(W,citySeed);
-  $('instructions').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
+
   $('hint').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
   draw();
 }
@@ -133,11 +140,13 @@ function begin(){
   points=cleared=stars=meters=elapsed=nextKind=0;
   $('score').textContent='0';
   gates=[];effects=[];bag=[];
-  addGate(player.x+351*unit);addAhead();
-  launch=mode==='ready'&&!reduced.matches?0:1;
+  const first=mode==='ready';
+  launch=first&&!reduced.matches?0:1;
   modeTo(launch?'play':'launch');
-  gliding=true;
   Object.assign(player,{y:346,vy:0,boost:1});
+  if(first){intro.stop();resize()}
+  addGate(player.x+351*unit);addAhead();
+  gliding=true;
   $('status').textContent='Flight started. One point per gap, one extra per star.';
   note(294,587,.28);note(440,880,.34,.05,.13);
 }
@@ -167,7 +176,7 @@ function report(paused) {
   const stat=cleared+(cleared===1?' gap':' gaps')+'   ·   '+stars+(stars===1?' star':' stars');
   $('tally').textContent=paused?'Score '+points+'   ·   Best '+best:stat+'   ·   Best '+best;
   $('again').textContent=paused?'Resume':'Fly again';
-  $('tips').textContent=!paused&&!cleared?$('instructions').textContent:'1 point per gap, plus 1 for every gold star.';
+  $('tips').textContent=!paused&&!cleared?$('instructions').textContent:'1 point per gap, plus 1 for every star.';
   $('status').textContent=$('caption').textContent+'. '+$('result-title').textContent+'. '+$('tally').textContent;
   $('again').focus({preventScroll:true});
   draw();
@@ -215,11 +224,11 @@ function score(x,y,star) {
   points++;
   $('score').textContent=points;
   if(star) {
-    stars++;burst(x,y,gold);note(784,880,.21,.046);note(1175,1175,.32,.04,.075);
+    stars++;burst(x,y,'#000');note(784,880,.21,.046);note(1175,1175,.32,.04,.075);
   }else{
     cleared++;note(523,659,.24,.054);
   }
-  effects.push({x,y:y-40,vx:20,vy:-81,life:.51,text:'+1',color:star?gold:'#ffffff'});
+  effects.push({x,y:y-40,vx:20,vy:-81,life:.51,text:'+1',color:'#fff'});
 }
 // The bird's head and breast matter. Feather tips and the end of the bill
 // can skim the scenery. Columns are measured in the sprite's pixel grid.
@@ -282,17 +291,9 @@ function drawGate(gate){
 }
 
 function draw(){
+  if(!bg)return;
   const k=smooth(launch);
   bg(ctx,meters,time,k);
-  if(mode==='ready'){
-    title(ctx,W,time);mascot(ctx,W,time);
-    return;
-  }
-  if(launch<1){
-    ctx.globalAlpha=max(0,1-2*k);
-    title(ctx,W,time);
-    ctx.globalAlpha=1;
-  }
   ctx.save();
   if(launch<1)ctx.translate((1-k)*W*.56,0);
   for(const gate of gates)drawGate(gate);
@@ -300,24 +301,24 @@ function draw(){
   for(const e of effects) {
     ctx.globalAlpha=clamp(e.life*4);ctx.fillStyle=e.color;
     if(e.text){
-      ctx.font='30px "Jersey 10",monospace' ;ctx.textAlign='center';ctx.lineWidth=3;
-      ctx.strokeStyle='#161410cc';ctx.strokeText(e.text,e.x,e.y);ctx.fillText(e.text,e.x,e.y);
+      ctx.font='bold 24px monospace' ;ctx.textAlign='center';ctx.lineWidth=3;
+      ctx.strokeStyle='#000';ctx.strokeText(e.text,e.x,e.y);ctx.fillText(e.text,e.x,e.y);
     }else ctx.fillRect(e.x-2,e.y-2,4,4);
     ctx.globalAlpha=1;
   }
   const midX=W*.5+sin(time*1.7)*7,midY=350+sin(time*3.4)*10;
   const span=min(W*.29,149);
   bird(ctx,midX+(player.x-midX)*k,midY+(player.y-midY)*k-38*sin(PI*k),
-       span+(57*unit-span)*k,time,player.boost*k,player.vy*k);
+       span+(max(36,57*unit)-span)*k,time,player.boost*k,player.vy*k);
 }
-let last=0,painted=0;
+let last=0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt=last?min(.065,(now-last)/1000):0; last=now;
   if(document.hidden||mode==='paused'||mode==='over')return;
-  if(mode==='ready'&&reduced.matches)return;
+  if(mode==='ready')return;
   time+=dt;
-  if(mode==='ready'&&now-painted<32)return;
+
   if(mode==='launch') {
     launch=min(1,launch+dt/.65);
     if(launch===1)modeTo('play');
@@ -325,15 +326,19 @@ function frame(now) {
     carry+=dt;
     const tick=1/120;
     while(carry>=tick&&mode==='play'){carry-=tick;step(tick)}
-    $('hint').hidden=mode!=='play'||elapsed>2.5;
+    const hideHint=mode!=='play'||elapsed>2.5;
+    if($('hint').hidden!==hideHint)$('hint').hidden=hideHint;
   }
-  painted=now;draw();
+  draw();
 }
 let resizeTimer;
 window.addEventListener('resize',()=>{
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(resize,80);
 });
+$('instructions').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
+atlas.addEventListener('load',()=>{if(mode!=='ready')resize()});
 resize();
 requestAnimationFrame(frame);
 })();
+
