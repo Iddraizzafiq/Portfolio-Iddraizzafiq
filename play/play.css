@@ -27,7 +27,7 @@ svg {
 }
 .wrap { width: min(85.4%, 1480px); margin-inline: auto }
 .mast { background: var(--paper); position: sticky; top: 0; z-index: 5 }
-.actions, .launch, #listen, .browse, time, .library-heading, .library-heading a, .open {
+.actions, .launch, #listen, .browse, time, .library-heading, .library-heading a {
   display: flex; align-items: center;
 }
 .mast { color: #172f32; box-shadow: 0 1px #8196ad33 }
@@ -130,7 +130,7 @@ h1 span { color: var(--gold) }
 
 /* The library shares the room's paper and ink palette. */
 .library {
-  width: min(90%, 1020px);
+  width: min(90%, 1140px);
   margin-inline: auto;
   padding-block: clamp(36px, 5vw, 74px) clamp(52px, 7vw, 104px);
   color: #1b1c31;
@@ -154,96 +154,87 @@ h1 span { color: var(--gold) }
 }
 .library-heading a:hover { color: #17172e }
 .library-heading svg { width: 15px; height: 15px }
-.entry {
+/* Each game owns its preview. Tracks wrap without per-game rules or scripts. */
+.games {
   display: grid;
-  grid-template-columns: 48% 1fr;
-  align-items: center;
-  gap: 9%;
-  padding: clamp(54px, 6vw, 84px) 3% 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 38px 28px;
+  margin: clamp(22px, 3vw, 38px) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.sleeve {
-  position: relative;
-  isolation: isolate;
+.games li { min-width: 0 }
+.game {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  color: inherit;
+  border-radius: 14px;
+}
+.game-preview {
   width: 100%;
-  max-width: 440px;
-  justify-self: center;
-}
-.jacket {
-  position: relative;
-  width: 64%;
-  transform: rotate(-4deg);
-  border-radius: 2px;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 1px #2c1d1755, 1px 5px 8px #34190f29, 0 18px 28px -9px #402b1f45;
+  background: #ede6d7;
 }
-.jacket img { display: block; width: 100%; height: auto }
-.jacket::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg,#381c1829,#fff5 1%,#39201222 2%,transparent 3%),
-              linear-gradient(120deg,#fff2,transparent 45%);
-  box-shadow: inset 0 0 0 1px #170d0714;
+.game-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.record {
-  width: 61%;
-  aspect-ratio: 1;
-  position: absolute;
-  top: 2.3%;
-  right: 2%;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(closest-side,#ffffff0e 0 1px,transparent 1px 3px),
-    conic-gradient(#13131b,#494953 15%,#13131b 24%,#0d0c13 49%,#40414b 65%,#16151b 78%,#13131b);
-  box-shadow: inset 0 0 0 3px #15141b, inset 0 0 0 4px #fff2, 3px 10px 18px -6px #35211755;
+.game-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 14px;
+  align-items: center;
+  overflow-wrap: anywhere;
 }
-.record::after {
-  content: "";
-  position: absolute;
-  inset: 33%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--paper) 0 5%, transparent 6%),
-              conic-gradient(#ea6937 32%, #ffd28e 32% 40%, #ea6937 40%);
-  box-shadow: 0 0 0 6px #111119;
-  animation: spin 12s linear infinite;
+.game-info h3 {
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.05em;
 }
-.details h3 {
-  font-size: clamp(40px, 4.4vw, 62px);
-  font-weight: 750;
-  line-height: 1.08;
-  letter-spacing: -.06em;
-}
-.details h3 span { color: #db622f }
-.details p {
-  margin-top: 14px;
-  max-width: 23em;
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.6;
-  color: #535260;
+.game-info p {
+  grid-column: 1 / -1;
+  max-width: 41ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #54535d;
   letter-spacing: -.015em;
   text-wrap: pretty;
 }
-.open {
-  width: fit-content;
-  margin-top: 16px;
-  gap: 10px;
-  font-size: 15px;
-  letter-spacing: -.015em;
-  font-weight: 650;
-  padding-block: 10px 7px;
-  border-bottom: 1px solid #bd653a;
+.game-info svg {
+  grid-area: 1 / 2;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border: 1px solid #1b1c3133;
+  border-radius: 50%;
 }
-.open svg { width: 16px; height: 16px }
-.entry:is(:hover,:focus-visible) .open { color: #98421a }
+.game:is(:hover,:focus-visible) svg {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+@media (min-width: 741px) {
+  .games li:only-child .game {
+    grid-template-columns: 48% minmax(0, 1fr);
+    align-items: center;
+    gap: 6%;
+  }
+  .games li:only-child .game-info { gap: 12px 20px }
+  .games li:only-child h3 { font-size: clamp(32px, 3vw, 42px) }
+  .games li:only-child p { font-size: clamp(16px, 1.35vw, 18px) }
+  .games li:only-child svg { width: 42px; height: 42px; padding: 10px }
+}
 @media (max-width: 740px) {
-  .library { width: min(88%, 470px); padding-block: 28px 48px }
+  .library { padding-block: 28px 48px }
   .library-heading { padding-bottom: 10px }
-  .entry { grid-template-columns: 1fr; gap: 35px; padding: 40px 0 0 }
-  .sleeve { width: 87%; max-width: 340px }
-  .details { text-align: center }
-  .details h3 { font-size: 36px }
-  .details p { max-width: 20em; margin: 10px auto 0; text-wrap: balance }
-  .open { margin: 10px auto 0 }
+  .game { gap: 14px }
 }
 
 .mini-lp {
@@ -280,15 +271,13 @@ h1 span { color: var(--gold) }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not(.still) { scroll-behavior: smooth }
-  :root:not(.still) .record { transition: transform .5s cubic-bezier(.2,.8,.3,1) }
-  :root:not(.still) .entry:is(:hover, :focus-visible) .record { transform: translateX(7%) }
-  :root:not(.still) .open svg { transition: transform .25s ease }
-  :root:not(.still) .entry:is(:hover, :focus-visible) .open svg { transform: translate(2px,-2px) }
+  :root:not(.still) .game-preview img { transition: transform .45s ease }
+  :root:not(.still) .game:is(:hover,:focus-visible) img { transform: scale(1.035) }
+  :root:not(.still) .game-info svg { transition: background-color .2s, border-color .2s }
 }
-.art.offscreen *, .library.offscreen .record::after,
-.still .copy > *, .still .art *, .away .art *, .still .record::after, .away .record::after { animation-play-state: paused }
+.art.offscreen *, .still .copy > *, .still .art *, .away .art * { animation-play-state: paused }
 @media (prefers-reduced-motion: reduce) {
-  :root:not(.allow-motion) .art *, :root:not(.allow-motion) .record::after { animation-play-state: paused }
+  :root:not(.allow-motion) .art * { animation-play-state: paused }
 }
 @media (max-width: 1200px) {
   .wrap { width: 90% }

@@ -8,7 +8,7 @@
   <meta name="description" content="Play a record on Putar’s virtual turntable with a view of Kuala Lumpur.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="play.css?v=sleeve5">
+  <link rel="stylesheet" href="play.css?v=rooms6">
   <link rel="stylesheet" href="../assets/navigation.css?v=cursor5">
   <link rel="icon" href="putar.svg?v=library2" type="image/svg+xml">
   <script src="room.js?v=compact3" defer></script>
@@ -78,22 +78,21 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3m-6 6 6-6 6 6"/></svg>
     </a>
   </div>
-  <a class="entry" href="https://iddraizzafiq.github.io/Putar./?from=desk"
-     aria-labelledby="putar-play" aria-describedby="putar-desc">
-    <div class="sleeve" aria-hidden="true">
-      <div class="record"></div>
-      <div class="jacket">
-        <img src="putar.svg?v=library2" alt="" width="600" height="600">
-      </div>
-    </div>
-    <div class="details">
-      <h3>Putar<span>.</span></h3>
-      <p id="putar-desc">Drop the needle on a jazz record, play your own tracks or connect Spotify.</p>
-      <span class="open" id="putar-play">Open Putar
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
-      </span>
-    </div>
-  </a>
+  <!-- Add a game by repeating one li. Use a landscape image and a short description. -->
+  <ul class="games" role="list">
+    <li>
+      <a class="game" href="https://iddraizzafiq.github.io/Putar./?from=desk">
+        <div class="game-preview">
+          <img src="putar-room.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
+        </div>
+        <div class="game-info">
+          <h3>Putar.</h3>
+          <p>Spin a jazz record, play your own tracks or connect Spotify.</p>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </div>
+      </a>
+    </li>
+  </ul>
 </section>
 </main>
 </body>
