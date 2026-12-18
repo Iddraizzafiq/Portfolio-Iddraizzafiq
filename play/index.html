@@ -8,13 +8,13 @@
   <meta name="description" content="Guide a pixel hornbill through Kuala Lumpur in Langit or play a record on Putar's virtual turntable.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="play.css?v=ink2">
+  <link rel="stylesheet" href="play.css?v=mono3">
   <link rel="stylesheet" href="../assets/navigation.css?v=cursor5">
   <link rel="icon" href="putar.svg?v=library2" type="image/svg+xml">
   <script src="room.js?v=compact3" defer></script>
   <script src="preview.js?v=compact3" defer></script>
-  <script src="langit/art.js?v=ink2" defer></script>
-  <script src="langit/cover.js?v=ink2" defer></script>
+  <script src="langit/art.js?v=mono3" defer></script>
+  <script src="langit/cover.js?v=mono3" defer></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -73,35 +73,52 @@
 </section>
 
 <!-- Keep the anchor used by the return link in Putar. -->
-<section class="library wrap" id="games" aria-labelledby="library-title">
+<section class="library" id="games" aria-labelledby="library-title">
   <div class="library-heading">
-    <h2 id="library-title">Library</h2>
-    <a href="#top">Back to top</a>
+    <h2 id="library-title">
+      <svg viewBox="0 0 12 7" aria-hidden="true"><path fill-rule="evenodd" d="M1 0h3v1h1v5H4v1H1V6H0V1h1zm0 1v5h3V1zM9 0h1v6h2v1H7V6h2V2H7V1h2z"/></svg>
+      Arcade floor
+    </h2>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </div>
   <ul class="shelf">
     <li>
-      <a class="entry" href="langit/?v=ink2">
-        <div class="cover" aria-hidden="true">
-          <canvas id="langit-cover" width="792" height="480"></canvas>
+      <a class="entry" href="langit/?v=mono3" aria-labelledby="langit-title langit-play" aria-describedby="langit-desc">
+        <div class="marquee">
+          <h3 id="langit-title">Langit.</h3>
+          <span class="category">Arcade</span>
         </div>
-        <div class="details">
-          <h3>Langit.</h3>
-          <p>Fly a hornbill over KL at night. Tap or press Space to slip between the towers and catch stars.</p>
+        <div class="cabinet">
+          <div class="cover" aria-hidden="true">
+            <canvas id="langit-cover" width="800" height="400"></canvas>
+          </div>
+          <div class="details">
+            <p id="langit-desc">Guide a hornbill between KL’s towers. Each gap earns a point. Catch a star for one more.</p>
+            <div class="keys"><kbd>Tap</kbd><kbd>Space</kbd><kbd>↑</kbd></div>
+            <span class="open" id="langit-play">Play <i></i></span>
+          </div>
         </div>
-        <span class="open">Play Langit</span>
       </a>
     </li>
     <li>
-      <a class="entry" href="https://iddraizzafiq.github.io/Putar./?from=desk">
-        <div class="cover" aria-hidden="true">
-          <div class="record"></div>
-          <img src="putar.svg?v=library2" alt="" width="600" height="600">
+      <a class="entry music" href="https://iddraizzafiq.github.io/Putar./?from=desk" aria-labelledby="putar-title putar-play" aria-describedby="putar-desc">
+        <div class="marquee">
+          <h3 id="putar-title">Putar.</h3>
+          <span class="category">Music</span>
         </div>
-        <div class="details">
-          <h3>Putar</h3>
-          <p>Start with a jazz record, load your own audio or connect Spotify. Drag the needle to skip to your favourite part.</p>
+        <div class="cabinet">
+          <div class="cover" aria-hidden="true">
+            <div class="sleeve">
+              <div class="record"></div>
+              <img src="putar.svg?v=library2" alt="" width="600" height="600">
+            </div>
+          </div>
+          <div class="details">
+            <p id="putar-desc">Drop the needle on a jazz record, load your own tracks or connect Spotify.</p>
+            <div class="keys"><kbd>Tap</kbd><kbd>Drag</kbd></div>
+            <span class="open" id="putar-play">Open <i></i></span>
+          </div>
         </div>
-        <span class="open">Open Putar</span>
       </a>
     </li>
   </ul>

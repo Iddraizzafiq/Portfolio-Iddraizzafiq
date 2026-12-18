@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const {scenery,bird,star,obstacle,towerCount,postcard,atlas}=window.LangitArt;
+const {scenery,bird,star,obstacle,towerCount,postcard}=window.LangitArt;
 const {min,max,sin,cos,PI,abs,round}=Math;
 const $=id=>document.getElementById(id);
 const canvas=$('sky'),ctx=canvas.getContext('2d',{alpha:false});
@@ -10,7 +10,7 @@ const compact=matchMedia('(pointer:coarse)');
 
 
 const sprites=Array.from({length:towerCount},(_,kind)=>obstacle(kind));
-const citySeed=Math.floor(Math.random()*4294967296);
+
 
 const player={x:0,y:0,vy:0,boost:0};
 const save=(key,val)=>{try{localStorage.setItem('langit.'+key,val)}catch{}};
@@ -20,7 +20,7 @@ function read(key){try{return localStorage.getItem('langit.'+key)}catch{return n
 let mode='ready',W,unit,sy,bg,gliding;
 let points=0,cleared=0,stars=0,best=Number(read('best'))||0;
 $('best').textContent=String(best).padStart(3,'0');
-let gates=[],effects=[],elapsed=0,meters=0,time=0,launch=0,nextKind=0;
+let gates=[],effects=[],elapsed=0,time=0,launch=0,nextKind=0;
 let lastTap=-1000, lastEnd=-1000, carry=0;
 let audio,muted=read('muted')==='true';
 function unlockAudio(){
@@ -83,7 +83,7 @@ function resize() {
   sy=clamp(unit,.82,1);
   player.x=W*.235;
   if(oldUnit)for(const gate of gates)gate.x=player.x+(gate.x-oldX)*unit/oldUnit;
-  bg=scenery(W,citySeed);
+  bg=scenery(W);
 
   $('hint').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
   draw();
@@ -137,7 +137,7 @@ function addAhead(){
 function begin(){
   if(performance.now()-lastEnd<490)return;
   unlockAudio();
-  points=cleared=stars=meters=elapsed=nextKind=0;
+  points=cleared=stars=elapsed=nextKind=0;
   $('score').textContent='0';
   gates=[];effects=[];bag=[];
   const first=mode==='ready';
@@ -260,7 +260,6 @@ function step(dt) {
   player.y+=player.vy*dt;
   player.boost=max(0,player.boost-4*dt);
   const travel=(182+min(cleared*1.5,42))*dt;
-  meters+=travel;
   if(player.y+12*unit>=654||player.y-14*unit<=0){report(false);return}
   for(const gate of gates){
     gate.x-=travel*unit;
@@ -293,7 +292,7 @@ function drawGate(gate){
 function draw(){
   if(!bg)return;
   const k=smooth(launch);
-  bg(ctx,meters,time,k);
+  bg(ctx);
   ctx.save();
   if(launch<1)ctx.translate((1-k)*W*.56,0);
   for(const gate of gates)drawGate(gate);
@@ -337,7 +336,6 @@ window.addEventListener('resize',()=>{
   resizeTimer=setTimeout(resize,80);
 });
 $('instructions').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
-atlas.addEventListener('load',()=>{if(mode!=='ready')resize()});
 resize();
 requestAnimationFrame(frame);
 })();

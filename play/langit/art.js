@@ -100,20 +100,14 @@ const glyphs=[
 ];
 let wordmark;
 function logo(){
-  // Build the block lettering at two pixels per cell for the bevelled edge.
-  const w=glyphs.reduce((a,c)=>a+2*c[0].length+3,0)+1;
-  return sheet(w,28,p=>{
-    let x=2;
-    const rows=[];
+  const width=glyphs.reduce((sum,letter)=>sum+letter[0].length+1,0);
+  return sheet(width+2,10,g=>{
+    let x=0;
     for(const letter of glyphs){
-      letter.forEach((row,j)=>{
-        for(let i=0;i<row.length;i++)if(row[i]==='1')rows.push([x+i*2,3+j*2]);
-      });
-      x+=letter[0].length*2+3;
+      print(g,letter,{'1':cream},x,0);
+      x+=letter[0].length+1;
     }
-    for(const [x,y] of rows)block(p,x-2,y-2,6,10,ink);
-    for(const [x,y] of rows)block(p,x,y,2,2,cream);
-    rim(p);
+    block(g,x,8,2,2,cream);
   });
 }
 function shine(g,x,y,size,c){
@@ -206,40 +200,28 @@ function obstacle(kind){
   return {img,columns};
 }
 
-// One sheet shared by the guide, the library and the flight.
-const atlas=new Image();
-atlas.src=new URL('night.webp',document.currentScript.src).href;
-const horizon=438;
-function skyline(g,w,h) {
-  block(g,0,0,w,h,ink);
-  if(!atlas.naturalWidth)return;
-  const width=atlas.naturalWidth,height=atlas.naturalHeight-horizon;
-  const scale=max(w/width,h/height);
-  g.drawImage(atlas,0,horizon,width,height,(w-width*scale)/2,0,width*scale,height*scale);
-}
-
-// Keep the fine ink work still and animate only the sprite and glints.
+// The library and start panel share a two-colour cartridge cover.
 function postcard(canvas,library=false) {
   const ctx=canvas.getContext('2d',{alpha:false});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=!library,stop=false,back,raf,last=0;
+  let visible=!library,stop=false,raf,last=0;
   function paint(t=0) {
-    if(stop||!visible||document.hidden||!back)return;
+    if(stop||!visible||document.hidden||!canvas.width)return;
     const motion=!reduced.matches&&(!library||document.documentElement.classList.contains('allow-motion'));
     if(motion)raf=requestAnimationFrame(paint);
     if(t&&t-last<55)return;
     last=t;
     const w=canvas.width,h=canvas.height,time=motion?t/1000:0;
-    ctx.drawImage(back,0,0);
+    block(ctx,0,0,w,h,library?'#080e16':ink);
     ctx.imageSmoothingEnabled=false;
-    const size=min(w*.56,h*.92);
+    const size=min(w*.52,h*.92);
     wordmark??=logo();
-    stamp(ctx,wordmark,w*.5,h*.43,size);
-    for(const [x,y,k] of [[.27,.096,0],[.65,.2,2],[.16,.56,4],[.86,.36,5]]){
-      shine(ctx,w*x,h*y,(.008+.005*sin(3*time+k))*h,cream);
+    stamp(ctx,wordmark,w*.5,h*.61,size);
+    const x=w*.5+sin(time*1.6)*w*.015,y=h*.30+sin(time*3)*h*.014;
+    bird(ctx,x,y,size*.27,time);
+    for(const side of [-1,1]){
+      shine(ctx,w*.5+side*size*.24,h*.30,(.016+.003*sin(3*time+side))*h,library?'#ffc35e':cream);
     }
-    const x=w*.5+sin(time*1.8)*w*.017,y=h*.69+sin(time*3)*h*.015;
-    bird(ctx,x,y,size*.28,time);
   }
   function sync(){
     cancelAnimationFrame(raf);
@@ -252,15 +234,10 @@ function postcard(canvas,library=false) {
     const scale=min(devicePixelRatio,2,1254/rect.width);
     canvas.width=round(rect.width*scale);
     canvas.height=round(rect.height*scale);
-    back=sheet(canvas.width,canvas.height,g=>{
-      g.imageSmoothingEnabled=true;
-      skyline(g,canvas.width,canvas.height);
-    });
     sync();
   }
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
-  atlas.addEventListener('load',resize,{once:true});
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   if(library){
@@ -269,47 +246,19 @@ function postcard(canvas,library=false) {
   }
   resize();
   return {resize,stop(){
-    stop=true;cancelAnimationFrame(raf);observer.disconnect();back=null;
+    stop=true;cancelAnimationFrame(raf);observer.disconnect();
     reduced.removeEventListener('change',sync);
     document.removeEventListener('visibilitychange',sync);
   }};
 }
 
-// Screen the city once at load time. Black gates remain distinct from the
-// distant skyline, including where the two silhouettes cross.
-function scenery(W,seed){
-  const rand=random(seed);
-  const h=360,w=max(554,round(W/2));
-  const city=sheet(w,h,g=>{
-    g.imageSmoothingEnabled=true;
-    skyline(g,w,h);
-    const pixels=g.getImageData(0,0,w,h),a=pixels.data;
-    const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const i=4*(x+y*w);
-      const level=8.5+7.5*a[i]/255;
-      a[i]=a[i+1]=a[i+2]=matrix[(x&3)+4*(y&3)]<level?255:164;
-    }
-    g.putImageData(pixels,0,0);
-  });
-  const ground=sheet(w,33,g=>{
-    block(g,0,0,w,33,ink);
-    block(g,0,1,w,1,cream);
-    for(let i=0;i<w;i+=8)for(let j=5;j<33;j+=5)
-      if(rand()<.45)block(g,i,j,3,2,cream);
-  });
-  return (g,distance,t,flight)=>{
-    g.save();g.scale(2,2);
-    const shift=floor(distance*.048)+floor((w-W/2)/2);
-    for(let i=0;i<=1;i++){
-      const x=w*i-shift%w;
-      g.save();g.translate(x,0);
-      if((floor(shift/w)+i)%2){g.translate(w,0);g.scale(-1,1)}
-      g.drawImage(city,0,0);g.restore();
-      g.drawImage(ground,w*i-floor(distance*.5)%w,327);
-    }
-    g.restore();
+// Keep the ground line aligned with the flight boundary at y = 654.
+function scenery(W){
+  return g=>{
+    block(g,0,0,Math.ceil(W),720,'#f6f6f3');
+    block(g,0,654,Math.ceil(W),66,ink);
+    block(g,0,657,Math.ceil(W),2,cream);
   };
 }
-return {scenery,bird,star,obstacle,towerCount,postcard,atlas};
+return {scenery,bird,star,obstacle,towerCount,postcard};
 })();
