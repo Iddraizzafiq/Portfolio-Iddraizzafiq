@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const {pen,plane,surface,scenery,tower,ink}=window.LangitArt;
+const {scenery,bird,title,mascot,star,obstacle,towerCount}=window.LangitArt;
 const {min,max,sin,cos,PI,abs,round}=Math;
 const $=id=>document.getElementById(id);
 const canvas=$('sky'),ctx=canvas.getContext('2d',{alpha:false});
@@ -9,28 +9,13 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const compact=matchMedia('(pointer:coarse)');
 const gold='#f9b627';
 
-// The upper silhouette is an overhanging, stepped ledge. The treads below
-// describe both its inked outline and its clearance at the two corners.
-const ledge=[[45,0],[55,6],[64,15],[70,22]];
-function deck(g){
-  g.fillStyle=ink;
-  g.fillRect(-53,-516,106,487);
-  for(const [r,y] of ledge)g.fillRect(-r,-36,2*r,36-y);
-}
-const sprites=[];
-function prepareArt(scale) {
-  const top=surface(176,528,scale,g=>{g.translate(88,516);deck(g)});
-  for(let i=0;i<4;i++){
-    const bounds=[];
-    const bottom=surface(176,540,scale,g=>{g.translate(88,16);tower(g,i,ink,bounds)});
-    sprites[i]={top,bottom,bounds};
-  }
-}
+const sprites=Array.from({length:towerCount},(_,kind)=>obstacle(kind));
+const citySeed=Math.floor(Math.random()*4294967296);
 
-const player={x:0,y:0,vy:0,angle:0,boost:0};
+const player={x:0,y:0,vy:0,boost:0};
 const save=(key,val)=>{try{localStorage.setItem('langit.'+key,val)}catch{}};
 function read(key){try{return localStorage.getItem('langit.'+key)}catch{return null}}
-let mode='ready',W,unit,sy,bg,scale,portrait,gliding;
+let mode='ready',W,unit,sy,bg,gliding;
 let points=0,cleared=0,stars=0,best=Number(read('best'))||0;
 let gates=[],effects=[],elapsed=0,meters=0,time=0,launch=0,nextKind=0;
 let lastTap=-1000, lastEnd=-1000, carry=0;
@@ -83,18 +68,17 @@ function resize() {
   const {width,height}=canvas.getBoundingClientRect();
   if(!width||!height)return;
   W=width*H/height;
-  portrait=W<=H;
-  scale=min(2.5,devicePixelRatio*height/H,3000/W);
+  const scale=min(2.5,devicePixelRatio*height/H,2600/W);
   canvas.width=round(W*scale);canvas.height=round(H*scale);
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
-  unit=clamp(W/1010,.53,1.1);
-  sy=clamp(unit,.87,1);
+  ctx.imageSmoothingEnabled=false;
+  unit=clamp(W/1070,.48,1.06);
+  sy=clamp(unit,.82,1);
   player.x=W*.235;
   if(oldUnit)for(const gate of gates)gate.x=player.x+(gate.x-oldX)*unit/oldUnit;
-  bg=scenery(W,scale,portrait);
-  prepareArt(max(1,scale));
-  $('instructions').textContent=compact.matches?'Tap to climb. Keep tapping to fly.':'Tap or press Space to climb.';
-  $('hint').textContent=compact.matches?'Tap to climb':'Tap or press Space to climb';
+  bg=scenery(W,citySeed);
+  $('instructions').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
+  $('hint').textContent=compact.matches?'Tap to flap':'Tap or press Space to flap';
   draw();
 }
 function modeTo(next){
@@ -108,38 +92,58 @@ function modeTo(next){
   document.querySelector('.intro').inert=next!=='ready';
   carry=0;
 }
-function addGate(x) {
-  const number=nextKind++;
-  const last=gates[gates.length-1];
-  const change=(number<2?82:150+min(number,20)*2);
+// Draw without replacement so a short run sees a variety of rooftops.
+// Bound the change in height so even adjacent high rises leave a way through.
+let bag=[];
+function pickKind(previous){
+  if(!bag.length){
+    bag=Array.from({length:towerCount},(_,i)=>i);
+    for(let i=bag.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [bag[i],bag[j]]=[bag[j],bag[i]];
+    }
+    if(bag[bag.length-1]===previous)bag.reverse();
+  }
+  return bag.pop();
+}
+const overhead=[0,4,5,6,7,8,9,10,11];
+function addGate(x){
+  const number=nextKind++,last=gates[gates.length-1];
+  const change=min(100,67+number*3);
   let y=346;
   if(last){
-    const lower=max(229,last.y-change),upper=min(460,last.y+change);
+    const lower=max(224,last.y-change),upper=min(465,last.y+change);
     y=round(lower+Math.random()*(upper-lower));
   }
-  const half=max(100,140-1.6*number);
-  gates.push({x,y,half,kind:[0,1,2,3,1,3,0,2][number%8],got:false,passed:false});
+  const half=max(103,138-1.4*number);
+  const kind=pickKind(last?.kind);
+  const choices=overhead.filter(id=>id!==last?.top&&id!==kind);
+  const top=choices[Math.floor(Math.random()*choices.length)];
+  gates.push({x,y,half,kind,top,got:false,passed:false});
 }
-function addAhead() {
-  while(gates[gates.length-1].x<W+475*unit)addGate(gates[gates.length-1].x+423*unit);
+function addAhead(){
+  while(gates[gates.length-1].x<W+318*unit){
+    const distance=252+Math.random()*44;
+    addGate(gates[gates.length-1].x+distance*unit);
+  }
 }
 function begin(){
   if(performance.now()-lastEnd<490)return;
   unlockAudio();
   points=cleared=stars=meters=elapsed=nextKind=0;
   $('score').textContent='0';
-  gates=[];effects=[];
-  addGate(player.x+472*unit);addAhead();
+  gates=[];effects=[];bag=[];
+  addGate(player.x+351*unit);addAhead();
   launch=mode==='ready'&&!reduced.matches?0:1;
   modeTo(launch?'play':'launch');
   gliding=true;
-  Object.assign(player,{y:346,vy:0,boost:1,angle:-.06});
+  Object.assign(player,{y:346,vy:0,boost:1});
   $('status').textContent='Flight started. One point per gap, one extra per star.';
   note(294,587,.28);note(440,880,.34,.05,.13);
 }
 function boost() {
   gliding=false;
-  player.vy=-332;player.boost=1;
+  player.vy=-316;player.boost=1;
   note(205,477,.145,.028,0,'triangle');
 }
 function act(){
@@ -162,7 +166,7 @@ function report(paused) {
   $('result-title').textContent=paused?'Paused':points+(points===1?' point':' points');
   const stat=cleared+(cleared===1?' gap':' gaps')+'   ·   '+stars+(stars===1?' star':' stars');
   $('tally').textContent=paused?'Score '+points+'   ·   Best '+best:stat+'   ·   Best '+best;
-  $('again').textContent=paused?'Resume flight':'Fly again';
+  $('again').textContent=paused?'Resume':'Fly again';
   $('tips').textContent=!paused&&!cleared?$('instructions').textContent:'1 point per gap, plus 1 for every gold star.';
   $('status').textContent=$('caption').textContent+'. '+$('result-title').textContent+'. '+$('tally').textContent;
   $('again').focus({preventScroll:true});
@@ -171,7 +175,7 @@ function report(paused) {
 function resume() {
   if(mode!=='paused')return;
   unlockAudio();modeTo('play');
-  // Ease a fast descent when control returns without moving the plane.
+  // Ease a fast descent when control returns without moving the bird.
   player.vy=min(110,player.vy);
   $('status').textContent='Flight resumed.';
 }
@@ -217,44 +221,45 @@ function score(x,y,star) {
   }
   effects.push({x,y:y-40,vx:20,vy:-81,life:.51,text:'+1',color:star?gold:'#ffffff'});
 }
-// Slightly inset tail, wing/landing gear and engine. Ignore the scarf and propeller.
-function hits(gate) {
+// The bird's head and breast matter. Feather tips and the end of the bill
+// can skim the scenery. Columns are measured in the sprite's pixel grid.
+const birdParts=[[-4,9,9,12],[6,7,14,8],[14,5,8,1]];
+function hits(gate){
   const dx=(player.x-gate.x)/unit;
-  if(abs(dx)>115)return false;
-  const cap=gate.y-gate.half,roof=gate.y+gate.half;
-  for(const [offset,r,top,bottom] of airframeParts) {
-    const x=dx+offset,y=player.y+offset*unit*sin(player.angle);
-    for(const [width,step] of ledge){
-      if(abs(x)<width+r && y-top*unit<cap-step*sy)return true;
+  if(abs(dx)>96)return false;
+  const bottom=gate.y+gate.half,top=gate.y-gate.half;
+  function intersects(kind,x,r,lo,hi){
+    if(hi<=0)return false;
+    for(const [left,right,y,end] of sprites[kind].columns){
+      if(x+r>left && x-r<right && hi>y && lo<end)return true;
     }
-    const hi=(y+bottom*unit-roof)/sy;
-    if(hi<=0)continue;
-    const lo=(y-top*unit-roof)/sy;
-    for(const b of sprites[gate.kind].bounds){
-      if(x+r>b.x&&x-r<b.x+b.w&&hi>b.y&&lo<b.y+b.h)return true;
-    }
+    return false;
+  }
+  for(const [offset,r,up,down] of birdParts){
+    const x=(dx+offset)/3;
+    const a=player.y-up*unit,b=player.y+down*unit;
+    if(intersects(gate.kind,x,r/3,(a-bottom)/(3*sy),(b-bottom)/(3*sy))||
+       intersects(gate.top,x,r/3,(top-b)/(3*sy),(top-a)/(3*sy)))return true;
   }
   return false;
 }
-const airframeParts=[[-26,6,8,2],[-13,7,7,4],[4,11,13,7],[13,4,12,13],[22,5,6,5]];
 function step(dt) {
   elapsed+=dt;
-  // Brief level flight gives the player time to find the plane. Any tap takes over.
-  if(elapsed>.89)gliding=false;
-  if(!gliding)player.vy=min(510,player.vy+1080*dt);
+  // Brief level flight gives the player time to find the bird. Any tap takes over.
+  if(elapsed>.78)gliding=false;
+  if(!gliding)player.vy=min(480,player.vy+1030*dt);
   player.y+=player.vy*dt;
-  player.angle+=(clamp(player.vy/1960,-.155,.19)-player.angle)*min(1,dt*12);
   player.boost=max(0,player.boost-4*dt);
-  const travel=(209+min(cleared*2.8,67))*dt;
+  const travel=(182+min(cleared*1.5,42))*dt;
   meters+=travel;
-  if(player.y+13*unit>=655||player.y-13*unit<=0){report(false);return}
+  if(player.y+12*unit>=654||player.y-14*unit<=0){report(false);return}
   for(const gate of gates){
     gate.x-=travel*unit;
     if(hits(gate)){report(false);return}
-    if(!gate.got && abs(gate.x-player.x)<36*unit && abs(gate.y-player.y)<16+10*unit) {
+    if(!gate.got && abs(gate.x-player.x)<29*unit && abs(gate.y-player.y)<16+10*unit) {
       gate.got=true;score(gate.x,gate.y,true);
     }
-    if(!gate.passed && gate.x<player.x-103*unit){
+    if(!gate.passed && gate.x<player.x-89*unit){
       gate.passed=true;score(player.x,player.y,false);
     }
   }
@@ -265,29 +270,28 @@ function step(dt) {
 }
 
 function drawGate(gate){
-  const {x,y,half,kind,got}=gate;
-  const art=sprites[kind];
-  if(x>W+96*unit||x< -96*unit)return;
-  ctx.drawImage(art.top,x-88*unit,y-half-516*sy,176*unit,528*sy);
-  ctx.drawImage(art.bottom,x-88*unit,y+half-16*sy,176*unit,540*sy);
-  if(got)return;
-  ctx.save();ctx.translate(x,y+sin(time*3)*2);
-  const r=clamp(unit,.8,1.1)*(1+.07*sin(time*5));
-  ctx.scale(r,r);
-  const {path,oval}=pen(ctx);
-  oval(0,0,16,16,'#ffcb54',ink,2);
-  path('M0 -11L3 -3.7L11 -3L5 2L7 10L0 6L-7 10L-5 2L-11 -3L-3 -3.7Z','#8e351e');
+  const {x,y,half,kind,top,got}=gate;
+  if(x>W+90*unit||x< -90*unit)return;
+  ctx.save();ctx.translate(x,y);ctx.scale(unit*3,sy*3);
+  const edge=half/(3*sy);
+  ctx.drawImage(sprites[kind].img,-30,edge);
+  ctx.scale(1,-1);
+  ctx.drawImage(sprites[top].img,-30,edge);
   ctx.restore();
+  if(!got)star(ctx,x,y,clamp(unit,.75,1)*38,time+x/90);
 }
 
 function draw(){
   const k=smooth(launch);
   bg(ctx,meters,time,k);
-  const midX=W*(portrait ? .503 : .671),midY=(portrait ? 451 : 321)+sin(time*1.66)*5;
-  const span=portrait ? min(215,W*.49) : min(363,W*.278);
   if(mode==='ready'){
-    plane(ctx,midX,midY,span,-.125+.022*sin(time*1.66),time);
+    title(ctx,W,time);mascot(ctx,W,time);
     return;
+  }
+  if(launch<1){
+    ctx.globalAlpha=max(0,1-2*k);
+    title(ctx,W,time);
+    ctx.globalAlpha=1;
   }
   ctx.save();
   if(launch<1)ctx.translate((1-k)*W*.56,0);
@@ -296,13 +300,15 @@ function draw(){
   for(const e of effects) {
     ctx.globalAlpha=clamp(e.life*4);ctx.fillStyle=e.color;
     if(e.text){
-      ctx.font='bold 22px Inter,Arial,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;
+      ctx.font='30px "Jersey 10",monospace' ;ctx.textAlign='center';ctx.lineWidth=3;
       ctx.strokeStyle='#161410cc';ctx.strokeText(e.text,e.x,e.y);ctx.fillText(e.text,e.x,e.y);
     }else ctx.fillRect(e.x-2,e.y-2,4,4);
     ctx.globalAlpha=1;
   }
-  plane(ctx,midX+(player.x-midX)*k,midY+(player.y-midY)*k-44*sin(PI*k),
-      span+(74*unit-span)*k,player.angle*k-.125*(1-k),time,player.boost);
+  const midX=W*.5+sin(time*1.7)*7,midY=350+sin(time*3.4)*10;
+  const span=min(W*.29,149);
+  bird(ctx,midX+(player.x-midX)*k,midY+(player.y-midY)*k-38*sin(PI*k),
+       span+(57*unit-span)*k,time,player.boost*k,player.vy*k);
 }
 let last=0,painted=0;
 function frame(now) {

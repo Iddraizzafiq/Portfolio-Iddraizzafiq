@@ -3,19 +3,21 @@
   const tile=document.getElementById('langit-cover');
   const ctx=tile.getContext('2d',{alpha:false});
   if(!ctx||!window.LangitArt)return;
-  const scale=tile.width/720;
+  const scale=tile.height/720,W=tile.width/scale;
+  ctx.imageSmoothingEnabled=false;
   ctx.scale(scale,scale);
-  const {scenery,plane}=window.LangitArt;
+  const {scenery,mascot,title}=window.LangitArt;
   let backdrop,frame,visible=false,last=0,time=0;
   function paint(now) {
-    if(!backdrop)backdrop=scenery(720,scale,false,true);
+    if(!backdrop)backdrop=scenery(W);
     const moving=document.documentElement.classList.contains('allow-motion');
     if(moving)frame=requestAnimationFrame(paint);
     if(moving&&last&&now-last<56)return;
     if(last)time+=Math.min(.1,(now-last)/1000);
     last=now;
     backdrop(ctx,0,time+2,0);
-    plane(ctx,354,375+8*Math.sin(time*1.65),365,-.14+.018*Math.sin(time*1.65),time);
+    title(ctx,W,time,true);
+    mascot(ctx,W,time,true);
   }
   function sync(){
     cancelAnimationFrame(frame);

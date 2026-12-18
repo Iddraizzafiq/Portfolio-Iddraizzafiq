@@ -3,50 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffefc9">
+  <meta name="theme-color" content="#53549f">
   <title>Langit · Kuala Lumpur · Iddra Izzafiq</title>
-  <meta name="description" content="Fly a vintage biplane through the Kuala Lumpur skyline. A one-tap arcade game by Iddra Izzafiq.">
-  <link rel="icon" type="image/svg+xml" href="star.svg?v=retro1">
+  <meta name="description" content="Guide a little pixel hornbill through the towers of Kuala Lumpur. A one-tap arcade game by Iddra Izzafiq.">
+  <link rel="icon" type="image/svg+xml" href="star.svg?v=pixel1">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Shrikhand&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="sky.css?v=retro1">
-  <script defer src="art.js?v=retro1"></script>
-  <script defer src="game.js?v=retro1"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="sky.css?v=pixel1">
+  <script defer src="art.js?v=pixel1"></script>
+  <script defer src="game.js?v=pixel1"></script>
 </head>
 <body data-mode="ready">
   <main id="game" aria-label="Langit, a one-tap flight game">
-    <canvas id="sky" aria-label="Biplane over Kuala Lumpur" aria-describedby="instructions"></canvas>
+    <canvas id="sky" aria-label="Pixel hornbill flying over the Kuala Lumpur skyline" aria-describedby="instructions"></canvas>
     <header>
-      <a class="library" href="../?v=retro1#games">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <a class="library" href="../?v=pixel1#games">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>
         Library
       </a>
       <div class="tools">
         <button id="sound" type="button" title="Mute sound" aria-label="Mute sound">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q3 4 0 8m3-11q5 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 5h3V4h2V2h2V1h1v14H7v-1H5v-2H3v-1H0z"/><path class="on" d="M10 5h2v6h-2zM12 2h2v2h-2zM14 4h2v8h-2zM12 12h2v2h-2z"/><path class="off" d="M10 5h2v2h-2zM14 5h2v2h-2zM12 7h2v2h-2zM10 9h2v2h-2zM14 9h2v2h-2z"/></svg>
         </button>
         <button id="expand" type="button" title="Full screen" aria-label="Full screen" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="off" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="on" d="M0 0h6v2H2v4H0zM10 0h6v6h-2V2h-4zM16 10v6h-6v-2h4v-4zM0 10h2v4h4v2H0z"/><path class="off" d="M0 4h4V0h2v6H0zM10 0h2v4h4v2h-6zM10 10h6v2h-4v4h-2zM0 10h6v6H4v-4H0z"/></svg>
         </button>
         <button id="pause" type="button" title="Pause (P)" aria-label="Pause" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3.4"/></svg>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>
         </button>
       </div>
     </header>
     <output id="score" aria-live="off" hidden>0</output>
     <section class="intro" aria-labelledby="title">
-      <div class="label">Kuala Lumpur <i></i> Malaysia</div>
-      <h1 id="title">Langit<span>.</span></h1>
-      <button class="launch" id="start" type="button">Start flight <kbd>Space</kbd></button>
-      <p class="how" id="instructions">Tap or press Space to climb.</p>
+      <h1 id="title">Langit</h1>
+      <button class="launch" id="start" type="button">
+        <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0h2v1h2v1h2v2h2v1h2v1h2v2h-2v1H8v1H6v2H4v1H2v1H0z"/></svg>
+        Play
+      </button>
+      <p class="how" id="instructions">Tap or press Space to flap</p>
     </section>
-    <div class="help" id="hint" hidden>Tap or press Space to climb</div>
+    <div class="help" id="hint" hidden>Tap or press Space to flap</div>
     <section class="overlay" id="result" aria-labelledby="result-title" hidden>
+      <div class="summary">
       <div class="label" id="caption"></div>
       <h2 id="result-title"></h2>
       <p class="tally" id="tally"></p>
       <button type="button" class="launch" id="again"></button>
       <p class="how" id="tips"></p>
+      </div>
     </section>
     <div role="status" id="status"></div>
     <noscript>Turn on JavaScript to fly.</noscript>
