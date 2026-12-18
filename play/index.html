@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f9f6ed">
-  <title>Play · Putar · Muhammad Iddra Izzafiq</title>
-  <meta name="description" content="Putar is a virtual turntable overlooking Kuala Lumpur. Preview Midnight in KL, spin a jazz record or bring your own music.">
+  <title>Play · Langit &amp; Putar · Muhammad Iddra Izzafiq</title>
+  <meta name="description" content="Fly a car through Kuala Lumpur in Langit or play a record on Putar's virtual turntable.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="play.css?v=compact3">
+  <link rel="stylesheet" href="play.css?v=langit1">
   <link rel="stylesheet" href="../assets/navigation.css?v=cursor5">
   <link rel="icon" href="putar.svg?v=library2" type="image/svg+xml">
   <script src="room.js?v=compact3" defer></script>
   <script src="preview.js?v=compact3" defer></script>
+  <script src="langit/art.js" defer></script>
+  <script src="langit/cover.js" defer></script>
 </head>
 <body id="top">
 <header class="mast">
@@ -77,7 +79,18 @@
     <a href="#top">Back to top</a>
   </div>
   <ul class="shelf">
-    <!-- Each game or music entry is one list item. Use an image inside .cover for a game. -->
+    <li>
+      <a class="entry" href="langit/">
+        <div class="cover" aria-hidden="true">
+          <canvas id="langit-cover" width="945" height="648"></canvas>
+        </div>
+        <div class="details">
+          <h3>Langit</h3>
+          <p>Take a flying car through KL at sunset. Tap or press Space to climb between the towers and catch gold stars.</p>
+        </div>
+        <span class="open">Play Langit</span>
+      </a>
+    </li>
     <li>
       <a class="entry" href="https://iddraizzafiq.github.io/Putar./?from=desk">
         <div class="cover" aria-hidden="true">

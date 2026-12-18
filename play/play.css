@@ -140,6 +140,7 @@ h1 span { color: var(--gold) }
   column-gap: 6%; padding-block: clamp(34px, 3.5vw, 70px);
 }
 .cover { position: relative; isolation: isolate }
+#langit-cover { display: block; width: 100%; height: auto; background: #222953; border-radius: 5px }
 .cover img { display: block; width: 100%; height: auto; border-radius: 4px }
 .cover .record + img { width: 68%; box-shadow: 2px 6px 14px #251b1220, 1px 1px 3px #251b1230 }
 .record {
